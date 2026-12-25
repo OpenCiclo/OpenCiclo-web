@@ -34,6 +34,8 @@ xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --ba
 # From a clean install, whatever ran before.
 xcrun simctl uninstall "$udid" com.openciclo.app || true
 xcrun simctl install "$udid" "$app"
+# "Save to Files" is a screen of the Files app: its first start is slow.
+xcrun simctl launch "$udid" com.apple.DocumentsApp >/dev/null 2>&1 || true
 # A face for the app-lock test.
 xcrun simctl spawn "$udid" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1
 xcrun simctl spawn "$udid" notifyutil -p com.apple.BiometricKit.enrollmentChanged

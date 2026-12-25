@@ -50,13 +50,11 @@ final class SmokeTests: CicloTestCase {
 
     /// "Save to Files": both answers reach the page, and a second export works after the first.
     func test2Export() {
-        app.launch()
-        tap(tab("Settings"))
-        tapInPage(button("Backup"))
-        tapInPage(button("Export JSON"))
-        tap(button("Save on this phone"), "20-export-question")
-        // The page's own "Cancel" is gone and Files has opened its last folder.
-        Thread.sleep(forTimeInterval: 5)
+        // Apple's screen can stay blank the first time on a busy simulator: one more try.
+        if !openSaveToFiles() {
+            app.terminate()
+            XCTAssertTrue(openSaveToFiles(), "the Save to Files screen")
+        }
         picture("21-save-to-files")
         let cancel = app.buttons["Cancel"].firstMatch
         let back = app.navigationBars.buttons["BackButton"].firstMatch
@@ -73,6 +71,18 @@ final class SmokeTests: CicloTestCase {
         tap(app.navigationBars.buttons["Save"].firstMatch)
         XCTAssertTrue(page.staticTexts["File saved."].waitForExistence(timeout: 20), "the page hears that it was saved")
         picture("22-saved")
+    }
+
+    private func openSaveToFiles() -> Bool {
+        app.launch()
+        tap(tab("Settings"))
+        tapInPage(button("Backup"))
+        tapInPage(button("Export JSON"))
+        tap(button("Save on this phone"), "20-export-question")
+        // By then the page's own "Cancel" is gone and Files has opened its last folder.
+        guard app.navigationBars.buttons.firstMatch.waitForExistence(timeout: 60) else { return false }
+        Thread.sleep(forTimeInterval: 5)
+        return true
     }
 
     /// The system parts follow the appearance chosen in Settings, and an iPhone stays upright.
