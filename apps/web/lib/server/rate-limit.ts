@@ -34,6 +34,9 @@ export const RATE_LIMITS = {
   // Only when verify creates an account. A day cap and a burst cap.
   "account-create": { max: 100, windowMs: DAY },
   "account-create-burst": { max: 20, windowMs: 10 * MINUTE },
+  // Watched, never refused (`watchRateLimit`): sign-ups on the whole host, far
+  // above a good day. A cap here would let one script close sign-up for everyone.
+  "account-create-global": { max: 2_000, windowMs: DAY, alert: true },
   "pool-contribute": { max: 20, windowMs: HOUR },
   "recovery-fetch": { max: 30, windowMs: HOUR },
   // Code mails: per IP, per account, per address (keyed hash of the email
@@ -53,9 +56,15 @@ export const RATE_LIMITS = {
   // Per account. Every day-sheet save is one PUT; this is far above what a
   // person editing all day sends, and stops a loop from churning the table.
   "vault-write": { max: 600, windowMs: HOUR },
+  // Per account. The app reads the diary once when it starts, so this only
+  // stops a loop from pulling a 512 KB diary out of the database all day.
+  "vault-read": { max: 240, windowMs: HOUR },
+  "vault-read-day": { max: 1_000, windowMs: DAY },
   // Friends, per account: a device publishes its status to each friend a few
-  // times a day and reads all of them when the Friends tab opens. Plus a
-  // host-wide cap on box writes, far above real use, to alert on.
+  // times a day and reads all of them when the Friends tab opens. The host-wide
+  // count of box writes is watched, never refused: it replaces boxes that
+  // exist, so it takes no storage, and a cap would stop everyone's Friends.
+  "friends-book-read": { max: 600, windowMs: HOUR },
   "friends-book-write": { max: 300, windowMs: HOUR },
   "friends-box-write": { max: 300, windowMs: HOUR },
   "friends-box-write-day": { max: 1500, windowMs: DAY },
@@ -64,8 +73,10 @@ export const RATE_LIMITS = {
   // New box addresses (what takes storage): a person needs a handful a day
   // (invites, answers, one status per new friend). Host-wide, at most about
   // 6 MB of new boxes a day (2752-character ciphertext each); a refusal is
-  // the alert to look at, since boxes cannot be attributed to purge them.
+  // the alert to look at, since boxes cannot be attributed to purge them. The
+  // cap per IP keeps one client with many accounts from using up the host's.
   "friends-box-create": { max: 60, windowMs: DAY },
+  "friends-box-create-ip": { max: 300, windowMs: DAY },
   "friends-box-create-global": { max: 2_000, windowMs: DAY, alert: true },
   // Feedback from Settings, per IP (many people can share one) and host-wide,
   // far above what real people send, so a script cannot fill the table.
@@ -186,6 +197,19 @@ export async function takeRateLimit(
   return takeRateLimits(db, [{ bucket, keyHash }], now);
 }
 
+/**
+ * Counts a host-wide event and logs `RATE_LIMIT_REFUSED <bucket>` once it is
+ * over its limit, but refuses nothing: for totals to alert on whose cap would
+ * itself be a way to stop everyone. Run it after the response; it never throws.
+ */
+export async function watchRateLimit(db: Db, bucket: RateLimitBucket): Promise<void> {
+  try {
+    await takeRateLimit(db, bucket, GLOBAL_KEY);
+  } catch (error) {
+    console.error(`RATE_LIMIT_WATCH_FAILED ${bucket} ${describeError(error)}`);
+  }
+}
+
 /** takeRateLimits with explicit limits. Exported for tests. */
 export async function takeLimits(
   db: Db,
@@ -263,28 +287,30 @@ async function applyLimits(
  * that have expired, and expired friend boxes (sealed, no account; reads skip
  * them already), and feedback older than 12 months. None of these rows hold
  * diary data; a pending row holds a wrapped kit and HMAC(email) for a sign-up
- * that was never confirmed.
+ * that was never confirmed. It rides on somebody's request, so a delete that
+ * fails is logged and the next cleanup tries again: it never fails the request.
  */
 export async function pruneEphemeralRows(db: Db, now = new Date()) {
   const cutoff = new Date(now.getTime() - KEEP_MS);
-  await db.delete(rateLimitHits).where(lt(rateLimitHits.createdAt, cutoff));
-  await db.delete(recoveryAttempts).where(lt(recoveryAttempts.createdAt, cutoff));
-  await db.delete(authChallenges).where(lt(authChallenges.expiresAt, now));
-  await db.delete(mailboxPending).where(lt(mailboxPending.expiresAt, now));
-  // Only once Friends is on: until then production may not have 0008 yet, and
-  // a missing table must never fail the request this cleanup rides on.
+  const attempt = async (code: string, remove: PromiseLike<unknown>) => {
+    try {
+      await remove;
+    } catch (error) {
+      console.error(`${code} ${describeError(error)}`);
+    }
+  };
+  await attempt("RATE_LIMIT_PRUNE_FAILED", db.delete(rateLimitHits).where(lt(rateLimitHits.createdAt, cutoff)));
+  await attempt("RECOVERY_PRUNE_FAILED", db.delete(recoveryAttempts).where(lt(recoveryAttempts.createdAt, cutoff)));
+  await attempt("CHALLENGE_PRUNE_FAILED", db.delete(authChallenges).where(lt(authChallenges.expiresAt, now)));
+  await attempt("MAILBOX_PRUNE_FAILED", db.delete(mailboxPending).where(lt(mailboxPending.expiresAt, now)));
   if (FRIENDS_AVAILABLE) {
-    await db
-      .delete(friendBoxes)
-      .where(lt(friendBoxes.expiresAt, now))
-      .catch((error: unknown) => console.error(`FRIEND_BOX_PRUNE_FAILED ${describeError(error)}`));
+    await attempt("FRIEND_BOX_PRUNE_FAILED", db.delete(friendBoxes).where(lt(friendBoxes.expiresAt, now)));
   }
-  // Last, so a missing table (0009 not applied yet) cannot get in the way of
-  // the deletes above. Feedback is kept 12 months (the privacy policy says so).
-  await db
-    .delete(feedback)
-    .where(lt(feedback.createdAt, new Date(now.getTime() - FEEDBACK_KEEP_MS)))
-    .catch((error: unknown) => console.error(`FEEDBACK_PRUNE_FAILED ${describeError(error)}`));
+  // Feedback is kept 12 months (the privacy policy says so).
+  await attempt(
+    "FEEDBACK_PRUNE_FAILED",
+    db.delete(feedback).where(lt(feedback.createdAt, new Date(now.getTime() - FEEDBACK_KEEP_MS))),
+  );
 }
 
 export function tooManyRequests(): Response {

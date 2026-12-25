@@ -14,13 +14,17 @@ export function upsertPoolContribution(
   db: PostgresJsDatabase<typeof schema>,
   contributorKeyHash: string,
   cycleLengths: number[],
+  now = new Date(),
 ) {
+  // The day only: an exact time could be matched with other records of the
+  // same request (an abuse-protection row, a log line) to find whose row it is.
+  const day = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   return db
     .insert(researchContributions)
-    .values({ contributorKeyHash, cycleLengths })
+    .values({ contributorKeyHash, cycleLengths, createdAt: day, updatedAt: day })
     .onConflictDoUpdate({
       target: researchContributions.contributorKeyHash,
       targetWhere: isNotNull(researchContributions.contributorKeyHash),
-      set: { cycleLengths, updatedAt: new Date() },
+      set: { cycleLengths, updatedAt: day },
     });
 }

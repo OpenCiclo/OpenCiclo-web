@@ -344,7 +344,7 @@ export default function OnboardingPage() {
                 hideLabel={t.hidePassword}
               />
               <p className="text-xs text-muted-foreground">{t.passwordHint}</p>
-              {error ? <p className="text-sm text-destructive">{error}</p> : null}
+              {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
               <Button type="submit" disabled={busy}>
                 {t.createAccount}
               </Button>
@@ -361,7 +361,7 @@ export default function OnboardingPage() {
             <form className="flex flex-col gap-3" onSubmit={(event) => void finishEmailCode(event)}>
               <p className="text-sm text-muted-foreground">{t.signupConfirmedLoadFailed}</p>
               {error && error !== t.signupConfirmedLoadFailed ? (
-                <p className="text-sm text-destructive">{error}</p>
+                <p role="alert" className="text-sm text-destructive">{error}</p>
               ) : null}
               <Button type="submit" disabled={busy}>
                 {t.next}
@@ -461,7 +461,7 @@ export default function OnboardingPage() {
                   autoCorrect="off"
                   spellCheck={false}
                 />
-                {error ? <p className="text-sm text-destructive">{error}</p> : null}
+                {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
                 <Button type="submit" disabled={busy}>
                   {t.next}
                 </Button>

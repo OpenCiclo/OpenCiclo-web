@@ -44,11 +44,11 @@ export const POST = apiRoute(async (request: Request) => {
     .where(and(eq(recoveryMailboxes.emailLookup, lookup), isNotNull(recoveryMailboxes.verifiedAt)))
     .limit(1);
   const kit = rows[0];
-  if (!kit || !mailboxIsFetchable(kit)) {
-    // Same status and shape as a real kit, so the answer does not say whether
-    // this email has an account. See lib/server/recovery-decoy.ts.
-    return Response.json(await decoyKit(lookup));
-  }
+  // Same status and shape as a real kit, so the answer does not say whether
+  // this email has an account. Made for every email, so the time it takes does
+  // not say it either. See lib/server/recovery-decoy.ts.
+  const decoy = await decoyKit(lookup);
+  if (!kit || !mailboxIsFetchable(kit)) return Response.json(decoy);
   return Response.json({
     wrappedSecret: kit.wrappedSecret,
     wrapNonce: kit.wrapNonce,

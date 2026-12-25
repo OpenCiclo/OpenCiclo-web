@@ -36,6 +36,12 @@ describe("parseFeedback", () => {
     expect(parseFeedback({ kind: "other", body: "x".repeat(FEEDBACK_MAX_LENGTH) }, web).ok).toBe(true);
   });
 
+  it("drops the NUL character, which Postgres cannot store, and keeps line breaks", () => {
+    const result = parseFeedback({ kind: "other", body: "one\u0000\ntwo" }, web);
+    expect(result.ok && result.value.body).toBe("one\ntwo");
+    expect(parseFeedback({ kind: "other", body: "\u0000" }, web).ok).toBe(false);
+  });
+
   it("keeps a typed email normalized, refuses one that is not an address, and treats empty as none", () => {
     const ok = parseFeedback({ kind: "other", body: "x", contactEmail: " Ana@Example.org " }, web);
     expect(ok.ok && ok.value.contactEmail).toBe("ana@example.org");

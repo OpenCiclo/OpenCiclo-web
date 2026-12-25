@@ -188,6 +188,21 @@ function splitCsvLine(line: string): string[] {
   return cells;
 }
 
+/**
+ * A plain list of dates, with or without its "date" title. Sniffs the shape, not
+ * the date: a headerless list whose first line is an impossible day (2026-02-30)
+ * is still a list; that row is skipped when it is read.
+ */
+function isDateListHeader(header: string[]): boolean {
+  return header.length === 1 && (header[0] === "date" || DATE_SHAPE.test(header[0]));
+}
+
+/** Whether an import file only lists dates: the flow it then brings is a guess, never worth more than one written down. */
+export function isDateList(raw: string): boolean {
+  const first = splitCsvRecords(raw.trim()).map((line) => line.trim()).find(Boolean);
+  return first !== undefined && isDateListHeader(splitCsvLine(first).map((cell) => cell.trim().toLowerCase()));
+}
+
 function parseCsvDiary(text: string): Diary {
   const lines = splitCsvRecords(text).map((line) => line.trim()).filter(Boolean);
   if (lines.length === 0) throw new Error("Invalid diary");
@@ -202,10 +217,7 @@ function parseCsvDiary(text: string): Diary {
   const days: Record<string, DayLog> = {};
   const starts: string[] = [];
 
-  // Sniff the shape, not the date: a headerless list whose first line is an
-  // impossible day (2026-02-30) is still a list. That row is skipped below.
-  const dateOnly = header.length === 1 && (header[0] === "date" || DATE_SHAPE.test(header[0]));
-  if (dateOnly) {
+  if (isDateListHeader(header)) {
     const dates = header[0] === "date" ? lines.slice(1) : lines;
     for (const raw of dates) {
       const iso = splitCsvLine(raw)[0]?.trim() ?? "";
@@ -328,12 +340,13 @@ function mergeSymptoms(current: SymptomMap | undefined, incoming: SymptomMap | u
 /**
  * `pregnancies: false` leaves the file's pregnancies out (the import's choice).
  * Then the days it brings from them count as any other bleeding.
+ * `flowIsGuess: true` (a plain list of dates) keeps the flow a day already has.
  */
 export function mergeDiaries(
   current: Diary,
   incoming: Diary,
   locale: Locale,
-  options: { pregnancies?: boolean } = {},
+  options: { pregnancies?: boolean; flowIsGuess?: boolean } = {},
 ): Diary {
   const customSymptoms = [
     ...current.customSymptoms,
@@ -348,7 +361,7 @@ export function mergeDiaries(
   for (const [iso, log] of Object.entries(incoming.days)) {
     const existing = days[iso] ?? emptyDayLog();
     days[iso] = {
-      flow: log.flow ?? existing.flow,
+      flow: options.flowIsGuess ? (existing.flow ?? log.flow) : (log.flow ?? existing.flow),
       cervicalMucus: log.cervicalMucus ?? existing.cervicalMucus,
       symptoms: mergeSymptoms(existing.symptoms, log.symptoms),
       ...(log.note ? { note: log.note } : existing.note ? { note: existing.note } : {}),
@@ -379,5 +392,29 @@ export function mergeDiaries(
     recoveryEmailSet: current.recoveryEmailSet,
     customSymptoms,
     favoriteSymptomIds,
+  });
+}
+
+/**
+ * The Android move to the host when the account already holds a diary (one left
+ * by an earlier move, or used on another device). The days of both are kept.
+ * Where they disagree the device wins, since it is the diary in use now: its
+ * settings, and its pregnancies as they stand there. A pregnancy that ended on
+ * the device must not go on again because the host still has it open; one the
+ * device lacks is added, unless it would be a second one going on.
+ */
+export function combineForMove(remote: Diary, local: Diary): Diary {
+  const merged = mergeDiaries(remote, local, local.locale, { pregnancies: false });
+  const mine = local.pregnancies ?? [];
+  const goingOn = mine.some((item) => !item.end);
+  return parseDiary({
+    ...merged,
+    pregnancies: [...mine, ...newPregnancies(local, remote).filter((item) => item.end || !goingOn)],
+    locale: local.locale,
+    poolOptIn: local.poolOptIn,
+    poolContributorKey: local.poolContributorKey,
+    poolLastSyncedAt: local.poolLastSyncedAt,
+    favoriteSymptomIds: local.favoriteSymptomIds,
+    forecastingEnabled: local.forecastingEnabled,
   });
 }

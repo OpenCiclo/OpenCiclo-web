@@ -4,10 +4,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import { CalendarDays, Droplet, Sparkles, Thermometer, X } from "lucide-react";
 
 import type { DayLog, FlowLevel, CervicalMucus } from "@/lib/diary";
+import { useDialogFocus } from "@/lib/client/use-dialog-focus";
 import { formatIsoUtc } from "@/lib/format-date";
 import type { Locale, Messages } from "@/lib/i18n";
 import { formatTemperature, unitSymbol, type TemperatureUnit } from "@/lib/temperature";
@@ -83,6 +84,9 @@ export function NoteViewer({
   const hasSymptoms = symptomItems.length > 0;
   const hasFooter = hasFlow || hasMucus || hasSymptoms;
 
+  const panelRef = useRef<HTMLElement>(null);
+  useDialogFocus(panelRef, !closing);
+
   useEffect(() => {
     if (!closing) return;
     if (prefersReducedMotion()) {
@@ -113,6 +117,8 @@ export function NoteViewer({
         )}
       />
       <article
+        ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -121,7 +127,7 @@ export function NoteViewer({
           if (closing) onExited();
         }}
         className={cn(
-          "relative z-10 flex max-h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-card shadow-2xl",
+          "relative z-10 flex max-h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-card shadow-2xl outline-none",
           closing ? "animate-learn-card-out" : "animate-learn-card-in",
         )}
       >

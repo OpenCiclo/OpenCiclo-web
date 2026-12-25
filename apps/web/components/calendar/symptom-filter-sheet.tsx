@@ -3,11 +3,12 @@
 
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, Check, ChevronRight, Filter, X } from "lucide-react";
 
 import type { CustomSymptomDefinition, SymptomId } from "@/lib/diary";
+import { useDialogFocus } from "@/lib/client/use-dialog-focus";
 import type { Messages } from "@/lib/i18n";
 import { pickerCatalog, visibleSymptomCatalog } from "@/lib/symptoms/catalog";
 import { toggleSymptomSelection } from "@/lib/symptoms/filter";
@@ -83,6 +84,8 @@ export function SymptomFilterSheet({
 
   const closing = present && !open;
   const busy = closing;
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(panelRef, present && open);
 
   useEffect(() => {
     if (!present || open) return;
@@ -131,6 +134,8 @@ export function SymptomFilterSheet({
         )}
       />
       <div
+        ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -139,7 +144,7 @@ export function SymptomFilterSheet({
           if (closing) onExited();
         }}
         className={cn(
-          "sheet-dialog relative flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-4xl bg-card shadow-2xl desktop:max-w-lg desktop:rounded-4xl",
+          "sheet-dialog relative flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-4xl bg-card shadow-2xl desktop:max-w-lg desktop:rounded-4xl outline-none",
           closing ? "animate-sheet-down" : "animate-sheet-up",
         )}
       >

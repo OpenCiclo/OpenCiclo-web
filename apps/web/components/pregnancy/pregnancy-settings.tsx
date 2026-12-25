@@ -12,6 +12,7 @@ import { usePregnancyFlows } from "@/components/pregnancy/pregnancy-flows";
 import { Button } from "@/components/ui/button";
 import { useCiclo, useTodayIso } from "@/lib/client/ciclo-context";
 import { saveErrorMessage } from "@/lib/client/save-error";
+import type { Diary } from "@/lib/diary";
 import { FRIENDS_AVAILABLE, PREGNANCY_AVAILABLE } from "@/lib/features";
 import { formatIsoUtc } from "@/lib/format-date";
 import { deletePregnancy, setFriendsMode, setPregnancyHidden } from "@/lib/pregnancy/actions";
@@ -39,9 +40,9 @@ export function PregnancySettings() {
   if (!PREGNANCY_AVAILABLE && pregnancies.length === 0) return null;
 
   // A save that fails says so here: nothing changed, and she must not think it did.
-  const save = (next: typeof diary) => {
+  const save = (edit: (current: Diary) => Diary) => {
     if (readOnly) return;
-    persistDiary(next).then(
+    persistDiary(edit).then(
       () => setError(null),
       (cause: unknown) => setError(saveErrorMessage(cause, t)),
     );
@@ -63,7 +64,7 @@ export function PregnancySettings() {
     // Stop sharing first; the private mode is saved only once the friend book took it.
     const stopped = sharing ? friends.setProfile({ pregnancy: null }) : Promise.resolve();
     stopped.then(() => {
-      if (choice !== active.friendsMode) save(setFriendsMode(diary, active.id, choice));
+      if (choice !== active.friendsMode) save((current) => setFriendsMode(current, active.id, choice));
       else setError(null);
     }, failed);
   }
@@ -124,7 +125,7 @@ export function PregnancySettings() {
                 cancelLabel: t.cancel,
                 destructive: true,
               });
-              if (confirmed) save(deletePregnancy(diary, active.id));
+              if (confirmed) save((current) => deletePregnancy(current, active.id));
             }}
           >
             {t.pregnancyMistake}
@@ -146,7 +147,7 @@ export function PregnancySettings() {
                   type="button"
                   variant="outline"
                   disabled={readOnly}
-                  onClick={() => save(setPregnancyHidden(diary, record.id, !record.hidden))}
+                  onClick={() => save((current) => setPregnancyHidden(current, record.id, !record.hidden))}
                 >
                   {record.hidden ? t.settingsPregnancyShow : t.settingsPregnancyHide}
                 </Button>
@@ -165,7 +166,7 @@ export function PregnancySettings() {
                       cancelLabel: t.cancel,
                       destructive: true,
                     });
-                    if (confirmed) save(deletePregnancy(diary, record.id));
+                    if (confirmed) save((current) => deletePregnancy(current, record.id));
                   }}
                 >
                   {t.pregnancyEndDelete}

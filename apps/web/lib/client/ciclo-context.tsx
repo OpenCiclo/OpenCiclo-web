@@ -46,7 +46,7 @@ import {
 import { restoreKeptPhrase } from "@/lib/client/restore-session";
 import { deviceLockReason, phraseKeyIsGone, type AuthPrompt, type DeviceLockReason } from "@/lib/device-vault";
 import { OfflineError, offlineBackend, type HostedCopyStore } from "@/lib/hosted-copy";
-import { diaryToJson, mergeDiaries } from "@/lib/diary-io";
+import { combineForMove, diaryToJson } from "@/lib/diary-io";
 import {
   InvalidConfirmError,
   InvalidCredentialsError,
@@ -251,7 +251,12 @@ type CicloContextValue = {
   cancelEmailSignIn: () => void;
   unlockWithPassword: (email: string, password: string, options?: PersistOptions) => Promise<void>;
   changePassword: (email: string, currentPassword: string, nextPassword: string) => Promise<void>;
-  persistDiary: (next: Diary) => Promise<void>;
+  /**
+   * Saves an edit of the diary. After an `await` (a confirmation, a call to the
+   * friend book) pass a function: it gets the diary as it is now, and an edit of
+   * the one captured before the wait would undo what arrived meanwhile.
+   */
+  persistDiary: (next: Diary | ((current: Diary) => Diary)) => Promise<void>;
   enablePoolOptIn: () => Promise<void>;
   disablePoolOptIn: () => Promise<void>;
   /**
@@ -1088,9 +1093,10 @@ export function CicloProvider({ children }: { children: React.ReactNode }) {
   }, [restoreGen, restoreStoredSession]);
 
   const persistDiary = useCallback(
-    (next: Diary) => {
+    async (edit: Diary | ((current: Diary) => Diary)) => {
       // The caller's edit is the change from what was on screen to `next`.
       const shown = shownDiaryRef.current;
+      const next = typeof edit === "function" ? edit(shown) : edit;
       return enqueue(async () => {
         if (!wallet || !syncedRef.current) throw new Error("Locked");
         assertWritable(backendRef.current);
@@ -1362,18 +1368,7 @@ export function CicloProvider({ children }: { children: React.ReactNode }) {
             remoteDiary.periodStarts.length > 0 ||
             remoteDiary.customSymptoms.length > 0;
           if (holdsEntries) {
-            // Entries are combined; the settings are the device diary's, the one
-            // in use now (an account left by an earlier move may hold old ones).
-            const merged = mergeDiaries(remoteDiary, local, local.locale);
-            next = parseDiary({
-              ...merged,
-              locale: local.locale,
-              poolOptIn: local.poolOptIn,
-              poolContributorKey: local.poolContributorKey,
-              poolLastSyncedAt: local.poolLastSyncedAt,
-              favoriteSymptomIds: local.favoriteSymptomIds,
-              forecastingEnabled: local.forecastingEnabled,
-            });
+            next = combineForMove(remoteDiary, local);
           }
         }
         const sealed = await sealDiary(wallet.aesKey, next);
@@ -1850,13 +1845,10 @@ export function CicloProvider({ children }: { children: React.ReactNode }) {
       },
       persistDiary,
       enablePoolOptIn: async () => {
-        await persistDiary({ ...diary, poolOptIn: true });
+        await persistDiary((current) => ({ ...current, poolOptIn: true }));
       },
       disablePoolOptIn: async () => {
-        await persistDiary({
-          ...diary,
-          poolOptIn: false,
-        });
+        await persistDiary((current) => ({ ...current, poolOptIn: false }));
       },
       friendsRun: friendsOpen ? friendsRun : null,
       wipe: async () => {

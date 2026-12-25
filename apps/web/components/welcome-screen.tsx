@@ -218,7 +218,7 @@ function SavedSignInActions({ canShowPhrase }: { canShowPhrase: boolean }) {
           {t.restoreForget}
         </button>
       )}
-      {failed ? <p className="text-sm text-destructive">{t.errorGeneric}</p> : null}
+      {failed ? <p role="alert" className="text-sm text-destructive">{t.errorGeneric}</p> : null}
     </>
   );
 }

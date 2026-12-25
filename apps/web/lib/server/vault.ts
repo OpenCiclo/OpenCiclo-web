@@ -9,6 +9,9 @@ import { accounts } from "@/lib/db/schema";
 
 type Db = PostgresJsDatabase<typeof schema>;
 
+// The version columns are int4: a larger number would fail in Postgres.
+const MAX_VERSION = 2_147_483_647;
+
 export type VaultBlob = { ciphertext: string; nonce: string; schemaVersion: number };
 
 export type VaultWriteResult =
@@ -89,7 +92,7 @@ export async function deleteAccountRow(
 /** `baseVersion` from a save request: required, a non-negative integer. */
 export function parseBaseVersion(value: unknown): number | "missing" | "invalid" {
   if (value === undefined || value === null) return "missing";
-  if (typeof value === "number" && Number.isInteger(value) && value >= 0) return value;
+  if (typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= MAX_VERSION) return value;
   return "invalid";
 }
 

@@ -24,4 +24,12 @@ describe("research pool upsert", () => {
       /on conflict \("contributor_key_hash"\) where "[a-z_."]*contributor_key_hash" is not null do update/,
     );
   });
+
+  it("stores the day of the upload, never its time", () => {
+    const db = drizzle.mock({ schema });
+    const { params } = upsertPoolContribution(db, "a".repeat(64), [28], new Date("2026-12-25T21:43:07.123Z")).toSQL();
+    const times = params.filter((value) => String(value).startsWith("2026-"));
+    // Created and updated on insert, updated again on conflict.
+    expect(times).toEqual(Array(3).fill("2026-12-25T00:00:00.000Z"));
+  });
 });
