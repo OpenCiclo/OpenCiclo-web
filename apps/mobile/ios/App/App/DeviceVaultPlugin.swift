@@ -250,7 +250,16 @@ public class DeviceVaultPlugin: CAPPlugin, CAPBridgedPlugin {
                 return
             }
             let auth = file.mode == Self.modeAuth
-            switch self.readKey(file.alias, prompt: auth ? reason : nil) {
+            let context = auth ? LAContext() : Self.silent()
+            if auth {
+                // The key sits behind the same check, but ask here and not only there: the
+                // simulator's Keychain hands such a key over without asking anybody.
+                if let refusal = self.ask(context, reason: reason) {
+                    call.reject("Authentication did not finish", refusal)
+                    return
+                }
+            }
+            switch self.readKey(file.alias, context: context) {
             case .key(let key):
                 guard let plain = Self.open(file, with: key), let phrase = String(data: plain, encoding: .utf8) else {
                     call.reject("Could not open the phrase", "KEY_ERROR")
@@ -585,7 +594,7 @@ public class DeviceVaultPlugin: CAPPlugin, CAPBridgedPlugin {
         // A key behind the passcode cannot be read back here without asking once more: the
         // bytes on disk are what is checked. The key in hand is the one that was stored.
         if mode == Self.modePlain {
-            guard case .key(let stored) = readKey(alias, prompt: nil), Self.open(written, with: stored) == plain else {
+            guard case .key(let stored) = readKey(alias, context: Self.silent()), Self.open(written, with: stored) == plain else {
                 call.reject(failure, "KEY_ERROR")
                 return
             }
@@ -615,7 +624,7 @@ public class DeviceVaultPlugin: CAPPlugin, CAPBridgedPlugin {
                 call.reject(failure, "KEY_ERROR")
                 return
             }
-            switch self.readKey(sealed.alias, prompt: nil) {
+            switch self.readKey(sealed.alias, context: Self.silent()) {
             case .key(let key):
                 guard let plain = Self.open(sealed, with: key), let text = String(data: plain, encoding: .utf8) else {
                     call.reject(failure, "KEY_ERROR")
@@ -684,18 +693,41 @@ public class DeviceVaultPlugin: CAPPlugin, CAPBridgedPlugin {
         return SecItemAdd(query as CFDictionary, nil) == errSecSuccess
     }
 
-    /// `prompt` is the text for the system check; nil for a key that needs none (the read
-    /// then never shows anything: a key that would ask fails instead).
-    private func readKey(_ alias: String, prompt: String?) -> KeyRead {
+    /// For a key that needs no check: the read never shows anything (a key that would ask fails instead).
+    private static func silent() -> LAContext {
+        let context = LAContext()
+        context.interactionNotAllowed = true
+        return context
+    }
+
+    /// Asks for Face ID, Touch ID or the passcode and waits for the answer. Only for `queue`,
+    /// never the main thread. nil once passed: `context` then opens the key without asking
+    /// again. Otherwise the error code for the page.
+    private func ask(_ context: LAContext, reason: String) -> String? {
+        var problem: NSError?
+        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &problem) else {
+            // iOS deletes the key when the passcode is turned off: only the 12 words open the diary now.
+            return problem?.code == LAError.passcodeNotSet.rawValue ? "KEY_INVALIDATED" : "AUTH_ERROR"
+        }
+        context.localizedReason = reason
+        let answer = Answer()
+        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { success, error in
+            answer.refusal = success ? nil : (Self.isCanceled(error) ? "AUTH_CANCELED" : "AUTH_ERROR")
+            answer.given.signal()
+        }
+        answer.given.wait()
+        return answer.refusal
+    }
+
+    private final class Answer {
+        let given = DispatchSemaphore(value: 0)
+        var refusal: String? = "AUTH_ERROR"
+    }
+
+    private func readKey(_ alias: String, context: LAContext) -> KeyRead {
         var query = keyQuery(alias)
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
-        let context = LAContext()
-        if let prompt {
-            context.localizedReason = prompt
-        } else {
-            context.interactionNotAllowed = true
-        }
         query[kSecUseAuthenticationContext as String] = context
         var item: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &item)

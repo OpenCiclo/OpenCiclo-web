@@ -55,11 +55,16 @@ final class SmokeTests: CicloTestCase {
         tapInPage(button("Backup"))
         tapInPage(button("Export JSON"))
         tap(button("Save on this phone"), "20-export-question")
-        let cancel = app.buttons["Cancel"].firstMatch
-        XCTAssertTrue(cancel.waitForExistence(timeout: 20), "the Save to Files screen")
-        settle()
+        // The page's own "Cancel" is gone and Files has opened its last folder.
+        Thread.sleep(forTimeInterval: 5)
         picture("21-save-to-files")
-        cancel.tap()
+        let cancel = app.buttons["Cancel"].firstMatch
+        let back = app.navigationBars.buttons["BackButton"].firstMatch
+        for _ in 0..<4 where !cancel.exists && back.exists {
+            back.tap()
+            settle()
+        }
+        tap(cancel)
         settle()
         XCTAssertFalse(page.staticTexts["File saved."].exists, "nothing was saved")
 
