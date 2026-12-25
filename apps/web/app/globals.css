@@ -224,6 +224,11 @@
     color: var(--foreground);
     font-family: var(--font-sans);
   }
+  /* Ticks in the app's color, not each system's blue. */
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--primary);
+  }
 }
 
 @keyframes fade-up {
@@ -994,4 +999,6 @@ html.boot-splash #boot-splash {
   height: var(--safe-top);
   background: var(--background);
   pointer-events: none;
+  /* Set while the keyboard has pushed the page up (components/status-strip.tsx). */
+  transform: translateY(var(--strip-shift, 0px));
 }

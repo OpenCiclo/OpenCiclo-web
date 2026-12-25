@@ -164,4 +164,11 @@ jobs:
         working-directory: apps/mobile/ios/App
         run: |
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/app" \
+            CODE_SIGNING_ALLOWED=NO build
+      - name: Build the release for a real iPhone (unsigned, with the release guard)
+        working-directory: apps/mobile/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/release" \
+            CODE_SIGNING_ALLOWED=NO build

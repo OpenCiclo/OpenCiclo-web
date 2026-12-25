@@ -6,7 +6,7 @@ Apache License 2.0
 
 Ciclo for iOS is the web app packaged as an iOS app, the same way as the Android app. Read [android.md](android.md) first: this page only says what is different.
 
-**Status (2026-12-25): level with the Android app; it compiles; nobody has run it.** Swift, the storyboards, and the Xcode project file were written on Windows without Xcode. The CI job `ios` compiles them for the simulator on every pull request, and the TypeScript side is checked (types, lint, tests, the export, `cap sync ios`). Nothing has been seen on a screen yet. The section [First session on a Mac](#first-session-on-a-mac) is the work list, and [Before the App Store](#before-the-app-store) what is left to publish.
+**Status (2026-12-25): level with the Android app; it runs on an iPhone simulator; nobody has used it on a real iPhone.** Swift, the storyboards, and the Xcode project file were written on Windows without Xcode. On every pull request the CI job `ios` compiles the app, also as the release for a real iPhone. When something of iOS changes, the workflow `ios-simulator.yml` [uses it on a simulator](#the-simulator-test). The section [First session on a Mac](#first-session-on-a-mac) is the work list, and [Before the App Store](#before-the-app-store) what is left to publish.
 
 ## How it is built
 
@@ -123,17 +123,33 @@ xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
   -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 ```
 
-CI runs the same command. If a later change breaks it, the places written without Xcode are:
+CI does the same. To run the app and not only compile it, sign it ad hoc: `CODE_SIGN_IDENTITY=-` in place of `CODE_SIGNING_ALLOWED=NO` (the simulator's Keychain refuses an unsigned app). If a later change breaks it, the places written without Xcode are:
 
 - `DeviceVaultPlugin.swift`: Keychain dictionary types, `LAContext` use, `UIPasteboard.setItems` options, `CAPPluginCall` accessors.
 - `CicloViewController.swift`: the `capacitorDidLoad` override, key-value observation of `isLoading`.
 - `App.xcodeproj/project.pbxproj`: the three files and the build phase added by hand (ids start with `C1C1000`). If Xcode cannot open the project, restore the template with `git show` of Capacitor's version and add `CicloViewController.swift`, `DeviceVaultPlugin.swift` and `PrivacyInfo.xcprivacy` to the App target in Xcode, plus a first build phase that runs `/bin/sh "${SRCROOT}/../scripts/verify-build-info.sh"`.
 - `Base.lproj/LaunchScreen.storyboard`: written by hand. If Interface Builder rejects it, rebuild it: background color `BrandBackground`, image `SplashMark` 160×160 centred.
-- There is no shared scheme in git. `xcodebuild -list` shows what Xcode generates; if `App` is missing, open the project once in Xcode.
+- `App.xcscheme`: the shared scheme, in git. If `xcodebuild -list` does not show `App`, open the project once in Xcode and share it again.
+
+### The simulator test
+
+The workflow `ios-simulator.yml` installs the app on an iPhone simulator and uses it like a person (`apps/mobile/ios/smoke/`, an Xcode UI test with a project of its own, so the app's project stays as it is). It takes about fifteen minutes, so it runs only when the iOS project, the native storage, the sign-in or the cryptography change. **Run it by hand before every iOS release** (Actions → iOS simulator → Run workflow).
+
+`SmokeTests` creates an "Only on this device" diary, logs a day, kills and reopens the app, writes a note, exports to Files, switches the appearance, turns the phone and locks the app with a simulated Face ID. Then it looks at the simulator's disk: the exported file is whole, nothing is left in the temporary folder, and the app's folders are out of backups.
+
+`HostedTests` creates a 12-word account, logs a day, signs out, signs in again with the words, finds the day and deletes the account, against a server and a database that live in the job. At the end the database must have no account left, and the deleted one must have had a post-quantum key. The script refuses to run it with an app exported for any other host.
+
+Pictures of every screen are in the run's `ios-simulator` artifact (kept 14 days). On a Mac:
+
+```sh
+apps/mobile/ios/scripts/smoke.sh <path to App.app> <output folder> [SmokeTests | HostedTests]
+```
+
+When a label it taps changes in `lib/i18n.ts`, change it in `apps/mobile/ios/smoke/Tests/` too.
 
 ### 2. Check on the simulator, then on the iPhone
 
-Nothing below has run yet. Go through it in this order.
+The simulator test covers parts of 2, 3, 4, 6, 8 and 10. The rest, and everything on a real iPhone, is still to do. Go through it in this order.
 
 1. **Start.** Launch screen (mark on the page background, light and dark), then the moving web splash, with no white flash and no jump of the mark between the two.
 2. **Layout.** Nothing under the status bar or the camera island; the tab bar sits above the home indicator; sheets reach the bottom edge. Scroll Calendar, Patterns, Learn, Settings. On Learn, scroll until the compact filter bar appears: it should sit below the status bar and take over just as the row of filters goes under it. Open the phase card: it stops below the status bar. Turn the iPhone on its side: the app stays upright.

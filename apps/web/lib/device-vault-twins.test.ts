@@ -32,6 +32,17 @@ describe("the DeviceVault plugin, on both phones", () => {
     expect(all(swift, /@objc func (\w+)\(_ call: CAPPluginCall\)/g)).toEqual(typed);
   });
 
+  // Capacitor on iOS hands the page `undefined` for a plain `call.resolve()`, and
+  // `const { data } = await plugin.readDiary()` then throws: a new install would
+  // say it cannot open the diary. A read with nothing to give answers `[:]`.
+  it("answers a read that finds nothing with an empty object on iOS", () => {
+    for (const reader of ["readText", "readPlainSealed"]) {
+      const body = new RegExp(`private func ${reader}\\([\\s\\S]*?\\n {4}\\}\\n`).exec(swift)?.[0] ?? "";
+      expect(body, reader).toContain("call.resolve([:])");
+      expect(body, reader).not.toContain("call.resolve()");
+    }
+  });
+
   it("answers with the same error codes on both", () => {
     const used = (source: string) => new Set(all(source, /"([A-Z]+(?:_[A-Z]+)+)"/g));
     const codes = [...used(swift)].filter((code) => /^(IO|KEY|AUTH|INVALID)_/.test(code));

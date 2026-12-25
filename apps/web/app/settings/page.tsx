@@ -329,6 +329,7 @@ export default function SettingsPage() {
             <Button
               type="button"
               variant={weekStartsOn === 1 ? "default" : "outline"}
+              aria-pressed={weekStartsOn === 1}
               onClick={() => setWeekStartsOn(1)}
             >
               {t.weekStartsMonday}
@@ -336,6 +337,7 @@ export default function SettingsPage() {
             <Button
               type="button"
               variant={weekStartsOn === 0 ? "default" : "outline"}
+              aria-pressed={weekStartsOn === 0}
               onClick={() => setWeekStartsOn(0)}
             >
               {t.weekStartsSunday}
@@ -348,6 +350,7 @@ export default function SettingsPage() {
             <Button
               type="button"
               variant={temperatureUnit === "c" ? "default" : "outline"}
+              aria-pressed={temperatureUnit === "c"}
               onClick={() => setTemperatureUnit("c")}
             >
               {t.temperatureCelsius}
@@ -355,6 +358,7 @@ export default function SettingsPage() {
             <Button
               type="button"
               variant={temperatureUnit === "f" ? "default" : "outline"}
+              aria-pressed={temperatureUnit === "f"}
               onClick={() => setTemperatureUnit("f")}
             >
               {t.temperatureFahrenheit}
@@ -370,6 +374,7 @@ export default function SettingsPage() {
             <Button
               type="button"
               variant={colorScheme === "light" ? "default" : "outline"}
+              aria-pressed={colorScheme === "light"}
               onClick={() => setColorScheme("light")}
             >
               {t.colorSchemeLight}
@@ -377,6 +382,7 @@ export default function SettingsPage() {
             <Button
               type="button"
               variant={colorScheme === "dark" ? "default" : "outline"}
+              aria-pressed={colorScheme === "dark"}
               onClick={() => setColorScheme("dark")}
             >
               {t.colorSchemeDark}
@@ -384,6 +390,7 @@ export default function SettingsPage() {
             <Button
               type="button"
               variant={colorScheme === "system" ? "default" : "outline"}
+              aria-pressed={colorScheme === "system"}
               onClick={() => setColorScheme("system")}
             >
               {t.colorSchemeSystem}

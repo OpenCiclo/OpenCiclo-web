@@ -7,6 +7,7 @@ import { DeviceLockGate } from "@/components/device-lock-gate";
 import { FloatingTabBar } from "@/components/floating-tab-bar";
 import { FriendsProvider } from "@/components/friends/friends-provider";
 import { PregnancyFlowsProvider } from "@/components/pregnancy/pregnancy-flows";
+import { StatusStrip } from "@/components/status-strip";
 import { ThemeClass } from "@/components/theme-class";
 import { API_BASE, IS_IOS_APP } from "@/lib/app-target";
 import { bootSplashScript } from "@/lib/brand/boot-splash-script";
@@ -75,6 +76,7 @@ export default function AndroidRootLayout({ children }: { children: React.ReactN
             <DeviceLockGate />
             <AndroidBack />
             <ThemeClass />
+            <StatusStrip />
             </PregnancyFlowsProvider>
           </FriendsProvider>
         </CicloProvider>

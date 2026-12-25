@@ -440,7 +440,8 @@ public class DeviceVaultPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func shareFile(_ call: CAPPluginCall) {
         guard let file = writeExport(call, failure: "Could not share the file") else { return }
         DispatchQueue.main.async {
-            guard let presenter = self.bridge?.viewController else {
+            // Another sheet still open: presenting would do nothing and never answer.
+            guard let presenter = self.bridge?.viewController, presenter.presentedViewController == nil else {
                 call.reject("Could not share the file", "IO_ERROR")
                 return
             }
@@ -606,7 +607,8 @@ public class DeviceVaultPlugin: CAPPlugin, CAPBridgedPlugin {
                 return
             }
             guard let raw else {
-                call.resolve()
+                // Not resolve(): with no data at all the page gets `undefined`, not `{}` as on Android.
+                call.resolve([:])
                 return
             }
             guard let sealed = SealedPhrase.parse(raw), sealed.mode == Self.modePlain, Self.isAlias(sealed.alias, of: base) else {
@@ -794,7 +796,8 @@ public class DeviceVaultPlugin: CAPPlugin, CAPBridgedPlugin {
         queue.async {
             do {
                 guard let bytes = try self.readOrNil(file) else {
-                    call.resolve()
+                    // An empty object, never plain resolve(): see readPlainSealed.
+                    call.resolve([:])
                     return
                 }
                 guard let text = String(data: bytes, encoding: .utf8) else {
