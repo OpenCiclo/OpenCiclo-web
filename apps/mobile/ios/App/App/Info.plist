@@ -82,18 +82,10 @@
 	<array>
 		<string>arm64</string>
 	</array>
-	<!-- An iPhone stays upright, like the Android app. An iPad turns: iOS asks that of
-	     an app that shares its screen with others. -->
+	<!-- The app stays upright, like the Android app. It is iPhone only (docs/ios.md). -->
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
-	</array>
-	<key>UISupportedInterfaceOrientations~ipad</key>
-	<array>
-		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationPortraitUpsideDown</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>

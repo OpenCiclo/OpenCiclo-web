@@ -35,7 +35,7 @@ Xcode        ios/App/App.xcodeproj  →  the app
 | App lock | Fingerprint or screen lock | Face ID, Touch ID or the passcode (`.userPresence`) |
 | Screenshots | `FLAG_SECURE` with the app lock | Cannot be blocked on iOS. The app switcher is always covered. |
 | Export, "Save on this phone" | `ACTION_CREATE_DOCUMENT` | "Save to Files" (`UIDocumentPickerViewController`) |
-| Orientation | Upright | Upright on an iPhone; an iPad turns |
+| Orientation | Upright | Upright |
 | Back button | `window.cicloBack()` | None. Sheets close with their own controls. |
 | Old WebView page | `webview-update.html` guard | Not used. The deployment target is iOS 16.4, the oldest WebKit the bundle runs on. |
 | Store link | Google Play | `APP_STORE_URL` in `lib/app-target.ts`, null until the app has an App Store id |
@@ -158,7 +158,7 @@ The simulator test covers parts of 2, 3, 4, 6, 8 and 10. The rest, and everythin
 5. **App switcher.** Swipe up: the card shows the mark, not the diary.
 6. **Hosted account** (local stack on the simulator). Email sign-up with the code from Mailpit (`http://localhost:8025`); kill the app while waiting for the code and reopen: it resumes on the code step. Sign in with "Keep me signed in", kill, reopen: still signed in. Sign out.
 7. **Offline.** Signed in and kept: stop `npm run dev`, reopen the app: the read-only copy opens. Start the server again: editing comes back. Sign out while offline, then check the session cookie is gone (sign in again is required).
-8. **Export.** Settings → export JSON and CSV: the app asks where. **Save on this phone** opens "Save to Files": save, cancel, and close it by swiping down (the app must answer each time, and offer to export again). **Share** opens the share sheet with the file. On an iPad neither may crash (popover).
+8. **Export.** Settings → export JSON and CSV: the app asks where. **Save on this phone** opens "Save to Files": save, cancel, and close it by swiping down (the app must answer each time, and offer to export again). **Share** opens the share sheet with the file. An iPad can run the app in a phone-sized window, and Apple may review it on one: neither may crash there.
 9. **Phrase.** Copy the phrase in onboarding, paste it in Notes; about a minute later the clipboard is empty. Scan the phrase QR: iOS asks for the camera once, and the scanner shows the picture.
 10. **Theme.** Settings → Night while the iPhone is in light mode, and Day while it is in dark mode: the status bar text and the keyboard follow the app.
 11. **Swipes.** Calendar month swipe, day sheet drag-to-close, Learn article drag-to-close, phase card drag-up.
@@ -175,7 +175,7 @@ The simulator test covers parts of 2, 3, 4, 6, 8 and 10. The rest, and everythin
 - Export compliance: `ITSAppUsesNonExemptEncryption` is not set; decide it when the first build goes to App Store Connect. The facts are in [app-store/listing.md](app-store/listing.md).
 - The iPhone passages of the privacy policy, `/delete-account` and Help are written and show in the app. The website shows them once `APP_STORE_URL` is set. Like the rest of the policy, they need a legal review.
 - The app icon is the sea on a full dark square (`renderSquareIcon` in `apps/web/scripts/brand-icons.mjs`). A design choice to confirm.
-- iPhone only, or iPad too? Today the project says both (`TARGETED_DEVICE_FAMILY = "1,2"`), and an iPad runs the phone layout. **Decide it before the first release:** Apple lets an app add iPad later, but not drop it once it is out. iPhone only (`1`) is the safe start: nobody has seen the app on an iPad, it saves the iPad screenshots, and iPads can still run it in a phone-sized window.
+- iPhone only (`TARGETED_DEVICE_FAMILY = 1`), decided on 2026-12-25; the CI job `ios` checks it in the release build. Apple lets an app add iPad later, but not drop it once it is out. To add it: `"1,2"`, all four orientations under `UISupportedInterfaceOrientations~ipad` in `Info.plist`, a look at every screen, and iPad screenshots.
 - No "swipe from the edge to go back" gesture.
 - Pinch zoom is off in the iOS app (`maximumScale: 1`), to stop WebKit zooming into small text fields.
 
@@ -184,7 +184,7 @@ The simulator test covers parts of 2, 3, 4, 6, 8 and 10. The rest, and everythin
 1. Apple Developer Program membership (99 USD a year). As an individual, the store shows your legal name as the seller; as an organisation it asks for a D-U-N-S number and takes longer.
 2. In App Store Connect, create the app with bundle id `com.openciclo.app`. Its page has the Apple ID, a number: the store address is `https://apps.apple.com/app/id<number>`.
 3. In one pull request: `APP_STORE_URL` with that address (`apps/web/lib/app-target.ts`) and today's date in `PRIVACY_POLICY_UPDATED` (`apps/web/lib/privacy/policy.ts`). Merged, the website's policy, `/delete-account` and Help cover the iPhone app. Do it before the review: Apple reads them.
-4. The decisions above: iPhone or iPad too, privacy answers and `PrivacyInfo.xcprivacy`, export compliance.
+4. The decisions above: privacy answers and `PrivacyInfo.xcprivacy`, export compliance.
 5. The whole [checklist on a real iPhone](#2-check-on-the-simulator-then-on-the-iphone).
 6. Archive in Xcode from an export made with `CICLO_API_BASE=https://www.openciclo.com npm run build:ios` at a clean `HEAD`, then upload to TestFlight. Every upload needs a higher `versionCode` in `apps/mobile/version.json`.
 7. Texts, screenshots and notes for the reviewer: [app-store/listing.md](app-store/listing.md).
