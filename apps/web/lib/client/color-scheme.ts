@@ -1,9 +1,12 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
 // SPDX-License-Identifier: Apache-2.0
 
+import { BRAND } from "@/lib/brand/sea-mark";
+
 export const COLOR_SCHEME_KEY = "ciclo.colorScheme";
-export const THEME_COLOR_LIGHT = "#f7f7f8";
-export const THEME_COLOR_DARK = "#1c1c1f";
+/** The page background of each theme, for the browser's and the phone's bars. */
+export const THEME_COLOR_LIGHT = BRAND.background;
+export const THEME_COLOR_DARK = BRAND.backgroundDark;
 
 export type ColorScheme = "light" | "dark" | "system";
 

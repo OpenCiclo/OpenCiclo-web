@@ -48,6 +48,8 @@ export type DeviceVaultPlugin = {
   writeHostedCopy(options: { data: string }): Promise<void>;
   clearHostedCopy(): Promise<void>;
   setSecureScreen(options: { enabled: boolean }): Promise<void>;
+  /** Paints the phone's own bars for the appearance chosen in Settings, which may not be the phone's. */
+  setAppearance(options: { scheme: "light" | "dark" | "system" }): Promise<void>;
   /**
    * Clears the session cookies (`ciclo_session`, legacy `oddy_session`) for the API host in
    * the cookie jar native HTTP uses: a sign-out that cannot reach the host still ends the

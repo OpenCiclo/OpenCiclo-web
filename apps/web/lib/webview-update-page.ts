@@ -83,12 +83,12 @@ export function webviewUpdatePage(copy: Record<Locale, WebViewPageCopy>): string
 <title>Ciclo</title>
 <style>
 html,body{margin:0;height:100%}
-body{display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#f7f7f8;color:#2b2530;font-family:sans-serif;text-align:center}
+body{display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#f9fafb;color:#2b2530;font-family:sans-serif;text-align:center}
 main{max-width:22rem}
 h1{font-size:1.4rem;margin:0 0 12px}
 p{font-size:1rem;line-height:1.5;margin:0 0 24px}
 a{display:inline-block;padding:12px 20px;border-radius:12px;background:#b4566e;color:#fff;text-decoration:none;font-weight:bold}
-@media (prefers-color-scheme: dark){body{background:#1c1c1f;color:#efeaf0}a{background:#a14a57}}
+@media (prefers-color-scheme: dark){body{background:#101214;color:#efeaf0}a{background:#a14a57}}
 </style>
 </head>
 <body>

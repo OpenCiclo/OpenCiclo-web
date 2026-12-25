@@ -37,13 +37,13 @@ Short description (77):
 Diario menstrual cifrado en tu móvil, con pronósticos honestos. Sin anuncios.
 ```
 
-Full description (2055):
+Full description (2105):
 
 ```text
 Ciclo es un diario del periodo con pronósticos del ciclo, hecho por el proyecto de código abierto OpenCiclo. Tu diario se cifra en tu móvil antes de guardarse: ni siquiera nosotras podemos leerlo.
 
 QUÉ PUEDES HACER
-• Apuntar los días de regla y el sangrado, el moco cervical, síntomas, estados de ánimo, actividad sexual, tests de embarazo y de ovulación, tomas de la píldora y notas breves.
+• Apuntar los días de regla y el sangrado, el moco cervical, la temperatura, síntomas, estados de ánimo, actividad sexual, tests de embarazo y de ovulación, tomas de la píldora y notas breves.
 • Ver cuándo puede llegar tu próximo periodo, siempre con su margen de incertidumbre, nunca con una fecha falsamente exacta.
 • Ver en el calendario las fases estimadas del ciclo y los días en que puede caer la ovulación (una estimación). Puedes ocultar todos los pronósticos en Ajustes.
 • Ver la duración media de tus ciclos, cómo cambia con el tiempo y tus síntomas más frecuentes.
@@ -80,7 +80,7 @@ Short description (76):
 Period diary encrypted on your phone. Honest forecasts. No ads, no tracking.
 ```
 
-Full description (1907):
+Full description (1941):
 
 ```text
 Ciclo is a period diary with cycle forecasts, made by the open-source OpenCiclo project. Your diary is encrypted on your phone before it is saved: not even we can read it.

@@ -1173,6 +1173,21 @@ export function CicloProvider({ children }: { children: React.ReactNode }) {
     };
   }, [offline, refreshHostedVault, storageMode, wallet]);
 
+  // The app lock needs a screen lock on the phone. She may set one up in the
+  // phone's settings (the hint in Settings sends her there) and come back.
+  useEffect(() => {
+    if (!IS_ANDROID_APP || storageMode !== "device" || appLockEnabled) return;
+    const check = () => {
+      if (document.visibilityState !== "visible") return;
+      void loadDeviceStorage()
+        .then((device) => device.deviceVault.status())
+        .then((status) => setAppLockAvailable(status.lockAvailable))
+        .catch(() => undefined);
+    };
+    document.addEventListener("visibilitychange", check);
+    return () => document.removeEventListener("visibilitychange", check);
+  }, [appLockEnabled, storageMode]);
+
   // Opens the on-device diary with a typed or scanned phrase, for when Keystore
   // cannot: the app lock was canceled, a new fingerprint invalidated the key, or
   // the sealed phrase is gone. A wrong phrase fails to decrypt the file.

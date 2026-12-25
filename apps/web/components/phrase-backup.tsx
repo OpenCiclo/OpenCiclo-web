@@ -31,6 +31,7 @@ export function PhraseBackup({
 }) {
   // Per phrase: a new one starts as not copied.
   const [copiedPhrase, setCopiedPhrase] = useState<string | null>(null);
+  const [saved, setSaved] = useState<"saved" | "failed" | null>(null);
   const words = mnemonic.split(" ");
   return (
     <div className="flex flex-col gap-3">
@@ -67,11 +68,28 @@ export function PhraseBackup({
           type="button"
           variant="outline"
           className="flex-1"
-          onClick={() => void onSave(PHRASE_FILE, mnemonic, "text/plain").catch(() => undefined)}
+          onClick={async () => {
+            setSaved(null);
+            try {
+              // The browser and the share sheet show the result themselves.
+              if ((await onSave(PHRASE_FILE, mnemonic, "text/plain")) === "saved") setSaved("saved");
+            } catch {
+              setSaved("failed");
+            }
+          }}
         >
           {t.download}
         </Button>
       </div>
+      {saved === "failed" ? (
+        <p role="alert" className="text-sm text-destructive">
+          {t.errorGeneric}
+        </p>
+      ) : saved === "saved" ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          {t.exportSaved}
+        </p>
+      ) : null}
     </div>
   );
 }
