@@ -28,9 +28,11 @@ function hexField(value: unknown): string {
   return typeof value === "string" ? value.trim().toLowerCase() : "";
 }
 
-// A plain sign-in is served to every app build: it writes no diary data, and its
-// session is what lets an outdated build still sign out and delete the account.
-// Only creating an account refuses an outdated build (below).
+// MIN_ANDROID_VERSION_CODE never refuses a plain sign-in: it writes no diary
+// data, and its session is what lets an outdated build still delete the account.
+// Only creating an account refuses an outdated build (below). The one other 426
+// is for a build that knows only Ed25519, on an account with a post-quantum key,
+// from CLASSICAL_SIGN_IN_ENDS on: letting it in would undo that key.
 export const POST = apiRoute(async (request: Request) => {
   const parsed = await readJson(
     request,

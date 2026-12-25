@@ -23,7 +23,7 @@ Phases are estimates from each person's own logs, the same as on your Calendar c
 3. Your friend opens the link, or pastes it in **Friends** → **I have a code**, and accepts.
 4. The next time you open Friends, you see each other.
 
-If your friend's app says it cannot read the code, it is an older version: they need to update it. Whoever opens a link first becomes your friend; anyone else gets "already used". A link works for 7 days. **Invite** shows the link that is still waiting, if there is one; tap **New link for another friend** to invite someone else. While links are waiting, a line under the two buttons says how many (**view or cancel**): it opens the list, where you can cancel each one. Sharing is mutual: accepting means both of you see each other.
+If you sent the whole link and your friend's app says "This is not a Ciclo invite", it is an older version: they need to update it. Whoever opens a link first becomes your friend; anyone else gets "already used". A link works for 7 days. **Invite** shows the link that is still waiting, if there is one; tap **New link for another friend** to invite someone else. While links are waiting, a line under the two buttons says how many (**view or cancel**): it opens the list, where you can cancel each one. Sharing is mutual: accepting means both of you see each other.
 
 ## How friends see you
 

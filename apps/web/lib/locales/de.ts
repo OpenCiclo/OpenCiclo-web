@@ -490,6 +490,7 @@ const locale: LocaleModule = {
     friendsLoadFailed: "Freundinnen konnte nicht geladen werden.",
     friendsNewer: "Deine Freundinnenliste wurde von einer neueren Version von Ciclo gespeichert. Aktualisiere die App, um sie zu ändern.",
     friendsFull: "Du hast das Limit von 20 Freundinnen und 5 offenen Einladungen erreicht.",
+    friendsFullWaiting: "Du hast bereits 10 Einladungen angenommen, die noch warten. Du kannst eine weitere annehmen, sobald eine dieser Freundinnen Ciclo öffnet.",
     friendsTabSetting: "Tab Freundinnen anzeigen",
     friendsEstimatesNote: "Phasen sind Schätzungen aus den eigenen Einträgen jeder Person, keine medizinischen Tatsachen.",
     friendsRefresh: "Aktualisieren",

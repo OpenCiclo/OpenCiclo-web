@@ -487,6 +487,7 @@ const locale: LocaleModule = {
     friendsLoadFailed: "Nie udało się wczytać Przyjaciółek.",
     friendsNewer: "Twoja lista przyjaciółek została zapisana przez nowszą wersję Ciclo. Zaktualizuj aplikację, aby ją zmienić.",
     friendsFull: "Osiągnięto limit 20 przyjaciółek i 5 otwartych zaproszeń.",
+    friendsFullWaiting: "Masz już 10 przyjętych zaproszeń, które nadal czekają. Kolejne przyjmiesz, gdy jedna z tych przyjaciółek otworzy Ciclo.",
     friendsTabSetting: "Pokazuj kartę Przyjaciółki",
     friendsEstimatesNote: "Fazy to szacunki na podstawie własnych zapisów każdej osoby, a nie fakty medyczne.",
     friendsRefresh: "Odśwież",

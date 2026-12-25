@@ -488,6 +488,7 @@ const locale: LocaleModule = {
     friendsLoadFailed: "Vriendinnen kon niet worden geladen.",
     friendsNewer: "Je vriendinnenlijst is opgeslagen door een nieuwere versie van Ciclo. Werk de app bij om hem te wijzigen.",
     friendsFull: "Je hebt de limiet van 20 vriendinnen en 5 open uitnodigingen bereikt.",
+    friendsFullWaiting: "Je hebt al 10 uitnodigingen geaccepteerd die nog wachten. Je kunt er weer een accepteren zodra een van die vriendinnen Ciclo opent.",
     friendsTabSetting: "Tabblad Vriendinnen tonen",
     friendsEstimatesNote: "Fasen zijn schattingen op basis van ieders eigen registraties, geen medische feiten.",
     friendsRefresh: "Vernieuwen",

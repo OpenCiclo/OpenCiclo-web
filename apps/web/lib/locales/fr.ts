@@ -492,6 +492,7 @@ const locale: LocaleModule = {
     friendsLoadFailed: "Impossible de charger Amies.",
     friendsNewer: "Ta liste d’amies a été enregistrée par une version plus récente de Ciclo. Mets l’app à jour pour la modifier.",
     friendsFull: "Tu as atteint la limite de 20 amies et 5 invitations ouvertes.",
+    friendsFullWaiting: "Tu as déjà accepté 10 invitations encore en attente. Tu pourras en accepter une autre quand l’une de ces amies ouvrira Ciclo.",
     friendsTabSetting: "Afficher l’onglet Amies",
     friendsEstimatesNote: "Les phases sont des estimations tirées des notes de chacune, pas des faits médicaux.",
     friendsRefresh: "Actualiser",

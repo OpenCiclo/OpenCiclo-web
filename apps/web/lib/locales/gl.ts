@@ -489,6 +489,7 @@ const locale: LocaleModule = {
     friendsLoadFailed: "Non se puido cargar Amigas.",
     friendsNewer: "A túa lista de amigas gardouse cunha versión máis nova de Ciclo. Actualiza a app para cambiala.",
     friendsFull: "Chegaches ao límite de 20 amigas e 5 convites abertos.",
+    friendsFullWaiting: "Xa aceptaches 10 convites que seguen agardando. Poderás aceptar outro cando algunha desas amigas abra Ciclo.",
     friendsTabSetting: "Mostrar a lapela Amigas",
     friendsEstimatesNote: "As fases son estimacións a partir dos rexistros de cada persoa, non datos médicos.",
     friendsRefresh: "Actualizar",

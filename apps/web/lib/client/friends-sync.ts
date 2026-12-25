@@ -353,19 +353,25 @@ async function answerInvite(
 }
 
 /**
- * The inviter's K for an answer, or null when the answer cannot be used: its
- * public key is not one, or it leaves out the ML-KEM half of an invite that has it.
+ * The inviter's K for an answer, null when the answer cannot be used (its
+ * public key is not one), or "later" when the ML-KEM code did not load.
+ *
+ * An answer without ML-KEM is good for any invite. It is what a friend sends
+ * who was given the invite's `v1` link, which the inviter's other device shows
+ * while it runs an older build. Only someone holding S can write an answer, and
+ * whoever answers first is the friend, so it opens nothing to anyone else.
  */
 async function completeInvite(
   session: FriendsSession,
   invite: PendingInvite,
   message: HandshakeMessage,
-): Promise<string | null> {
+): Promise<string | "later" | null> {
   const secret = secretBytes(invite.secret);
   const ecdh = await exchangeSecret(invite.key, message.pub).catch(() => null);
   if (!ecdh) return null;
-  if (!message.kem) return invite.fp ? null : toBase64Url(pairKey(secret, ecdh));
-  const kem = await loadKem();
+  if (!message.kem) return toBase64Url(pairKey(secret, ecdh));
+  const kem = await loadKem().catch(() => null);
+  if (!kem) return "later";
   const keys = kem.inviteKemKeys(session.kemKey, secret);
   const pair = hybridPairKey(secret, ecdh, kem.decapsulate(message.kem, keys.secretKey), {
     invitePub: invite.pub,
@@ -488,6 +494,9 @@ export async function refreshFriends(
     // it: an inviter who opens Ciclo on day 9 still completes a day-2 answer.
     const message = await openOrNull(item.handshake.key, boxes[item.handshake.id], parseHandshakeMessage);
     const pair = message ? await completeInvite(session, item.invite, message) : null;
+    // Neither answered nor expired: the friends below still load, and the next
+    // refresh (or the page reloaded) completes it.
+    if (pair === "later") continue;
     if (message && pair) {
       // One day of slack for time zones between the two devices.
       if (daysBetween(item.invite.createdAt, message.at) <= BOX_TTL_DAYS.invite) {
@@ -497,8 +506,10 @@ export async function refreshFriends(
       }
     } else if (daysBetween(item.invite.createdAt, today) >= BOX_TTL_DAYS.invite) {
       expired.push(item.invite.secret);
-    } else if (!boxes[item.box.id] && !boxes[item.handshake.id]) {
-      missingInviteBoxes.push(item.invite);
+    } else if (!boxes[item.handshake.id]) {
+      // Gone, or written again by an older build without the ML-KEM key, which a `v2` link needs.
+      const box = await openOrNull(item.box.key, boxes[item.box.id], parseInviteMessage);
+      if (!boxes[item.box.id] || (box && !box.kem)) missingInviteBoxes.push(item.invite);
     }
   }
 

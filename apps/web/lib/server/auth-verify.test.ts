@@ -276,6 +276,17 @@ describe("POST /api/auth/verify", () => {
       expect(state.sessions).toHaveLength(1);
     });
 
+    it("signs one that knows only Ed25519 in to an account with a post-quantum key, until the end date", async () => {
+      state.exists = true;
+      state.pqHash = "ab".repeat(32);
+      vi.useFakeTimers({ toFake: ["Date"], now: CLASSICAL_SIGN_IN_ENDS - 1 });
+      expect((await signIn(undefined, "android/4")).status).toBe(200);
+      vi.setSystemTime(CLASSICAL_SIGN_IN_ENDS);
+      // From then on it has to be updated first, or the web used, also to delete the account.
+      expect((await signIn(undefined, "android/4")).status).toBe(426);
+      expect(state.sessions).toHaveLength(1);
+    });
+
     it("refuses to create an account from an outdated build", async () => {
       const response = await signIn({ ciphertext: "00ff", nonceVault: "0a0b", schemaVersion: 6 }, "android/4");
       expect(response.status).toBe(426);

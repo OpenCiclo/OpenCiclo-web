@@ -93,8 +93,9 @@ export class NewerFriendBookError extends Error {
   }
 }
 
+/** `waiting`: too many accepted invites whose sender has not opened Ciclo since. */
 export class FriendBookFullError extends Error {
-  constructor() {
+  constructor(public readonly reason: "friends" | "waiting" = "friends") {
     super("Too many friends or invites");
     this.name = "FriendBookFullError";
   }
@@ -151,7 +152,7 @@ export function addFriend(
   if (book.friends.some((entry) => entry.key === friend.key)) return { ...book, invites };
   if (book.friends.length >= MAX_FRIENDS) throw new FriendBookFullError();
   if (friend.handshake?.kem && book.friends.filter((entry) => entry.handshake?.kem).length >= MAX_WAITING_ANSWERS) {
-    throw new FriendBookFullError();
+    throw new FriendBookFullError("waiting");
   }
   const entry: Friend = { ...friend, id: randomId(), name: cleanText(friend.name, MAX_NAME_LENGTH), paused: false };
   return { ...book, invites, friends: [...book.friends, entry] };

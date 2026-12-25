@@ -106,7 +106,7 @@ describe("friend book", () => {
       handshake: { secret: key(byte), pub: "Q".repeat(87), kem: "C".repeat(1451) },
     });
     for (let i = 0; i < MAX_WAITING_ANSWERS; i += 1) book = addFriend(book, waiting(i + 1));
-    expect(() => addFriend(book, waiting(90))).toThrow(FriendBookFullError);
+    expect(() => addFriend(book, waiting(90))).toThrow(expect.objectContaining({ name: "FriendBookFullError", reason: "waiting" }));
     while (book.friends.length < MAX_FRIENDS) book = addFriend(book, { ...friend(50 + book.friends.length, "a".repeat(32)), name: long });
     const sealingKey = hexToBytes("77".repeat(32));
     expect(parseFriendBook(await openBook(sealingKey, await sealBook(sealingKey, book)))).toEqual(book);

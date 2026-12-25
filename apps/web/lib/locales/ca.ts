@@ -487,6 +487,7 @@ const locale: LocaleModule = {
     friendsLoadFailed: "No s’ha pogut carregar Amigues.",
     friendsNewer: "La teva llista d’amigues s’ha desat amb una versió més nova de Ciclo. Actualitza l’app per canviar-la.",
     friendsFull: "Has arribat al límit de 20 amigues i 5 invitacions obertes.",
+    friendsFullWaiting: "Ja has acceptat 10 invitacions que encara esperen. En podràs acceptar una altra quan alguna d'aquestes amigues obri Ciclo.",
     friendsTabSetting: "Mostra la pestanya Amigues",
     friendsEstimatesNote: "Les fases són estimacions a partir dels registres de cada persona, no dades mèdiques.",
     friendsRefresh: "Actualitza",

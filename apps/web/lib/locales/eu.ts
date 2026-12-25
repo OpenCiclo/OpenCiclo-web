@@ -489,6 +489,7 @@ const locale: LocaleModule = {
     friendsLoadFailed: "Ezin izan da Lagunak kargatu.",
     friendsNewer: "Zure lagun-zerrenda Cicloren bertsio berriago batekin gorde da. Eguneratu aplikazioa aldatzeko.",
     friendsFull: "20 lagun eta 5 gonbidapen irekiren mugara iritsi zara.",
+    friendsFullWaiting: "Dagoeneko 10 gonbidapen onartu dituzu, eta zain daude oraindik. Beste bat onartu ahal izango duzu lagun horietako batek Ciclo irekitzen duenean.",
     friendsTabSetting: "Erakutsi Lagunak fitxa",
     friendsEstimatesNote: "Faseak pertsona bakoitzaren erregistroetatik ateratako estimazioak dira, ez datu medikoak.",
     friendsRefresh: "Freskatu",

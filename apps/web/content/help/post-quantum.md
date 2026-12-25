@@ -2,7 +2,7 @@
 
 A quantum computer that is large enough could break some of the cryptography the Internet uses today. Nobody is known to have one. But data copied now could be kept and opened later, and changing how software encrypts takes years. So Ciclo already uses algorithms meant to resist it.
 
-**Your diary was never at risk from this.** It has always been encrypted with AES-256, a kind of encryption a quantum computer does not break. What changed in December 2026 is everything around it: signing in, and invites between friends.
+**What you write in your diary was never at risk from this.** It has always been encrypted with AES-256, a kind of encryption a quantum computer does not break. What changed in December 2026 is everything around it: signing in, and invites between friends.
 
 ## What Ciclo uses, part by part
 
@@ -23,11 +23,11 @@ Where two algorithms are listed, Ciclo uses both at once. This is called a hybri
 
 **Signing in.** To prove that you hold your key, your device signs a one-time challenge. Now it signs twice, once with each algorithm. Both keys come from the same 12 words, so there is nothing new to write down, and email accounts work the same as before. The server learns your post-quantum key the next time you sign in with an updated version.
 
-Until 1 April 2027 the server also accepts sign-ins from older versions of the app, which sign only once. After that day, an account that has its post-quantum key needs both signatures. If your app is too old by then, it asks you to update. Signing in never opens your diary: someone who managed to sign in as you would get the encrypted copy, which is of no use without your key.
+Until 1 April 2027 the server also accepts sign-ins from older versions of the app, which sign only once. After that day, an account that has its post-quantum key needs both signatures. If your app is too old by then, it asks you to update. Signing in never opens your diary: someone who managed to sign in as you would get the encrypted copy, which is of no use without your key. They could replace or delete that copy, though, and this is why signing in needs protecting too. An export you keep yourself covers you against that, whatever the cause.
 
 **Friends.** When a friend accepts an invite, your two phones agree on a key. For new invites they do it with both algorithms. Friendships you already had keep the key they have. That key also depends on a random secret inside the invite link, which Ciclo's server never receives, so a copy of our database would not be enough to work it out, with or without a quantum computer. If you want a new key anyway, remove the friend and send a new invite.
 
-A friend with an older version of the app cannot open a new invite: it says the code cannot be read. They need to update first.
+A friend with an older version of the app cannot open a new invite: it says "This is not a Ciclo invite". They need to update first. If you use Ciclo on two devices, update the app on both before you invite someone: an older version cannot finish a new invite, and after 7 days it removes it.
 
 **The connection.** Our server offers a post-quantum key exchange and uses it when your side offers it too, as current versions of the main browsers do. The Android app uses the phone's own connection code, which may not have it yet. Your diary is already encrypted before it is sent, so it does not depend on this.
 

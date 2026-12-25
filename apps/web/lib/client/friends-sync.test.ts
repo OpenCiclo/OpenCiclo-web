@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { sha256 } from "@noble/hashes/sha2.js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { bytesToHex, utf8ToBytes } from "@/lib/crypto/bytes";
 import { parseDiary } from "@/lib/diary";
@@ -342,15 +342,56 @@ describe("ML-KEM in the exchange", () => {
     expect((await loadBook(emma))?.book.invites).toHaveLength(1);
   });
 
-  it("does not complete an answer without ML-KEM to an invite that has it", async () => {
+  it("completes the answer to the v1 link her older phone showed for the same invite", async () => {
     const host = new FakeHost();
     const { emma, ana, invited, anaState } = await invitedBy(host);
-    const invite = await readInvite(ana, anaState, invited, TODAY);
-    delete invite.kem;
-    await acceptInvite(ana, anaState, invited.secret, invite, TODAY);
+    // The older build shows a waiting invite with the fingerprint it knows, and saves nothing.
+    const link = v1Link(invited.state, invited.secret);
+    const joined = await acceptInvite(ana, anaState, link.secret, await readInvite(ana, anaState, link, TODAY), TODAY);
     const seen = await refreshFriends(emma, invited.state, TODAY);
-    expect(seen.state.book.friends).toEqual([]);
-    expect(seen.state.book.invites).toHaveLength(1);
+    expect(seen.state.book.invites).toEqual([]);
+    expect(seen.state.book.friends[0]).toMatchObject({ state: "active", key: joined.book.friends[0].key });
+  });
+
+  it("puts the ML-KEM key back in an invite box an older build wrote again without it", async () => {
+    const host = new FakeHost();
+    const { emma, ana, invited, anaState } = await invitedBy(host);
+    const invite = invited.state.book.invites[0];
+    const address = inviteAddress(invited.secret, invite.key);
+    const { kem, ...old } = await readInvite(ana, anaState, invited, TODAY);
+    expect(kem).toBeDefined();
+    const sealed = await sealBox(address.key, old);
+    await host.api().putBox({ id: address.id, token: address.token, kind: "invite", ...sealed }, "emma");
+    await expect(readInvite(ana, anaState, invited, TODAY)).rejects.toBeInstanceOf(InviteNotFoundError);
+    await refreshFriends(emma, invited.state, TODAY);
+    expect((await readInvite(ana, anaState, invited, TODAY)).kem).toBe(kem);
+    // Once whole, it is left alone.
+    const before = JSON.stringify([...host.boxes]);
+    await refreshFriends(emma, invited.state, TODAY);
+    expect(JSON.stringify([...host.boxes])).toBe(before);
+  });
+
+  it("still loads the other friends when the ML-KEM code cannot load, and completes the answer later", async () => {
+    const host = new FakeHost();
+    const { emma, emmaState } = await befriend(host);
+    const cleo = session(host, "cleo", 3);
+    const cleoState = await enableFriends(cleo, "CleoNumbat");
+    const invited = await createInvite(emma, emmaState, TODAY);
+    await acceptInvite(cleo, cleoState, invited.secret, await readInvite(cleo, cleoState, invited, TODAY), TODAY);
+    vi.doMock("@/lib/friends/kem", () => {
+      throw new Error("Chunk gone");
+    });
+    try {
+      // Even on a day when an unanswered invite would be dropped.
+      const seen = await refreshFriends(emma, invited.state, "2026-11-09");
+      expect(seen.cards.map((card) => card.friend.name)).toEqual(["AnaPangolin"]);
+      expect(seen.state.book.invites).toHaveLength(1);
+    } finally {
+      vi.doUnmock("@/lib/friends/kem");
+    }
+    const later = await refreshFriends(emma, invited.state, "2026-11-09");
+    expect(later.state.book.invites).toEqual([]);
+    expect(later.state.book.friends.map((friend) => friend.name)).toEqual(["AnaPangolin", "CleoNumbat"]);
   });
 
   it("shows the same link again from the book", async () => {

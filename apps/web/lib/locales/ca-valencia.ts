@@ -18,6 +18,8 @@ const locale: LocaleModule = {
     friendsSharePregnancyHint:
       "Les teues amigues veuen en quina setmana estàs i res més de l’embaràs. Per a comptar les setmanes, els seus telèfons reben la teua data probable de part. Es deixa de compartir quan l’embaràs acaba o quan ho desactives.",
     friendsSharePregnancyChoice: "La meua setmana d’embaràs",
+    friendsFullWaiting:
+      "Ja has acceptat 10 invitacions que encara esperen. En podràs acceptar una altra quan alguna d'estes amigues òbriga Ciclo.",
     moonToday: "Hui, {phase} · {percent} %",
     patternsIntroToday: "Hui · dia {day} del teu cicle",
     patternsIntroNext: "La regla t'arribarà cap al {date}, d'ací a {days}.",
