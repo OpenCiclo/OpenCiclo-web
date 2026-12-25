@@ -12,7 +12,7 @@ import { createAccountIfMissing, enrollPqKey, findAccount } from "@/lib/server/c
 import { jsonError } from "@/lib/server/env";
 import { apiRoute, readJson } from "@/lib/server/http";
 import { pqSignInVerdict } from "@/lib/server/pq-sign-in";
-import { sourceKey, takeRateLimit, takeRateLimits, tooManyRequests } from "@/lib/server/rate-limit";
+import { sourceKey, takeRateLimit, takeRateLimits, tooManyRequests, watchRateLimit } from "@/lib/server/rate-limit";
 import {
   isValidSchemaVersion,
   MAX_INITIAL_VAULT_CIPHERTEXT_LENGTH,
@@ -134,6 +134,7 @@ export const POST = apiRoute(async (request: Request) => {
       nonce: initialNonce,
       schemaVersion,
     });
+    after(() => watchRateLimit(db, "account-create-global"));
   }
   await setSessionCookie(pubkeyHash, body.persist !== false);
   after(() => recordAccountOpen(db, pubkeyHash));

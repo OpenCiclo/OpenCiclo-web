@@ -149,7 +149,7 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
             "Your email address reaches our server when you create the account, sign in on a device that does not have your locked phrase yet, change your password, or add an email sign-in. The server uses it in memory, to send you a 6-digit code through our email provider or to find your account, and does not store it in our database. We store a keyed hash (HMAC) of the address, which lets us recognise it when you type it but from which we cannot read the address, and your 12-word phrase locked with your password. Only your password can unlock it, on your device; we cannot. Until you enter the code, we keep a pending entry with the keyed hash, the locked phrase and a hash of the code. The code is valid for 15 minutes.",
             "To let you sign in on any device with your email and password, and to check that the address is yours.",
             "Needed to provide the account you asked for (GDPR article 6(1)(b)).",
-            "Until you delete your account. A pending entry is removed when you enter the code, ask for a new one, or delete the account. If you start an email sign-up and never enter the code, the account (with an empty encrypted diary) and its pending entry stay on the server, and you cannot delete them from the app: see “Deleting your account”.",
+            "Until you delete your account. A pending entry is removed when you enter the code, ask for a new one, or delete the account. If you start an email sign-up and never enter the code, the pending entry is deleted at an automatic cleanup after the code expires, but the account (with an empty encrypted diary) stays on the server, and you cannot delete it from the app: see “Deleting your account”.",
           ),
           item(
             "Sign-in cookie",
@@ -160,14 +160,14 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
           ),
           item(
             "Protection against abuse",
-            "A keyed hash (HMAC) of your IP address, never the address itself, with the time and the kind of request: sign-in challenge, account creation, email code, email sign-in, research upload, feedback. For email codes and email sign-in we also keep the keyed hash of the email address.",
+            "A keyed hash (HMAC) of your IP address, never the address itself, with the time and the kind of request: sign-in, account creation, email code, email sign-in, research upload, feedback, a first message to a new friend. For what you do signed in (opening or saving your diary, using Friends, asking for or entering an email code), a keyed hash of your account instead, also with the time and the kind of request. For email codes we also keep a keyed hash of the email address.",
             "To stop automated abuse, such as scripts that fill the database, send mass email or guess codes.",
             "Our legitimate interest in keeping Ciclo secure and available (GDPR article 6(1)(f)).",
             "Usually about a day: older records are deleted at the next automatic cleanup.",
           ),
           item(
             "Daily activity count",
-            "For each day (in UTC) on which an account signs in, one row with the account's internal number and the date. Nothing else: no time, no place, no device.",
+            "For each day (in UTC) on which an account signs in or opens the app, one row with the account's internal number and the date. Nothing else: no time, no place, no device.",
             "To count how many people use Ciclo each day, so we can run the service and plan its capacity. We only look at totals.",
             "Our legitimate interest in running and planning the service (GDPR article 6(1)(f)). You can object; see “Your rights”.",
             "Until you delete your account.",
@@ -181,7 +181,7 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
           ),
           item(
             "Research pool (optional, off by default)",
-            "Only if you turn it on in Settings: the lengths of your completed cycles, as whole numbers of days (for example 28 or 30). No dates, symptoms, notes, email address or account key. Ciclo uploads them at most once a month, with a random identifier kept inside your encrypted diary so that each upload replaces the previous one. The server stores a hash of that identifier, the lengths and the time of the upload. Nothing in the pool records your account, so we cannot tell which row is yours.",
+            "Only if you turn it on in Settings: the lengths of your completed cycles, as whole numbers of days (for example 28 or 30). No dates, symptoms, notes, email address or account key. Ciclo uploads them at most once a month, with a random identifier kept inside your encrypted diary so that each upload replaces the previous one. The server stores a hash of that identifier, the lengths and the day of the upload. Nothing in the pool records your account, so we cannot tell which row is yours.",
             "To build an open, combined set of cycle lengths that may later help improve the open-source forecast model. The published model does not use it today.",
             "Your explicit consent (GDPR articles 6(1)(a) and 9(2)(a)), given with the two boxes in Settings. Turn it off at any time to stop future uploads.",
             "Rows already uploaded stay in the pool; no end date has been set. Because they cannot be linked to your account, we cannot find or delete them when you delete your account or ask us to. Settings says so before you agree.",
@@ -275,7 +275,7 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
             kind: "list",
             items: [
               "Your diary, account key, email sign-in and daily activity rows: until you delete your account.",
-              "An email sign-up that was never confirmed (an account with an empty diary and a pending entry): until it is deleted on request. There is no automatic cleanup.",
+              "An email sign-up that was never confirmed: the pending entry is deleted at an automatic cleanup after its code expires; the account, with an empty diary, stays until it is deleted on request.",
               "Sign-in challenges expire after 5 minutes; abuse-protection records are kept for usually about a day. Both are deleted at the next automatic cleanup after that.",
               "Research pool rows: see “Research pool” above; they cannot be deleted by account.",
               "Feedback: at most 12 months, then deleted at an automatic cleanup. It is not linked to your account, so deleting the account does not delete it; ask us to.",
@@ -475,7 +475,7 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
             "Tu dirección de correo llega a nuestro servidor cuando creas la cuenta, entras desde un dispositivo que aún no tiene tu frase cerrada, cambias la contraseña o añades un acceso con correo. El servidor la usa en memoria, para enviarte un código de 6 cifras a través de nuestro proveedor de correo o para encontrar tu cuenta, y no la guarda en nuestra base de datos. Guardamos un hash con clave (HMAC) de la dirección, que nos permite reconocerla cuando la escribes pero del que no podemos leer la dirección, y tu frase de 12 palabras cerrada con tu contraseña. Solo tu contraseña puede abrirla, en tu dispositivo; nosotras no. Hasta que escribes el código, guardamos una entrada pendiente con el hash con clave, la frase cerrada y un hash del código. El código vale 15 minutos.",
             "Para que puedas entrar desde cualquier dispositivo con tu correo y tu contraseña, y para comprobar que la dirección es tuya.",
             "Es necesario para darte la cuenta que pediste (artículo 6.1.b del RGPD).",
-            "Hasta que borres tu cuenta. La entrada pendiente desaparece cuando escribes el código, pides otro o borras la cuenta. Si empiezas un alta con correo y nunca escribes el código, la cuenta (con un diario cifrado vacío) y su entrada pendiente se quedan en el servidor, y no puedes borrarlas desde la app: mira «Borrar tu cuenta».",
+            "Hasta que borres tu cuenta. La entrada pendiente desaparece cuando escribes el código, pides otro o borras la cuenta. Si empiezas un alta con correo y nunca escribes el código, la entrada pendiente se borra en una limpieza automática cuando el código ha caducado, pero la cuenta (con un diario cifrado vacío) se queda en el servidor, y no puedes borrarla desde la app: mira «Borrar tu cuenta».",
           ),
           item(
             "Cookie de sesión",
@@ -486,14 +486,14 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
           ),
           item(
             "Protección contra abusos",
-            "Un hash con clave (HMAC) de tu dirección IP, nunca la IP en sí, con la hora y el tipo de petición: desafío de acceso, creación de cuenta, código por correo, acceso con correo, envío al pool de investigación, comentarios. En los códigos por correo y el acceso con correo guardamos también el hash con clave del correo.",
+            "Un hash con clave (HMAC) de tu dirección IP, nunca la IP en sí, con la hora y el tipo de petición: acceso, creación de cuenta, código por correo, acceso con correo, envío al pool de investigación, comentarios, primer mensaje a una amiga nueva. De lo que haces con la sesión iniciada (abrir o guardar tu diario, usar Amigas, pedir o escribir un código por correo) guardamos en su lugar un hash con clave de tu cuenta, también con la hora y el tipo de petición. En los códigos por correo guardamos además un hash con clave del correo.",
             "Para frenar abusos automáticos, como scripts que llenan la base de datos, envían correo masivo o intentan adivinar códigos.",
             "Nuestro interés legítimo en mantener Ciclo seguro y disponible (artículo 6.1.f del RGPD).",
             "Normalmente alrededor de un día: los registros más antiguos se borran en la siguiente limpieza automática.",
           ),
           item(
             "Recuento de actividad diaria",
-            "Por cada día (en UTC) en que una cuenta inicia sesión, una fila con el número interno de la cuenta y la fecha. Nada más: ni hora, ni lugar, ni dispositivo.",
+            "Por cada día (en UTC) en que una cuenta inicia sesión o abre la app, una fila con el número interno de la cuenta y la fecha. Nada más: ni hora, ni lugar, ni dispositivo.",
             "Para contar cuántas personas usan Ciclo cada día, y así mantener el servicio y planificar su capacidad. Solo miramos totales.",
             "Nuestro interés legítimo en mantener y planificar el servicio (artículo 6.1.f del RGPD). Puedes oponerte; mira «Tus derechos».",
             "Hasta que borres tu cuenta.",
@@ -507,7 +507,7 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
           ),
           item(
             "Pool de investigación (opcional, desactivado por defecto)",
-            "Solo si lo activas en Ajustes: las duraciones de tus ciclos completos, en días enteros (por ejemplo 28 o 30). Ni fechas, ni síntomas, ni notas, ni correo, ni la clave de tu cuenta. Ciclo las envía como mucho una vez al mes, con un identificador aleatorio guardado dentro de tu diario cifrado para que cada envío sustituya al anterior. El servidor guarda un hash de ese identificador, las duraciones y la hora del envío. Nada en el pool registra tu cuenta, así que no podemos saber qué fila es la tuya.",
+            "Solo si lo activas en Ajustes: las duraciones de tus ciclos completos, en días enteros (por ejemplo 28 o 30). Ni fechas, ni síntomas, ni notas, ni correo, ni la clave de tu cuenta. Ciclo las envía como mucho una vez al mes, con un identificador aleatorio guardado dentro de tu diario cifrado para que cada envío sustituya al anterior. El servidor guarda un hash de ese identificador, las duraciones y el día del envío. Nada en el pool registra tu cuenta, así que no podemos saber qué fila es la tuya.",
             "Para reunir un conjunto abierto de duraciones de ciclo que más adelante pueda ayudar a mejorar el modelo de pronóstico de código abierto. Hoy el modelo publicado no lo usa.",
             "Tu consentimiento explícito (artículos 6.1.a y 9.2.a del RGPD), que das con las dos casillas de Ajustes. Desactívalo cuando quieras para que no se envíe nada más.",
             "Las filas ya enviadas se quedan en el pool; no se ha fijado una fecha de fin. Como no se pueden vincular a tu cuenta, no podemos encontrarlas ni borrarlas cuando borras la cuenta o nos lo pides. Ajustes lo avisa antes de que aceptes.",
@@ -601,7 +601,7 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
             kind: "list",
             items: [
               "Tu diario, la clave de la cuenta, el acceso con correo y las filas de actividad diaria: hasta que borres tu cuenta.",
-              "Un alta con correo que nunca se confirmó (una cuenta con el diario vacío y una entrada pendiente): hasta que se borra a petición. No hay limpieza automática.",
+              "Un alta con correo que nunca se confirmó: la entrada pendiente se borra en una limpieza automática cuando caduca su código; la cuenta, con el diario vacío, sigue hasta que se borra a petición.",
               "Los desafíos de acceso caducan a los 5 minutos; los registros de protección contra abusos se guardan normalmente alrededor de un día. Los dos se borran en la siguiente limpieza automática.",
               "Filas del pool de investigación: mira «Pool de investigación» arriba; no se pueden borrar por cuenta.",
               "Comentarios: como mucho 12 meses; después se borran en una limpieza automática. No van unidos a tu cuenta, así que borrar la cuenta no los borra; pídenoslo.",

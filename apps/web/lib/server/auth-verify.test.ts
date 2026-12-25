@@ -19,6 +19,7 @@ const state = vi.hoisted(() => ({
   buckets: [] as string[],
   limited: new Set<string>(),
   opens: [] as string[],
+  watched: [] as string[],
 }));
 
 vi.mock("next/server", async (importOriginal) => ({
@@ -36,6 +37,9 @@ vi.mock("@/lib/server/rate-limit", () => {
     sourceKey: () => "test",
     takeRateLimit: async (_db: unknown, bucket: string) => take(bucket),
     takeRateLimits: async (_db: unknown, hits: { bucket: string }[]) => hits.map((hit) => take(hit.bucket)).every(Boolean),
+    watchRateLimit: async (_db: unknown, bucket: string) => {
+      state.watched.push(bucket);
+    },
     tooManyRequests: () => new Response(null, { status: 429 }),
   };
 });
@@ -98,6 +102,7 @@ describe("POST /api/auth/verify", () => {
     state.buckets = [];
     state.limited = new Set();
     state.opens = [];
+    state.watched = [];
   });
 
   it("refuses a phrase with no account when no first diary comes with it, and creates nothing", async () => {
@@ -114,6 +119,8 @@ describe("POST /api/auth/verify", () => {
     expect(await response.json()).toEqual({ ok: true, created: true });
     expect(state.created).toHaveLength(1);
     expect(state.sessions).toHaveLength(1);
+    // Counted host-wide to alert on, never refused.
+    expect(state.watched).toEqual(["account-create-global"]);
     expect(state.buckets).toEqual(["auth-verify", "account-create", "account-create-burst"]);
   });
 

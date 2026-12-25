@@ -21,6 +21,7 @@ const state = vi.hoisted(() => ({
   lookups: 0,
   effects: [] as string[],
   buckets: [] as string[][],
+  watched: [] as string[],
   floorMs: 0,
 }));
 
@@ -62,6 +63,9 @@ vi.mock("@/lib/server/rate-limit", () => ({
   takeRateLimits: async (_db: unknown, hits: { bucket: string }[]) => {
     state.buckets.push(hits.map((hit) => hit.bucket));
     return true;
+  },
+  watchRateLimit: async (_db: unknown, bucket: string) => {
+    state.watched.push(bucket);
   },
   tooManyRequests: () => new Response(null, { status: 429 }),
 }));
@@ -208,7 +212,7 @@ const ROUTES: Route[] = [
     name: "GET /api/friends/book",
     send: (headers) => friendBookRoute.GET(new Request("http://localhost/api/friends/book", { headers })),
     effects: ["book-read"],
-    buckets: [],
+    buckets: [["friends-book-read"]],
   },
   {
     name: "PUT /api/friends/book",
@@ -230,7 +234,7 @@ const ROUTES: Route[] = [
     name: "PUT /api/friends/boxes",
     send: (headers) => friendBoxesRoute.PUT(jsonRequest("/api/friends/boxes", "PUT", BOX, headers)),
     effects: ["box-write"],
-    buckets: [["friends-box-write", "friends-box-write-day", "friends-box-write-global"]],
+    buckets: [["friends-box-write", "friends-box-write-day"]],
   },
   {
     name: "POST /api/friends/boxes/read",

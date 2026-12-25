@@ -15,6 +15,7 @@ import {
   sourceKey,
   takeRateLimit,
   takeRateLimits,
+  watchRateLimit,
 } from "./rate-limit";
 
 describe("rate limit keys", () => {
@@ -137,6 +138,49 @@ describe.skipIf(!testDatabaseUrl)("rate limits against Postgres", () => {
       });
     } finally {
       warn.mockRestore();
+    }
+  });
+
+  it("watches a host-wide total: logs once it is over, and never throws", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      await inRolledBackTransaction(async (db) => {
+        const { max } = RATE_LIMITS["account-create-global"];
+        await db.insert(rateLimitHits).values(
+          Array.from({ length: max - 1 }, () => ({ bucket: "account-create-global", keyHash: "global" })),
+        );
+        await watchRateLimit(db, "account-create-global");
+        expect(warn).not.toHaveBeenCalled();
+        await watchRateLimit(db, "account-create-global");
+        expect(warn.mock.calls).toEqual([["RATE_LIMIT_REFUSED account-create-global"]]);
+      });
+      const broken = { transaction: async () => Promise.reject(new Error("down")) };
+      await expect(watchRateLimit(broken as never, "account-create-global")).resolves.toBeUndefined();
+      expect(error).toHaveBeenCalledTimes(1);
+    } finally {
+      warn.mockRestore();
+      error.mockRestore();
+    }
+  });
+
+  it("goes on with the cleanup, and never throws, when one delete fails", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const tried: unknown[] = [];
+      const broken = {
+        delete: (table: unknown) => ({
+          where: async () => {
+            tried.push(table);
+            throw new Error("down");
+          },
+        }),
+      };
+      await expect(pruneEphemeralRows(broken as never)).resolves.toBeUndefined();
+      expect(tried.length).toBeGreaterThanOrEqual(5);
+      expect(error).toHaveBeenCalledTimes(tried.length);
+    } finally {
+      error.mockRestore();
     }
   });
 

@@ -20,7 +20,11 @@ export const GET = apiRoute(async (request: Request) => {
   if (outdated) return outdated;
   const { error, account } = await requireAccount(request);
   if (error || !account) return error;
-  const book = await readFriendBook(getDb(), account.id);
+  const db = getDb();
+  if (!(await takeRateLimit(db, "friends-book-read", limitKey("account", account.id)))) {
+    return tooManyRequests();
+  }
+  const book = await readFriendBook(db, account.id);
   if (!book) return jsonError("No friend book", 404);
   return Response.json(book);
 });

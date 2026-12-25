@@ -53,7 +53,8 @@ export function parseFeedback(
   headers: Headers,
 ): { ok: true; value: FeedbackInput } | { ok: false; error: string } {
   if (!isFeedbackKind(body.kind)) return { ok: false, error: `kind must be one of ${FEEDBACK_KINDS.join(", ")}` };
-  const text = typeof body.body === "string" ? body.body.trim() : "";
+  // Postgres text cannot hold a NUL character.
+  const text = typeof body.body === "string" ? body.body.replaceAll("\u0000", "").trim() : "";
   if (text.length < 1 || text.length > FEEDBACK_MAX_LENGTH) {
     return { ok: false, error: `body must be 1–${FEEDBACK_MAX_LENGTH} characters` };
   }
