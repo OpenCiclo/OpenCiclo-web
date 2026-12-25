@@ -37,6 +37,7 @@ import {
   type FlowLevel,
   type SymptomId,
 } from "@/lib/diary";
+import { useDialogFocus } from "@/lib/client/use-dialog-focus";
 import { formatIsoUtc } from "@/lib/format-date";
 import { PREGNANCY_CALL_COPY } from "@/lib/pregnancy/call-copy";
 import type { BleedAnswer } from "@/lib/pregnancy/record";
@@ -327,6 +328,7 @@ export function DaySheet({
     },
   });
   const requestCloseRef = useLatest(requestClose);
+  useDialogFocus(sheetRef, open);
 
   useEffect(() => {
     if (!iso || open) return;
@@ -465,6 +467,7 @@ export function DaySheet({
       />
       <div
         ref={sheetRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -473,7 +476,7 @@ export function DaySheet({
           if (closing) onExited();
         }}
         className={cn(
-          "sheet-dialog relative flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-4xl bg-card shadow-2xl [scrollbar-gutter:stable] desktop:max-w-lg desktop:rounded-4xl",
+          "sheet-dialog relative flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-4xl bg-card shadow-2xl [scrollbar-gutter:stable] desktop:max-w-lg desktop:rounded-4xl outline-none",
           closing ? "animate-sheet-down" : "animate-sheet-up",
         )}
       >
@@ -887,7 +890,7 @@ export function DaySheet({
             </>
           )}
         </div>
-        {error ? <p className="px-5 pb-4 text-sm text-destructive min-[360px]:px-6">{error}</p> : null}
+        {error ? <p role="alert" className="px-5 pb-4 text-sm text-destructive min-[360px]:px-6">{error}</p> : null}
       </div>
       {confirmDialog}
     </div>,

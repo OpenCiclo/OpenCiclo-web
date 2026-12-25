@@ -9,6 +9,7 @@ import { useFriends } from "@/components/friends/friends-provider";
 import { PregnancyEndSheet, PregnancyStartSheet } from "@/components/pregnancy/pregnancy-sheets";
 import { useCiclo, useTodayIso } from "@/lib/client/ciclo-context";
 import { saveErrorMessage } from "@/lib/client/save-error";
+import type { Diary } from "@/lib/diary";
 import { meanRounded } from "@/lib/cycle/phases";
 import { validCycleLengths } from "@/lib/cycle/segments";
 import { FRIENDS_AVAILABLE } from "@/lib/features";
@@ -54,13 +55,17 @@ const FlowsContext = createContext<PregnancyFlows | null>(null);
  * save that fails says so in the sheet, which stays open: nothing changed.
  */
 export function PregnancyFlowsProvider({ children }: { children: ReactNode }) {
-  const { diary, persistDiary, readOnly, locale, t } = useCiclo();
+  const { diary, persistDiary, readOnly, locale, t, wallet } = useCiclo();
   const friends = useFriends();
   const today = useTodayIso();
   const [sheet, setSheet] = useState<Sheet>(null);
   const [shown, setShown] = useState<Exclude<Sheet, null>>({ kind: "start" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Locked (or signed out) with a sheet open: it goes, with what it says of the
+  // diary, and does not come back over the lock screen or the next diary.
+  if (!wallet && sheet !== null) setSheet(null);
 
   const show = useCallback((next: Exclude<Sheet, null>) => {
     setError(null);
@@ -94,12 +99,12 @@ export function PregnancyFlowsProvider({ children }: { children: ReactNode }) {
   const active = activePregnancy(pregnancies);
 
   /** Whether the save landed. A failure leaves its message for the open sheet. */
-  async function save(next: typeof diary): Promise<boolean> {
+  async function save(edit: (current: Diary) => Diary): Promise<boolean> {
     if (readOnly) return false;
     setBusy(true);
     setError(null);
     try {
-      await persistDiary(next);
+      await persistDiary(edit);
       return true;
     } catch (cause) {
       setError(saveErrorMessage(cause, t));
@@ -116,64 +121,68 @@ export function PregnancyFlowsProvider({ children }: { children: ReactNode }) {
   return (
     <FlowsContext.Provider value={flows}>
       {children}
-      <PregnancyStartSheet
-        open={sheet?.kind === "start" || sheet?.kind === "change"}
-        record={changeRecord}
-        lastStart={lastStart}
-        usualCycle={usualCycle}
-        showFriends={hasFriends}
-        today={today}
-        locale={locale}
-        t={t}
-        busy={busy || readOnly}
-        error={error}
-        onClose={close}
-        onSave={async (dating: PregnancyDating, choice) => {
-          // Sharing the week is kept in the friend book; the diary keeps a private mode to fall back on.
-          const friendsMode = choice === "shared" ? "noNews" : choice;
-          let saved: boolean;
-          let shareId: string | null = null;
-          if (changeRecord) {
-            saved = await save(changeDating(diary, changeRecord.id, dating));
-          } else if (!active) {
-            const next = startPregnancy(diary, dating, friendsMode);
-            saved = await save(next);
-            if (choice === "shared") shareId = activePregnancy(next.pregnancies ?? [])?.id ?? null;
-          } else {
-            saved = await save(setFriendsMode(diary, active.id, friendsMode));
-            if (choice === "shared") shareId = active.id;
-          }
-          if (saved && shareId) {
-            // The pregnancy is saved; if the friend book cannot be, say so and keep the sheet (Save tries again).
-            try {
-              await friends.setProfile({ pregnancy: shareId });
-            } catch (cause) {
-              setError(saveErrorMessage(cause, t));
-              return;
-            }
-          }
-          if (saved) close();
-        }}
-        onPast={(dating) => show({ kind: "past", dating })}
-      />
-      <PregnancyEndSheet
-        open={sheet?.kind === "end" || sheet?.kind === "past"}
-        dueDate={pastDating ? dueDateFrom(pastDating) : (endRecord?.dueDate ?? null)}
-        ended={endRecord?.end ?? null}
-        past={pastDating !== null}
-        canReopen={!active || active.id === endRecord?.id}
-        today={today}
-        t={t}
-        busy={busy || readOnly}
-        error={error}
-        onClose={close}
-        onEnd={async (outcome: PregnancyOutcome, date: string) => {
-          if (pastDating) return save(addPastPregnancy(diary, pastDating, outcome, date));
-          return endRecord ? save(endPregnancy(diary, endRecord.id, outcome, date)) : false;
-        }}
-        onReopen={async () => (endRecord ? save(reopenPregnancy(diary, endRecord.id)) : false)}
-        onDelete={async () => (endRecord ? save(deletePregnancy(diary, endRecord.id)) : false)}
-      />
+      {wallet ? (
+        <>
+          <PregnancyStartSheet
+            open={sheet?.kind === "start" || sheet?.kind === "change"}
+            record={changeRecord}
+            lastStart={lastStart}
+            usualCycle={usualCycle}
+            showFriends={hasFriends}
+            today={today}
+            locale={locale}
+            t={t}
+            busy={busy || readOnly}
+            error={error}
+            onClose={close}
+            onSave={async (dating: PregnancyDating, choice) => {
+              // Sharing the week is kept in the friend book; the diary keeps a private mode to fall back on.
+              const friendsMode = choice === "shared" ? "noNews" : choice;
+              let saved: boolean;
+              let shareId: string | null = null;
+              if (changeRecord) {
+                saved = await save((current) => changeDating(current, changeRecord.id, dating));
+              } else if (!active) {
+                const next = startPregnancy(diary, dating, friendsMode);
+                saved = await save(() => next);
+                if (choice === "shared") shareId = activePregnancy(next.pregnancies ?? [])?.id ?? null;
+              } else {
+                saved = await save((current) => setFriendsMode(current, active.id, friendsMode));
+                if (choice === "shared") shareId = active.id;
+              }
+              if (saved && shareId) {
+                // The pregnancy is saved; if the friend book cannot be, say so and keep the sheet (Save tries again).
+                try {
+                  await friends.setProfile({ pregnancy: shareId });
+                } catch (cause) {
+                  setError(saveErrorMessage(cause, t));
+                  return;
+                }
+              }
+              if (saved) close();
+            }}
+            onPast={(dating) => show({ kind: "past", dating })}
+          />
+          <PregnancyEndSheet
+            open={sheet?.kind === "end" || sheet?.kind === "past"}
+            dueDate={pastDating ? dueDateFrom(pastDating) : (endRecord?.dueDate ?? null)}
+            ended={endRecord?.end ?? null}
+            past={pastDating !== null}
+            canReopen={!active || active.id === endRecord?.id}
+            today={today}
+            t={t}
+            busy={busy || readOnly}
+            error={error}
+            onClose={close}
+            onEnd={async (outcome: PregnancyOutcome, date: string) => {
+              if (pastDating) return save((current) => addPastPregnancy(current, pastDating, outcome, date));
+              return endRecord ? save((current) => endPregnancy(current, endRecord.id, outcome, date)) : false;
+            }}
+            onReopen={async () => (endRecord ? save((current) => reopenPregnancy(current, endRecord.id)) : false)}
+            onDelete={async () => (endRecord ? save((current) => deletePregnancy(current, endRecord.id)) : false)}
+          />
+        </>
+      ) : null}
     </FlowsContext.Provider>
   );
 }

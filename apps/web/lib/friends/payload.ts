@@ -1,4 +1,4 @@
-// Copyright Â© 2026 Emma Flora Harbison & Luis Rey SÃ¡nchez
+// Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
 // SPDX-License-Identifier: Apache-2.0
 
 // The messages two friends' devices exchange, sealed in boxes (lib/friends/crypto.ts),

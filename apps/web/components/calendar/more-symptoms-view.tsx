@@ -193,7 +193,7 @@ function CustomSymptomCreator({
           <Plus className="size-5" aria-hidden />
         </button>
       </div>
-      {error ? <p className="mt-2 text-xs text-destructive">{error}</p> : null}
+      {error ? <p role="alert" className="mt-2 text-xs text-destructive">{error}</p> : null}
     </div>
   );
 }

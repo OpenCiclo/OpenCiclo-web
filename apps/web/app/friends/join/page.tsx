@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { notFound, useRouter } from "next/navigation";
 
 import { useCiclo } from "@/lib/client/ciclo-context";
+import { copyText } from "@/lib/client/copy-text";
 import { keepPendingInvite } from "@/lib/client/pending-invite";
 import { FRIENDS_AVAILABLE } from "@/lib/features";
 import { inviteCode, parseInvite } from "@/lib/friends/invite";
@@ -54,8 +55,7 @@ export default function JoinFriendsPage() {
             <Button
               type="button"
               onClick={async () => {
-                await navigator.clipboard?.writeText(code).catch(() => undefined);
-                setCopied(true);
+                if (await copyText(code)) setCopied(true);
               }}
             >
               {copied ? t.friendsLinkCopied : t.friendsCopyCode}

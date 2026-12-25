@@ -3,11 +3,12 @@
 
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Settings2, X } from "lucide-react";
 
 import { useCiclo, useTodayIso } from "@/lib/client/ciclo-context";
+import { useDialogFocus } from "@/lib/client/use-dialog-focus";
 import type { FriendBook } from "@/lib/friends/book";
 import { MAX_NAME_LENGTH } from "@/lib/friends/limits";
 import type { Messages } from "@/lib/i18n";
@@ -78,6 +79,9 @@ export function FriendsSettingsSheet({
     if (next && next !== book.name) void act(() => friends.setProfile({ name: next }));
   }
 
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(panelRef, open);
+
   // Closing (X, outside, Escape or Android Back) keeps a name typed but not yet saved.
   function close() {
     saveName();
@@ -110,6 +114,8 @@ export function FriendsSettingsSheet({
         className={cn("absolute inset-0 bg-foreground/30 backdrop-blur-[2px]", closing ? "animate-overlay-out" : "animate-overlay-in")}
       />
       <div
+        ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -117,7 +123,7 @@ export function FriendsSettingsSheet({
           if (event.target === event.currentTarget && closing) setPresent(false);
         }}
         className={cn(
-          "sheet-dialog relative flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-4xl bg-card shadow-2xl desktop:max-w-lg desktop:rounded-4xl",
+          "sheet-dialog relative flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-4xl bg-card shadow-2xl desktop:max-w-lg desktop:rounded-4xl outline-none",
           closing ? "animate-sheet-down" : "animate-sheet-up",
         )}
       >

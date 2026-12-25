@@ -208,7 +208,7 @@ export function CalendarScreen() {
         const context = bleedContext(diary, activeIso);
         if (context.kind !== "ask" || readOnly) return;
         // A failed save says so in the sheet, like a failed day save.
-        persistDiary(answerBleed(diary, context.record.id, context.runStart, answer)).then(
+        persistDiary((current) => answerBleed(current, context.record.id, context.runStart, answer)).then(
           () => setError(null),
           (cause: unknown) => setError(saveErrorMessage(cause, t)),
         );
@@ -308,7 +308,7 @@ export function CalendarScreen() {
     if (readOnly || !activeIso || !isEditableDiaryDate(activeIso, today)) return;
     try {
       setSaving(true);
-      await persistDiary(upsertDay(diary, activeIso, log));
+      await persistDiary((current) => upsertDay(current, activeIso, log));
       setError(null);
       setSaving(false);
       setSheetOpen(false);
@@ -334,7 +334,7 @@ export function CalendarScreen() {
     if (readOnly) return;
     try {
       setSaving(true);
-      await persistDiary({ ...diary, favoriteSymptomIds, customSymptoms });
+      await persistDiary((current) => ({ ...current, favoriteSymptomIds, customSymptoms }));
       setActiveFilters((current) =>
         current.filter((id) => !id.startsWith("custom-") || customSymptoms.some((item) => item.id === id)),
       );

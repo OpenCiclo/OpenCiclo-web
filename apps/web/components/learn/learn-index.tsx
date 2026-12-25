@@ -9,6 +9,7 @@ import { Search, X } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
 import { IS_ANDROID_APP } from "@/lib/app-target";
+import { useDialogFocus } from "@/lib/client/use-dialog-focus";
 import { useSheetDrag } from "@/lib/client/use-sheet-drag";
 import { Badge } from "@/components/ui/badge";
 import { useCiclo } from "@/lib/client/ciclo-context";
@@ -173,6 +174,7 @@ export function LearnIndex({ articles }: { articles: LearnArticleSummary[] }) {
       return true;
     },
   });
+  useDialogFocus(sheetRef, activeArticle !== null && !closing);
 
   useEffect(() => {
     if (!activeArticle || closing) return;
@@ -367,6 +369,7 @@ export function LearnIndex({ articles }: { articles: LearnArticleSummary[] }) {
           />
           <div
             ref={sheetRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label={activeCopy.title}
@@ -378,7 +381,7 @@ export function LearnIndex({ articles }: { articles: LearnArticleSummary[] }) {
               }
             }}
             className={cn(
-              "sheet-dialog relative z-10 flex h-[90dvh] w-full flex-col overflow-hidden rounded-t-4xl bg-card shadow-2xl sm:max-w-xl desktop:h-auto desktop:max-h-[88vh] desktop:max-w-2xl desktop:rounded-3xl",
+              "sheet-dialog relative z-10 flex h-[90dvh] w-full flex-col overflow-hidden rounded-t-4xl bg-card shadow-2xl sm:max-w-xl desktop:h-auto desktop:max-h-[88vh] desktop:max-w-2xl desktop:rounded-3xl outline-none",
               closing ? "animate-sheet-down" : "animate-sheet-up",
             )}
           >

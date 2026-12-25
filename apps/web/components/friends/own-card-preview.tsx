@@ -3,12 +3,13 @@
 
 "use client";
 
-import { useEffect, useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Eye, X } from "lucide-react";
 
 import { FriendPhaseCard } from "@/components/friends/friend-card";
 import type { Diary } from "@/lib/diary";
+import { useDialogFocus } from "@/lib/client/use-dialog-focus";
 import type { FriendBook } from "@/lib/friends/book";
 import { buildStatus } from "@/lib/friends/payload";
 import type { Locale, Messages } from "@/lib/i18n";
@@ -36,6 +37,8 @@ export function OwnCardPreview({
   onClose: () => void;
 }) {
   const titleId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(panelRef);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -58,10 +61,12 @@ export function OwnCardPreview({
     <div className="fixed inset-0 z-50 flex items-end justify-center desktop:items-center desktop:p-6">
       <button type="button" aria-label={t.close} onClick={onClose} className="animate-overlay-in absolute inset-0 bg-foreground/30 backdrop-blur-[2px]" />
       <div
+        ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="sheet-dialog animate-sheet-up relative flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-4xl bg-card shadow-2xl desktop:max-w-lg desktop:rounded-4xl"
+        className="sheet-dialog animate-sheet-up relative flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-4xl bg-card shadow-2xl desktop:max-w-lg desktop:rounded-4xl outline-none"
       >
         <div className="flex items-center justify-between gap-3 px-6 pt-7 pb-3">
           <p id={titleId} className="flex items-center gap-2 font-serif text-xl leading-tight text-card-foreground">

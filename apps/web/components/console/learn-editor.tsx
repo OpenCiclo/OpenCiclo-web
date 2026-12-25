@@ -286,7 +286,7 @@ export function LearnEditor({ initial }: { initial: LearnEditorPayload }) {
         />
       </div>
 
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
       {message ? <p className="text-sm text-muted-foreground">{message}</p> : null}
 
       <div className="flex flex-wrap gap-3">

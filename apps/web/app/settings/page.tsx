@@ -8,12 +8,14 @@ import { IS_ANDROID_APP, apiHostLabel } from "@/lib/app-target";
 import { AccountMismatchError, VaultChangedError, VaultTooLargeError } from "@/lib/client/api";
 import { InvalidCredentialsError, useCiclo } from "@/lib/client/ciclo-context";
 import { UpdateRequiredError } from "@/lib/client/http";
+import { saveErrorMessage } from "@/lib/client/save-error";
 import { lastEmail } from "@/lib/client/kit-store";
 import { storeBrowserPassword } from "@/lib/client/credentials";
-import { NewerDiaryError } from "@/lib/diary";
+import { NewerDiaryError, type Diary } from "@/lib/diary";
 import {
   diaryToCsv,
   importsPregnanciesByDefault,
+  isDateList,
   mergeDiaries,
   parseImportedFile,
   previewImport,
@@ -630,26 +632,24 @@ export default function SettingsPage() {
             <Button
               disabled={readOnly}
               onClick={async () => {
+                let merged: Diary;
                 try {
                   const incoming = parseImportedFile(importPreview.raw);
-                  await persistDiary(
-                    mergeDiaries(diary, incoming, locale, { pregnancies: importPreview.withPregnancies }),
-                  );
+                  merged = mergeDiaries(diary, incoming, locale, {
+                    pregnancies: importPreview.withPregnancies,
+                    flowIsGuess: isDateList(importPreview.raw),
+                  });
+                } catch (cause) {
+                  say("backup", cause instanceof NewerDiaryError ? t.importNewerFile : t.importInvalid);
+                  return;
+                }
+                try {
+                  await persistDiary(merged);
                   setImportPreview(null);
                   say("backup", t.importOk);
                 } catch (cause) {
-                  say(
-                    "backup",
-                    cause instanceof NewerDiaryError
-                      ? t.importNewerFile
-                      : cause instanceof UpdateRequiredError
-                        ? t.updateNeededAction
-                        : cause instanceof VaultTooLargeError
-                          ? t.vaultTooLarge
-                          : cause instanceof AccountMismatchError
-                            ? t.accountMismatch
-                            : t.importInvalid,
-                  );
+                  // The file was fine: say what went wrong with the save, and keep the preview to try again.
+                  say("backup", saveErrorMessage(cause, t) ?? t.updateNeededAction);
                 }
               }}
             >
@@ -762,14 +762,7 @@ export default function SettingsPage() {
                   try {
                     await enablePoolOptIn();
                   } catch (cause) {
-                    say(
-                      "research",
-                      cause instanceof UpdateRequiredError
-                        ? t.updateNeededAction
-                        : cause instanceof AccountMismatchError
-                          ? t.accountMismatch
-                          : t.poolNeedCycle,
-                    );
+                    say("research", saveErrorMessage(cause, t) ?? t.updateNeededAction);
                     event.target.checked = false;
                   }
                 }}

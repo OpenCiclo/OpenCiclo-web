@@ -3,7 +3,7 @@
 
 "use client";
 
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { dayRange, weekTitle } from "@/components/pregnancy/pregnancy-card";
 import { IS_ANDROID_APP } from "@/lib/app-target";
+import { useDialogFocus } from "@/lib/client/use-dialog-focus";
 import { useLatest } from "@/lib/client/hooks";
 import { formatIsoUtc } from "@/lib/format-date";
 import type { Locale, Messages } from "@/lib/i18n";
@@ -70,6 +71,8 @@ function SheetFrame({
   if (open && !present) setPresent(true);
   if (present && !open && prefersReducedMotion()) setPresent(false);
   const closing = present && !open;
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(panelRef, open);
 
   useEffect(() => {
     if (!closing) return;
@@ -104,6 +107,8 @@ function SheetFrame({
         className={cn("absolute inset-0 bg-foreground/30 backdrop-blur-[2px]", closing ? "animate-overlay-out" : "animate-overlay-in")}
       />
       <div
+        ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -111,7 +116,7 @@ function SheetFrame({
           if (event.target === event.currentTarget && closing) setPresent(false);
         }}
         className={cn(
-          "sheet-dialog relative flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-4xl bg-card shadow-2xl desktop:max-w-lg desktop:rounded-4xl",
+          "sheet-dialog relative flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-4xl bg-card shadow-2xl desktop:max-w-lg desktop:rounded-4xl outline-none",
           closing ? "animate-sheet-down" : "animate-sheet-up",
         )}
       >
