@@ -96,7 +96,7 @@ export function DeviceLockGate() {
       aria-modal="true"
       aria-labelledby="device-lock-title"
       data-device-lock=""
-      className="fixed inset-0 z-[70] flex flex-col justify-center overflow-y-auto bg-background px-6 py-8"
+      className="fixed inset-0 z-[70] flex flex-col justify-center overflow-y-auto bg-background px-6 pt-[calc(2rem+var(--safe-top))] pb-8"
     >
       <div className="mx-auto flex w-full max-w-md flex-col gap-6">
         <h1 id="device-lock-title" className="flex items-center gap-2 font-serif text-2xl tracking-tight">

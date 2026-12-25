@@ -25,6 +25,8 @@ describe("parseFeedback", () => {
     const android = new Headers({ [CLIENT_HEADER]: "android/3" });
     const result = parseFeedback({ kind: "problem", body: "x", platform: "web" }, android);
     expect(result.ok && result.value.platform).toBe("android");
+    const ios = parseFeedback({ kind: "problem", body: "x" }, new Headers({ [CLIENT_HEADER]: "ios/3" }));
+    expect(ios.ok && ios.value.platform).toBe("ios");
     const none = parseFeedback({ kind: "problem", body: "x", platform: "android" }, new Headers());
     expect(none.ok && none.value.platform).toBe("web");
   });

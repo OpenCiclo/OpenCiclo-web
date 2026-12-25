@@ -10,7 +10,8 @@ import { ChevronUp } from "lucide-react";
 
 import { ForecastInfoDialog } from "@/components/calendar/forecast-info-dialog";
 import { CARD, PhaseAura, type AuraColors } from "@/components/calendar/phase-visuals";
-import { IS_ANDROID_APP } from "@/lib/app-target";
+import { IS_NATIVE_APP } from "@/lib/app-target";
+import { safeTopPx } from "@/lib/client/safe-top";
 import { useLatest, usePrefersReducedMotion } from "@/lib/client/hooks";
 import { VelocityTracker, sheetDragIntent, sheetShouldClose } from "@/lib/client/swipe";
 import { resist } from "@/lib/client/tab-motion";
@@ -22,7 +23,7 @@ export type CardRect = { top: number; left: number; width: number; height: numbe
 
 /** Space between the expanded card and the bottom of the screen, in px. */
 const BOTTOM_GAP = 16;
-/** Never higher than this from the top of the screen, in px. */
+/** Never higher than this from the top of the screen (on iOS, from under the status bar), in px. */
 const TOP_GAP = 12;
 const CLOSE_MS = 420;
 const CLOSE_EASING = "cubic-bezier(0.4, 0, 0.2, 1)";
@@ -48,7 +49,7 @@ const HANDLE_SETTLE = "opacity 0.3s ease";
 /** Share of a drag back to the card's size at which the words have faded out. */
 const HINT_GONE_AT = 0.75;
 /** Room under the content for the handle, in px. */
-const HANDLE_ROOM = IS_ANDROID_APP ? 60 : 40;
+const HANDLE_ROOM = IS_NATIVE_APP ? 60 : 40;
 /** Farthest the card stretches, in px, when its handle is pulled down. */
 const PULL_DOWN_LIMIT = 16;
 const CLICK_AFTER_DRAG_MS = 500;
@@ -126,7 +127,8 @@ export function PhaseCardOverlay({
   const infoOpenRef = useLatest(infoOpen);
   const onClosedRef = useLatest(onClosed);
   const expanded = open && !closing;
-  const top = Math.max(origin.top, TOP_GAP);
+  const [safeTop] = useState(safeTopPx);
+  const top = Math.max(origin.top, safeTop + TOP_GAP);
   const openHeight = `100dvh - ${top}px - ${BOTTOM_GAP}px - env(safe-area-inset-bottom)`;
   const height = expanded ? `calc(${openHeight})` : `${origin.height}px`;
   const transition = reduceMotion ? "none" : expanded ? OPEN_TRANSITION : CLOSE_TRANSITION;
@@ -229,7 +231,7 @@ export function PhaseCardOverlay({
   const dragRef = useRef<Drag | null>(null);
   const trackerRef = useRef(new VelocityTracker());
   const swallowClickUntilRef = useRef(0);
-  const canDrag = IS_ANDROID_APP && !desktop && expanded;
+  const canDrag = IS_NATIVE_APP && !desktop && expanded;
 
   function onHandleDown(event: PointerEvent<HTMLButtonElement>) {
     if (!canDrag || !event.isPrimary || event.pointerType === "mouse") return;
@@ -460,7 +462,7 @@ export function PhaseCardOverlay({
                 className="flex touch-none flex-col items-center gap-1 px-12 py-1.5 select-none"
               >
                 <span className="h-[5px] w-[38px] rounded-full bg-muted-foreground/40" />
-                {IS_ANDROID_APP ? (
+                {IS_NATIVE_APP ? (
                   <span className="text-[11px] font-bold text-muted-foreground">{t.swipeUpToClose}</span>
                 ) : null}
               </button>

@@ -29,7 +29,7 @@ Until 1 April 2027 the server also accepts sign-ins from older versions of the a
 
 A friend with an older version of the app cannot open a new invite: it says "This is not a Ciclo invite". They need to update first. If you use Ciclo on two devices, update the app on both before you invite someone: an older version cannot finish a new invite, and after 7 days it removes it.
 
-**The connection.** Our server offers a post-quantum key exchange and uses it when your side offers it too, as current versions of the main browsers do. The Android app uses the phone's own connection code, which may not have it yet. Your diary is already encrypted before it is sent, so it does not depend on this.
+**The connection.** Our server offers a post-quantum key exchange and uses it when your side offers it too, as current versions of the main browsers do. The phone app uses the phone's own connection code, which may not have it yet. Your diary is already encrypted before it is sent, so it does not depend on this.
 
 ## What this does not do
 

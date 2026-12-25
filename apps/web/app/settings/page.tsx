@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 
-import { IS_ANDROID_APP, apiHostLabel } from "@/lib/app-target";
+import { IS_NATIVE_APP, apiHostLabel } from "@/lib/app-target";
 import { AccountMismatchError, VaultChangedError, VaultTooLargeError } from "@/lib/client/api";
 import { InvalidCredentialsError, useCiclo } from "@/lib/client/ciclo-context";
 import { UpdateRequiredError } from "@/lib/client/http";
@@ -128,7 +128,7 @@ export default function SettingsPage() {
   const canChangePassword = !onDevice && diary.recoveryEmailSet;
 
   useEffect(() => {
-    if (!IS_ANDROID_APP || !onDevice) return;
+    if (!IS_NATIVE_APP || !onDevice) return;
     let cancelled = false;
     void import("@/lib/client/device-storage")
       .then(({ deviceVault }) => deviceVault.status())
@@ -329,6 +329,7 @@ export default function SettingsPage() {
             <Button
               type="button"
               variant={weekStartsOn === 1 ? "default" : "outline"}
+              aria-pressed={weekStartsOn === 1}
               onClick={() => setWeekStartsOn(1)}
             >
               {t.weekStartsMonday}
@@ -336,6 +337,7 @@ export default function SettingsPage() {
             <Button
               type="button"
               variant={weekStartsOn === 0 ? "default" : "outline"}
+              aria-pressed={weekStartsOn === 0}
               onClick={() => setWeekStartsOn(0)}
             >
               {t.weekStartsSunday}
@@ -348,6 +350,7 @@ export default function SettingsPage() {
             <Button
               type="button"
               variant={temperatureUnit === "c" ? "default" : "outline"}
+              aria-pressed={temperatureUnit === "c"}
               onClick={() => setTemperatureUnit("c")}
             >
               {t.temperatureCelsius}
@@ -355,6 +358,7 @@ export default function SettingsPage() {
             <Button
               type="button"
               variant={temperatureUnit === "f" ? "default" : "outline"}
+              aria-pressed={temperatureUnit === "f"}
               onClick={() => setTemperatureUnit("f")}
             >
               {t.temperatureFahrenheit}
@@ -370,6 +374,7 @@ export default function SettingsPage() {
             <Button
               type="button"
               variant={colorScheme === "light" ? "default" : "outline"}
+              aria-pressed={colorScheme === "light"}
               onClick={() => setColorScheme("light")}
             >
               {t.colorSchemeLight}
@@ -377,6 +382,7 @@ export default function SettingsPage() {
             <Button
               type="button"
               variant={colorScheme === "dark" ? "default" : "outline"}
+              aria-pressed={colorScheme === "dark"}
               onClick={() => setColorScheme("dark")}
             >
               {t.colorSchemeDark}
@@ -384,6 +390,7 @@ export default function SettingsPage() {
             <Button
               type="button"
               variant={colorScheme === "system" ? "default" : "outline"}
+              aria-pressed={colorScheme === "system"}
               onClick={() => setColorScheme("system")}
             >
               {t.colorSchemeSystem}
@@ -398,7 +405,7 @@ export default function SettingsPage() {
       </div>
       {/* Desktop: the column's first card lines up with the preferences card. */}
       <div className="desktop:[&>:first-child]:mt-0">
-      {IS_ANDROID_APP ? (
+      {IS_NATIVE_APP ? (
         <SettingsDisclosure title={t.storageTitle}>
           {/* The current place is the selected option; picking the other one moves the diary. */}
           <select
@@ -660,8 +667,8 @@ export default function SettingsPage() {
         {notice("backup")}
       </SettingsDisclosure>
       {/* In the app there is no browser to save to: the section is the phrase itself (words, QR, copy, save). */}
-      <SettingsDisclosure title={IS_ANDROID_APP ? t.onboardingTitle : t.saveInBrowser}>
-        {onDevice || IS_ANDROID_APP ? null : (
+      <SettingsDisclosure title={IS_NATIVE_APP ? t.onboardingTitle : t.saveInBrowser}>
+        {onDevice || IS_NATIVE_APP ? null : (
           <form
             className="flex flex-col gap-3"
             onSubmit={async (event) => {

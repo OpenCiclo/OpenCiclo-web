@@ -18,7 +18,7 @@ type Pending = { resolve: (choice: Choice) => void };
 
 /**
  * Hands a text file to the person. On the web it downloads at once. In the
- * Android app it first asks where it should go: saved on the phone (Android's
+ * apps it first asks where it should go: saved on the phone (the system's
  * "Save to" screen) or shared with another app. Returns `save`, which resolves
  * to what happened, and the dialog, to render anywhere in the caller's tree.
  *

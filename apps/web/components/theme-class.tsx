@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { IS_ANDROID_APP } from "@/lib/app-target";
+import { IS_NATIVE_APP } from "@/lib/app-target";
 import { applyColorScheme } from "@/lib/client/color-scheme";
 import { useCiclo } from "@/lib/client/ciclo-context";
 
@@ -17,10 +17,11 @@ export function ThemeClass() {
     return () => media.removeEventListener("change", apply);
   }, [colorScheme]);
 
-  // The phone draws its own bars for its light or dark mode: tell it when
-  // Settings picks the other one. Only looks, so a failure changes nothing.
+  // The phone draws its own bars (and iOS its keyboard) for its light or dark
+  // mode: tell it when Settings picks the other one. Only looks, so a failure
+  // changes nothing.
   useEffect(() => {
-    if (!IS_ANDROID_APP) return;
+    if (!IS_NATIVE_APP) return;
     void import("@/lib/client/device-storage")
       .then(({ deviceVault }) => deviceVault.setAppearance({ scheme: colorScheme }))
       .catch(() => {});

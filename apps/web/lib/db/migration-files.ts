@@ -92,6 +92,13 @@ function applyStatement(schema: SqlSchema, statement: string, file: string) {
     const table = schema.tables[name];
     if (!table) throw new Error(`${file}: ALTER TABLE on unknown table ${name}`);
     for (const action of splitTopLevel(actions, ",").map((part) => part.trim())) {
+      // A column's check, replaced: Postgres names it `<table>_<column>_check`.
+      const constraint = /^(DROP CONSTRAINT (?:IF EXISTS )?|ADD CONSTRAINT )(\w+?)_check( CHECK \(.*\))?$/i.exec(action);
+      const checked = constraint?.[2].startsWith(`${name}_`) ? table.columns[constraint[2].slice(name.length + 1)] : undefined;
+      if (constraint && checked && /^ADD/i.test(constraint[1]) === Boolean(constraint[3])) {
+        checked.check = Boolean(constraint[3]);
+        continue;
+      }
       const addColumnAction = /^ADD COLUMN (?:IF NOT EXISTS )?(.*)$/i.exec(action);
       if (!addColumnAction) {
         throw new Error(`${file}: "ALTER TABLE ${name} ${action}" is not supported by migration-files.ts`);

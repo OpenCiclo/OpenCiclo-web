@@ -161,10 +161,10 @@ export default function UnlockPage() {
       </Card>
       {deviceLocked ? null : (
         <div className="mt-6 grid grid-cols-2 gap-2">
-          <Button type="button" variant={tab === "email" ? "default" : "outline"} onClick={() => setTab("email")}>
+          <Button type="button" variant={tab === "email" ? "default" : "outline"} aria-pressed={tab === "email"} onClick={() => setTab("email")}>
             {t.loginWithEmail}
           </Button>
-          <Button type="button" variant={tab === "phrase" ? "default" : "outline"} onClick={() => setTab("phrase")}>
+          <Button type="button" variant={tab === "phrase" ? "default" : "outline"} aria-pressed={tab === "phrase"} onClick={() => setTab("phrase")}>
             {t.loginWithPhrase}
           </Button>
         </div>

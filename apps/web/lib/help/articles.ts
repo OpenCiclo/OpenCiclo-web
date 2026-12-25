@@ -1,6 +1,7 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
 // SPDX-License-Identifier: Apache-2.0
 
+import { IOS_APP_SHOWN, IS_ANDROID_APP, IS_IOS_APP } from "@/lib/app-target";
 import { FRIENDS_AVAILABLE, PREGNANCY_AVAILABLE } from "@/lib/features";
 
 export const HELP_SECTIONS = [
@@ -101,12 +102,27 @@ export const HELP_ARTICLES: HelpArticleMeta[] = [
     summary: "Two ways to hold the same kind of device secret. Email cannot decrypt the diary alone.",
     section: "privacy",
   },
-  {
-    slug: "android-on-device",
-    title: "Android: keep the diary on the phone",
-    summary: "No account, no server. Encrypted on the phone, phrase in Android Keystore, optional fingerprint lock.",
-    section: "privacy",
-  },
+  // Each app shows its own; the website shows Android's, and the iPhone's once that app is out.
+  ...(IS_IOS_APP
+    ? []
+    : [
+        {
+          slug: "android-on-device",
+          title: "Android: keep the diary on the phone",
+          summary: "No account, no server. Encrypted on the phone, phrase in Android Keystore, optional fingerprint lock.",
+          section: "privacy" as const,
+        },
+      ]),
+  ...(IOS_APP_SHOWN && !IS_ANDROID_APP
+    ? [
+        {
+          slug: "iphone-on-device",
+          title: "iPhone: keep the diary on the phone",
+          summary: "No account, no server. Encrypted on the iPhone, phrase sealed with a Keychain key, optional Face ID lock.",
+          section: "privacy" as const,
+        },
+      ]
+    : []),
   {
     slug: "research-pool",
     title: "Optional anonymous research pool",

@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom";
 import { ArrowLeft, X } from "lucide-react";
 
-import { IS_ANDROID_APP } from "@/lib/app-target";
+import { IS_NATIVE_APP } from "@/lib/app-target";
 import { useCiclo } from "@/lib/client/ciclo-context";
 import { useSheetDrag } from "@/lib/client/use-sheet-drag";
 import { cn } from "@/lib/utils";
@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
  * Help, the licenses). Phones: a sheet across the whole width, 90% of the
  * screen high, like a Learn article; desktop: a dialog in the middle
  * (`.sheet-dialog`). The X, the dimmed area, Escape and Android Back close it;
- * in the Android app dragging the handle or the title block down does too.
+ * in the apps dragging the handle or the title block down does too.
  *
  * `onBack` shows a back arrow before the title (an inner step, such as a Help
  * article over the Help index); Escape and Back then go back a step first.
@@ -56,7 +56,7 @@ export function ReadingSheet({
   }, [closing, onClose]);
 
   const { sheetRef, handleProps } = useSheetDrag({
-    enabled: IS_ANDROID_APP,
+    enabled: IS_NATIVE_APP,
     onDismiss: () => {
       close();
       return true;
@@ -111,10 +111,10 @@ export function ReadingSheet({
           {...handleProps}
           className={cn(
             "relative shrink-0 border-b border-border px-5 pb-4 desktop:px-8 desktop:py-6",
-            IS_ANDROID_APP ? "touch-none pt-2.5 select-none" : "pt-5",
+            IS_NATIVE_APP ? "touch-none pt-2.5 select-none" : "pt-5",
           )}
         >
-          {IS_ANDROID_APP ? <div aria-hidden className="mx-auto mb-2.5 h-1 w-9 rounded-full bg-muted-foreground/30" /> : null}
+          {IS_NATIVE_APP ? <div aria-hidden className="mx-auto mb-2.5 h-1 w-9 rounded-full bg-muted-foreground/30" /> : null}
           <button
             ref={closeRef}
             type="button"

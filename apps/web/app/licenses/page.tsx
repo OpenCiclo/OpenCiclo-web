@@ -6,7 +6,7 @@ import { LicensesView } from "@/components/licenses-view";
 
 // Third-party notices, gathered from node_modules when the page is built.
 // Static on purpose: node_modules is not there at run time on Vercel, and the
-// Android export has no server at all.
+// app exports have no server at all.
 export const dynamic = "force-static";
 
 export default function LicensesPage() {

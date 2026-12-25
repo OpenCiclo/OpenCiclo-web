@@ -11,6 +11,7 @@
 // the same commit. The owner's details (controller, email) come from
 // lib/marketing/copy.ts; the server region from vercel.json (lib/privacy/hosting.ts).
 
+import { IOS_APP_SHOWN } from "@/lib/app-target";
 import { FRIENDS_AVAILABLE } from "@/lib/features";
 import { formatIsoUtc } from "@/lib/format-date";
 import type { BaseLocale } from "@/lib/i18n";
@@ -35,12 +36,15 @@ export type PolicyContext = {
   controller: Controller | null;
   email: string | null;
   regions: HostingRegion[];
+  /** Whether the text covers the iPhone app too. */
+  iosApp: boolean;
 };
 
 export const DEFAULT_POLICY_CONTEXT: PolicyContext = {
   controller: CONTROLLER,
   email: PRIVACY_EMAIL,
   regions: FUNCTION_REGIONS,
+  iosApp: IOS_APP_SHOWN,
 };
 
 const POLICY_HISTORY = `${MARKETING_LINKS.github}/commits/main/apps/web/lib/privacy/policy.ts`;
@@ -55,7 +59,7 @@ function places(regions: HostingRegion[], lang: BaseLocale): string {
 }
 
 function policyEn(context: PolicyContext, updated: string): LegalDoc {
-  const { controller, email } = context;
+  const { controller, email, iosApp } = context;
   const where = places(context.regions, "en");
   const allInEea = context.regions.every((region) => region.inEea);
   const contact = email ? `write to [${email}](mailto:${email})` : "use the [contact page](/contact)";
@@ -77,14 +81,14 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
     intro: [
       {
         kind: "p",
-        text: "Ciclo is a period diary with cycle forecasts. It runs on the web at openciclo.com and as an app for Android. This policy explains what personal data Ciclo handles, why, where it is kept, for how long, and how you can control it.",
+        text: `Ciclo is a period diary with cycle forecasts. It runs on the web at openciclo.com and as an app for Android${iosApp ? " and iPhone" : ""}. This policy explains what personal data Ciclo handles, why, where it is kept, for how long, and how you can control it.`,
       },
       {
         kind: "list",
         items: [
           "Your diary is **encrypted on your device** before it is saved. Our server keeps only the encrypted copy. We do not have the key, so we cannot read it.",
           "Forecasts, cycle phases and the estimated fertile window are **calculated on your device**. Your dates are not sent anywhere to be predicted.",
-          "On Android you can keep the diary **only on your phone**. Then it never reaches us.",
+          `${iosApp ? "In the phone app" : "On Android"} you can keep the diary **only on your phone**. Then it never reaches us.`,
           "**No ads, no analytics, no trackers.** We do not sell your data or share it for advertising.",
           "You can **export** your diary and **delete** your account at any time.",
         ],
@@ -103,7 +107,7 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
             : { kind: "p", text: "Ciclo is made by the OpenCiclo project." },
           {
             kind: "p",
-            text: "This policy covers the Ciclo web app and the Ciclo app for Android. The open-source Python library openciclo runs on your own computer and sends nothing to us.",
+            text: `This policy covers the Ciclo web app and the Ciclo ${iosApp ? "apps for Android and iPhone" : "app for Android"}. The open-source Python library openciclo runs on your own computer and sends nothing to us.`,
           },
         ],
       },
@@ -128,7 +132,7 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
         blocks: [
           {
             kind: "p",
-            text: "Under the GDPR, every use of personal data needs a purpose and a legal basis. These are all the personal data the hosted app handles. If you keep your diary only on your Android phone, none of this reaches us, except the research pool if you turn it on and feedback you send: see “Data that stays on your device”.",
+            text: "Under the GDPR, every use of personal data needs a purpose and a legal basis. These are all the personal data the hosted app handles. If you keep your diary only on your phone, none of this reaches us, except the research pool if you turn it on and feedback you send: see “Data that stays on your device”.",
           },
           item(
             "Your diary (encrypted)",
@@ -188,7 +192,7 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
           ),
           item(
             "Feedback (optional)",
-            "Only if you send a message from Settings → Send feedback: its type (problem, idea or other), the text you write, the email address if you typed one so we can answer, whether it came from the web or the Android app, the app version and the language. It is stored as plain text, not encrypted like your diary, and with no account, account key or IP address, so we cannot tell who sent it unless you include your email. Please leave out health details you would rather not share.",
+            `Only if you send a message from Settings → Send feedback: its type (problem, idea or other), the text you write, the email address if you typed one so we can answer, whether it came from ${iosApp ? "the web, the Android app or the iPhone app" : "the web or the Android app"}, the app version and the language. It is stored as plain text, not encrypted like your diary, and with no account, account key or IP address, so we cannot tell who sent it unless you include your email. Please leave out health details you would rather not share.`,
             "To read your message, fix problems, improve Ciclo and, if you gave an email address, answer you.",
             "Your consent (GDPR article 6(1)(a)), given by sending the message. If you write health details in it, by sending them you explicitly agree that we read them for this purpose (article 9(2)(a)).",
             "Until we have dealt with it, and at most 12 months: older messages are deleted at an automatic cleanup. To have a message deleted sooner, contact us with the email address you gave or the text of the message.",
@@ -217,8 +221,18 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
               "**Staying signed in:** right after you create an account, Ciclo keeps you signed in on that device. When you sign in later, it does so only if you tick “Keep me signed in”.",
               "**Browser storage (web):** display settings (appearance, week start, temperature unit, time zone, moon phases, language); the email address you last signed in with and your password-locked phrase, so you can sign in faster, until you sign out; and your 12-word phrase, in the tab's session storage until you close the tab and, while you stay signed in, in the browser's local storage until you sign out.",
               "**Android app:** the app's web view keeps the same display settings, last email address and password-locked phrase until you sign out. While you stay signed in, your 12-word phrase is sealed with a key held by Android Keystore, which cannot be copied out of the phone, and a diary in the Ciclo cloud keeps an encrypted offline copy on the phone so you can read it without a connection; signing out deletes both. Otherwise the phrase stays in the app's memory only and there is no offline copy.",
+              ...(iosApp
+                ? [
+                    "**iPhone app:** the app's web view keeps the same display settings, last email address and password-locked phrase until you sign out. While you stay signed in, your 12-word phrase is sealed with a key held in the iPhone's Keychain, which stays on that iPhone, and a diary in the Ciclo cloud keeps an encrypted offline copy on the phone so you can read it without a connection; signing out deletes both. Otherwise the phrase stays in the app's memory only and there is no offline copy.",
+                  ]
+                : []),
               "**Only on this device (Android):** the encrypted diary and its phrase, sealed by Android Keystore and, if you turn on the app lock, behind your fingerprint or screen lock. The diary is never sent to us. If you lose or reset the phone without an export, the diary is gone.",
-              "**No cloud backups:** the Android app keeps all its data out of Android backups.",
+              ...(iosApp
+                ? [
+                    "**Only on this device (iPhone):** the encrypted diary and its phrase, sealed with a key held in the iPhone's Keychain and, if you turn on the app lock, behind Face ID, Touch ID or your passcode. The diary is never sent to us. If you lose or reset the iPhone without an export, the diary is gone.",
+                  ]
+                : []),
+              `**No cloud backups:** the Android app keeps all its data out of Android backups.${iosApp ? " The iPhone app keeps the diary and the phrase out of iCloud and computer backups." : ""}`,
               "**Camera:** Ciclo asks for the camera only when you choose to scan the QR code of your 12-word phrase. The picture is read on your device to find the code and is never stored or sent.",
               "**Exports:** the JSON and CSV files you export are not encrypted. You decide where they go; keep them safe.",
             ],
@@ -242,6 +256,14 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
             kind: "p",
             text: "**Google** distributes the Android app through Google Play. Google is not one of our service providers for this: it is responsible for what Google Play collects, under its own privacy policy. Ciclo includes no Google analytics or advertising code.",
           },
+          ...(iosApp
+            ? [
+                {
+                  kind: "p" as const,
+                  text: "**Apple** distributes the iPhone app through the App Store. Apple is not one of our service providers for this: it is responsible for what the App Store collects, under its own privacy policy. Ciclo includes no Apple analytics or advertising code.",
+                },
+              ]
+            : []),
           {
             kind: "p",
             text: "We do not sell your data or give it to anyone else, unless the law obliges us, for example with a court order. Even then, we cannot hand over what is inside your diary: we cannot decrypt it.",
@@ -307,7 +329,7 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
             : []),
           {
             kind: "p",
-            text: "A diary kept only on your Android phone never reaches us: delete it in the app's Settings, clear the app's data, or uninstall the app.",
+            text: `A diary kept only on your ${iosApp ? "phone" : "Android phone"} never reaches us: delete it in the app's Settings, clear the app's data${iosApp ? " (Android)" : ""}, or uninstall the app.`,
           },
           {
             kind: "p",
@@ -381,7 +403,7 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
 }
 
 function policyEs(context: PolicyContext, updated: string): LegalDoc {
-  const { controller, email } = context;
+  const { controller, email, iosApp } = context;
   const where = places(context.regions, "es");
   const allInEea = context.regions.every((region) => region.inEea);
   const contact = email ? `escribe a [${email}](mailto:${email})` : "usa la [página de contacto](/contact)";
@@ -403,14 +425,14 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
     intro: [
       {
         kind: "p",
-        text: "Ciclo es un diario del periodo con pronósticos del ciclo. Funciona en la web, en openciclo.com, y como app para Android. Esta política explica qué datos personales trata Ciclo, para qué, dónde se guardan, cuánto tiempo y cómo puedes controlarlos.",
+        text: `Ciclo es un diario del periodo con pronósticos del ciclo. Funciona en la web, en openciclo.com, y como app para Android${iosApp ? " y iPhone" : ""}. Esta política explica qué datos personales trata Ciclo, para qué, dónde se guardan, cuánto tiempo y cómo puedes controlarlos.`,
       },
       {
         kind: "list",
         items: [
           "Tu diario se **cifra en tu dispositivo** antes de guardarse. Nuestro servidor solo guarda la copia cifrada. No tenemos la clave, así que no podemos leerlo.",
           "Los pronósticos, las fases del ciclo y la ventana fértil estimada se **calculan en tu dispositivo**. Tus fechas no se envían a ningún sitio para hacer predicciones.",
-          "En Android puedes guardar el diario **solo en tu móvil**. Así nunca nos llega.",
+          `${iosApp ? "En la app del móvil" : "En Android"} puedes guardar el diario **solo en tu móvil**. Así nunca nos llega.`,
           "**Sin anuncios, sin analítica, sin rastreadores.** No vendemos tus datos ni los compartimos para publicidad.",
           "Puedes **exportar** tu diario y **borrar** tu cuenta cuando quieras.",
         ],
@@ -429,7 +451,7 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
             : { kind: "p", text: "Ciclo lo hace el proyecto OpenCiclo." },
           {
             kind: "p",
-            text: "Esta política cubre la app web de Ciclo y la app de Ciclo para Android. La biblioteca de Python openciclo, de código abierto, funciona en tu propio ordenador y no nos envía nada.",
+            text: `Esta política cubre la app web de Ciclo y ${iosApp ? "las apps de Ciclo para Android y iPhone" : "la app de Ciclo para Android"}. La biblioteca de Python openciclo, de código abierto, funciona en tu propio ordenador y no nos envía nada.`,
           },
         ],
       },
@@ -454,7 +476,7 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
         blocks: [
           {
             kind: "p",
-            text: "El RGPD exige que cada uso de datos personales tenga una finalidad y una base legal. Estos son todos los datos personales que trata la app alojada. Si guardas el diario solo en tu móvil Android, nada de esto nos llega, salvo el pool de investigación si lo activas y los comentarios que envíes: mira «Datos que se quedan en tu dispositivo».",
+            text: "El RGPD exige que cada uso de datos personales tenga una finalidad y una base legal. Estos son todos los datos personales que trata la app alojada. Si guardas el diario solo en tu móvil, nada de esto nos llega, salvo el pool de investigación si lo activas y los comentarios que envíes: mira «Datos que se quedan en tu dispositivo».",
           },
           item(
             "Tu diario (cifrado)",
@@ -514,7 +536,7 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
           ),
           item(
             "Comentarios (opcional)",
-            "Solo si envías un mensaje desde Ajustes → Enviar comentarios: su tipo (problema, idea u otro), el texto que escribes, el correo si lo pusiste para que te respondamos, si llegó desde la web o desde la app de Android, la versión de la app y el idioma. Se guarda en texto plano, sin cifrar como tu diario, y sin cuenta, clave de cuenta ni dirección IP, así que no sabemos quién lo envió salvo que incluyas tu correo. No incluyas datos de salud que prefieras no compartir.",
+            `Solo si envías un mensaje desde Ajustes → Enviar comentarios: su tipo (problema, idea u otro), el texto que escribes, el correo si lo pusiste para que te respondamos, si llegó ${iosApp ? "desde la web, la app de Android o la app de iPhone" : "desde la web o desde la app de Android"}, la versión de la app y el idioma. Se guarda en texto plano, sin cifrar como tu diario, y sin cuenta, clave de cuenta ni dirección IP, así que no sabemos quién lo envió salvo que incluyas tu correo. No incluyas datos de salud que prefieras no compartir.`,
             "Para leer tu mensaje, arreglar problemas, mejorar Ciclo y, si nos diste un correo, responderte.",
             "Tu consentimiento (artículo 6.1.a del RGPD), que das al enviar el mensaje. Si escribes en él datos de salud, al enviarlos aceptas de forma explícita que los leamos para esto (artículo 9.2.a).",
             "Hasta que lo hayamos atendido, y como mucho 12 meses: los mensajes más antiguos se borran en una limpieza automática. Para que borremos un mensaje antes, escríbenos con el correo que diste o el texto del mensaje.",
@@ -543,8 +565,18 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
               "**Sesión iniciada:** justo después de crear una cuenta, Ciclo mantiene tu sesión iniciada en ese dispositivo. Cuando entras más adelante, solo lo hace si marcas «Mantener la sesión iniciada».",
               "**Almacenamiento del navegador (web):** ajustes de pantalla (apariencia, inicio de semana, unidad de temperatura, zona horaria, fases lunares, idioma); el último correo con el que entraste y tu frase cerrada con contraseña, para entrar más rápido, hasta que cierres sesión; y tu frase de 12 palabras, en el almacenamiento de la pestaña hasta que la cierras y, mientras tu sesión siga iniciada, en el almacenamiento local del navegador hasta que cierres sesión.",
               "**App de Android:** la vista web de la app guarda los mismos ajustes de pantalla, el último correo y la frase cerrada con contraseña hasta que cierres sesión. Mientras tu sesión siga iniciada, tu frase de 12 palabras se sella con una clave de Android Keystore, que no se puede sacar del móvil, y un diario en la nube de Ciclo guarda una copia cifrada en el móvil para que puedas leerlo sin conexión; cerrar sesión borra las dos. Si no, la frase solo está en la memoria de la app y no hay copia sin conexión.",
+              ...(iosApp
+                ? [
+                    "**App de iPhone:** la vista web de la app guarda los mismos ajustes de pantalla, el último correo y la frase cerrada con contraseña hasta que cierres sesión. Mientras tu sesión siga iniciada, tu frase de 12 palabras se sella con una clave del Llavero del iPhone, que no sale de ese iPhone, y un diario en la nube de Ciclo guarda una copia cifrada en el móvil para que puedas leerlo sin conexión; cerrar sesión borra las dos. Si no, la frase solo está en la memoria de la app y no hay copia sin conexión.",
+                  ]
+                : []),
               "**Solo en este dispositivo (Android):** el diario cifrado y su frase, sellada por Android Keystore y, si activas el bloqueo de la app, protegida con tu huella o el bloqueo de pantalla. El diario nunca se nos envía. Si pierdes o restableces el móvil sin una exportación, el diario se pierde.",
-              "**Sin copias en la nube:** la app de Android deja todos sus datos fuera de las copias de seguridad de Android.",
+              ...(iosApp
+                ? [
+                    "**Solo en este dispositivo (iPhone):** el diario cifrado y su frase, sellada con una clave del Llavero del iPhone y, si activas el bloqueo de la app, protegida con Face ID, Touch ID o tu código. El diario nunca se nos envía. Si pierdes o restableces el iPhone sin una exportación, el diario se pierde.",
+                  ]
+                : []),
+              `**Sin copias en la nube:** la app de Android deja todos sus datos fuera de las copias de seguridad de Android.${iosApp ? " La app de iPhone deja el diario y la frase fuera de las copias de iCloud y del ordenador." : ""}`,
               "**Cámara:** Ciclo solo pide la cámara si eliges escanear el código QR de tu frase de 12 palabras. La imagen se lee en tu dispositivo para encontrar el código y nunca se guarda ni se envía.",
               "**Exportaciones:** los archivos JSON y CSV que exportas no van cifrados. Tú decides adónde van; guárdalos bien.",
             ],
@@ -568,6 +600,14 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
             kind: "p",
             text: "**Google** distribuye la app de Android a través de Google Play. Para esto Google no es proveedor nuestro: responde de lo que recoge Google Play, según su propia política de privacidad. Ciclo no incluye código de analítica ni de publicidad de Google.",
           },
+          ...(iosApp
+            ? [
+                {
+                  kind: "p" as const,
+                  text: "**Apple** distribuye la app de iPhone a través del App Store. Para esto Apple no es proveedor nuestro: responde de lo que recoge el App Store, según su propia política de privacidad. Ciclo no incluye código de analítica ni de publicidad de Apple.",
+                },
+              ]
+            : []),
           {
             kind: "p",
             text: "No vendemos tus datos ni se los damos a nadie más, salvo que la ley nos obligue, por ejemplo con una orden judicial. Incluso entonces no podemos entregar lo que hay dentro de tu diario: no podemos descifrarlo.",
@@ -633,7 +673,7 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
             : []),
           {
             kind: "p",
-            text: "Un diario guardado solo en tu móvil Android nunca nos llega: bórralo en los Ajustes de la app, borra los datos de la app o desinstálala.",
+            text: `Un diario guardado solo en tu móvil${iosApp ? "" : " Android"} nunca nos llega: bórralo en los Ajustes de la app, borra los datos de la app${iosApp ? " (Android)" : ""} o desinstálala.`,
           },
           {
             kind: "p",

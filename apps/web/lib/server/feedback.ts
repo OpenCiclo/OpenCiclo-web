@@ -21,7 +21,7 @@ export type FeedbackInput = {
   kind: FeedbackKind;
   body: string;
   contactEmail: string | null;
-  platform: "web" | "android";
+  platform: "web" | "android" | "ios";
   appVersion: string | null;
   locale: string | null;
 };
@@ -74,7 +74,7 @@ export function parseFeedback(
       kind: body.kind,
       body: text,
       contactEmail,
-      platform: client?.platform === "android" ? "android" : "web",
+      platform: client?.platform ?? "web",
       appVersion: shortLabel(body.appVersion, 40),
       locale: isLocale(body.locale) ? body.locale : null,
     },

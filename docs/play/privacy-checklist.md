@@ -77,6 +77,8 @@ On the device only (Ciclo never receives these):
 
 Android app data is excluded from Android backups (`allowBackup="false"`, `data_extraction_rules.xml`).
 
+The iOS app (not published yet) keeps the same data in the same way: the files in `Library/Application Support/CicloVault`, the phrase sealed by a Keychain key that stays on the device, and both, with the WebView's storage, marked as excluded from backups. Its store answers are drafted in [../app-store/listing.md](../app-store/listing.md); add Apple to the recipients in the policy when it goes out (`APP_STORE_URL`).
+
 ## Processors and their contracts (GDPR art. 28)
 
 The status of every contract is **unknown**: the owner must check each one and keep a copy.

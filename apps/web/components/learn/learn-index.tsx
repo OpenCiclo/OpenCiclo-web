@@ -8,7 +8,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Search, X } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
-import { IS_ANDROID_APP } from "@/lib/app-target";
+import { IS_NATIVE_APP } from "@/lib/app-target";
+import { safeTopPx } from "@/lib/client/safe-top";
 import { useDialogFocus } from "@/lib/client/use-dialog-focus";
 import { useSheetDrag } from "@/lib/client/use-sheet-drag";
 import { Badge } from "@/components/ui/badge";
@@ -30,6 +31,8 @@ import { cn } from "@/lib/utils";
 
 /** Pixels from the top of the screen where the compact bar's filters sit. */
 const BAR_PADDING = 8;
+/** Where the compact bar takes over, from the top of the screen: on iOS it sits below the status bar. */
+const barLine = () => BAR_PADDING + safeTopPx();
 /** The magnifier bubble's width plus the gap after it: how far the filters move to make room. */
 const BUBBLE_ROOM = 52;
 
@@ -120,12 +123,13 @@ export function LearnIndex({ articles }: { articles: LearnArticleSummary[] }) {
   useEffect(() => {
     const row = chipsRef.current;
     if (!row) return;
+    const line = barLine();
     const observer = new IntersectionObserver(
       ([entry]) => {
-        const top = entry.rootBounds?.top ?? BAR_PADDING;
+        const top = entry.rootBounds?.top ?? line;
         setScrolledPast(entry.intersectionRatio < 1 && entry.boundingClientRect.top < top);
       },
-      { rootMargin: `-${BAR_PADDING}px 0px 0px 0px`, threshold: 1 },
+      { rootMargin: `-${line}px 0px 0px 0px`, threshold: 1 },
     );
     observer.observe(row);
     return () => observer.disconnect();
@@ -152,7 +156,7 @@ export function LearnIndex({ articles }: { articles: LearnArticleSummary[] }) {
   function showListTop() {
     const row = chipsRef.current;
     if (!compact || !row) return;
-    window.scrollTo({ top: row.getBoundingClientRect().top + window.scrollY - BAR_PADDING + 1, behavior: "instant" });
+    window.scrollTo({ top: row.getBoundingClientRect().top + window.scrollY - barLine() + 1, behavior: "instant" });
   }
 
   const closeOverlay = useCallback(() => {
@@ -165,10 +169,10 @@ export function LearnIndex({ articles }: { articles: LearnArticleSummary[] }) {
     setClosing(true);
   }, [activeArticle, closing]);
 
-  // In the Android app the article sheet has a handle and closes when dragged
+  // In the apps the article sheet has a handle and closes when dragged
   // down by its top. The web keeps the close button (and Escape).
   const { sheetRef, handleProps } = useSheetDrag({
-    enabled: IS_ANDROID_APP,
+    enabled: IS_NATIVE_APP,
     onDismiss: () => {
       closeOverlay();
       return true;
@@ -199,7 +203,7 @@ export function LearnIndex({ articles }: { articles: LearnArticleSummary[] }) {
       <div className="flex flex-col gap-5 pb-4 desktop:grid desktop:grid-cols-[15rem_minmax(0,1fr)] desktop:items-start desktop:gap-12">
         {/* The compact bar. Sticky and of no height, so it takes no room in
             the list; it shows only once the filters below reach the top. */}
-        <div className="sticky top-0 z-20 -mx-5 -mb-5 h-0 desktop:hidden">
+        <div className="sticky top-(--safe-top) z-20 -mx-5 -mb-5 h-0 desktop:hidden">
           <div
             aria-hidden={!compact}
             inert={!compact}
@@ -390,10 +394,10 @@ export function LearnIndex({ articles }: { articles: LearnArticleSummary[] }) {
               {...handleProps}
               className={cn(
                 "relative shrink-0 border-b border-border px-5 pb-4 desktop:px-8 desktop:py-6",
-                IS_ANDROID_APP ? "touch-none pt-2.5 select-none" : "pt-5",
+                IS_NATIVE_APP ? "touch-none pt-2.5 select-none" : "pt-5",
               )}
             >
-              {IS_ANDROID_APP ? <div aria-hidden className="mx-auto mb-2.5 h-1 w-9 rounded-full bg-muted-foreground/30" /> : null}
+              {IS_NATIVE_APP ? <div aria-hidden className="mx-auto mb-2.5 h-1 w-9 rounded-full bg-muted-foreground/30" /> : null}
               <button
                 type="button"
                 onClick={closeOverlay}

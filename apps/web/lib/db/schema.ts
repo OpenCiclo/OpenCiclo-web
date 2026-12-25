@@ -216,7 +216,7 @@ export const feedback = pgTable(
     check("feedback_kind_check", sql`${table.kind} IN ('problem', 'idea', 'other')`),
     check("feedback_body_check", sql`char_length(${table.body}) BETWEEN 1 AND 2000`),
     check("feedback_contact_email_check", sql`${table.contactEmail} IS NULL OR char_length(${table.contactEmail}) <= 254`),
-    check("feedback_platform_check", sql`${table.platform} IN ('web', 'android')`),
+    check("feedback_platform_check", sql`${table.platform} IN ('web', 'android', 'ios')`),
     check("feedback_app_version_check", sql`${table.appVersion} IS NULL OR char_length(${table.appVersion}) <= 40`),
     check("feedback_locale_check", sql`${table.locale} IS NULL OR char_length(${table.locale}) <= 16`),
     index("feedback_created_idx").on(table.createdAt),
