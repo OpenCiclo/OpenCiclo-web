@@ -32,6 +32,9 @@ npx dotenv -e .env.local -- psql "$DATABASE_URL" -f drizzle/0005_vault_version.s
 npx dotenv -e .env.local -- psql "$DATABASE_URL" -f drizzle/0006_rate_limit_hits.sql
 npx dotenv -e .env.local -- psql "$DATABASE_URL" -f drizzle/0007_lookup_indexes.sql
 npx dotenv -e .env.local -- psql "$DATABASE_URL" -f drizzle/0008_friends.sql
+npx dotenv -e .env.local -- psql "$DATABASE_URL" -f drizzle/0009_feedback.sql
+npx dotenv -e .env.local -- psql "$DATABASE_URL" -f drizzle/0010_pq_sign_in.sql
+npx dotenv -e .env.local -- psql "$DATABASE_URL" -f drizzle/0011_feedback_ios.sql
 npm run dev
 ```
 
@@ -50,7 +53,7 @@ docker compose up --build
 - Postgres: `postgres://openciclo:openciclo@localhost:5432/openciclo`
 - Mailpit (signup codes): http://localhost:8025 — Compose sets `SMTP_HOST=mailpit`. Without SMTP or Resend, email signup returns 503.
 
-**Upgrading an install that already has accounts:** earlier versions of `docker-compose.yml` set `SESSION_SECRET=local-dev-session-secret-change-me` and `EMAIL_LOOKUP_SECRET=local-dev-email-hmac-secret-change-me`. Put those same two values in `.env` instead of new ones. Ciclo finds an email sign-in by a fingerprint (HMAC) of the address made with `EMAIL_LOOKUP_SECRET`, so a new value makes every existing email sign-in fail, and a new `SESSION_SECRET` signs everyone out. Changing them later needs a planned migration.
+**Upgrading an install that already has accounts:** earlier versions of `docker-compose.yml` set `SESSION_SECRET=local-dev-session-secret-change-me` and `EMAIL_LOOKUP_SECRET=local-dev-email-hmac-secret-change-me`. Keep that `EMAIL_LOOKUP_SECRET` in `.env`. Ciclo finds an email sign-in by a fingerprint (HMAC) of the address made with it, so a new value makes every existing email sign-in fail; changing it needs a planned migration. Generate a new `SESSION_SECRET`: the old one is public, so anyone could sign a session cookie with it. The only cost is that everyone signs in again.
 
 Without the secrets the app container stops at once with a message. Starting only Postgres and Mailpit (`docker compose up -d db mailpit`, for `npm run dev`) needs no `.env`. The app runs as an unprivileged user.
 

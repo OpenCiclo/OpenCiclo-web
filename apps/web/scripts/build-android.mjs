@@ -53,6 +53,9 @@ const build = spawnSync(process.execPath, [require.resolve("next/dist/bin/next")
 });
 if (build.status !== 0) process.exit(build.status ?? 1);
 
+// The "update Android System WebView" page: iOS has no use for it (the route is shared).
+if (target === "ios") rmSync(path.join(outDir, "webview-update.html"), { force: true });
+
 let commit = null;
 try {
   commit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: webDir, encoding: "utf8" }).trim();

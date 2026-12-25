@@ -6,14 +6,16 @@
 // English; other UI languages read one of them (contentLocale), like /privacy.
 // Keep it in step with Settings (button labels) and the privacy policy.
 
+import { IOS_APP_SHOWN } from "@/lib/app-target";
 import { FRIENDS_AVAILABLE } from "@/lib/features";
 import type { BaseLocale } from "@/lib/i18n";
 import { PRIVACY_EMAIL } from "@/lib/marketing/copy";
 import type { LegalDoc } from "@/lib/privacy/legal-doc";
 
-export type DeleteAccountContext = { email: string | null };
+/** `iosApp`: whether the page covers the iPhone app too. */
+export type DeleteAccountContext = { email: string | null; iosApp: boolean };
 
-export const DEFAULT_DELETE_ACCOUNT_CONTEXT: DeleteAccountContext = { email: PRIVACY_EMAIL };
+export const DEFAULT_DELETE_ACCOUNT_CONTEXT: DeleteAccountContext = { email: PRIVACY_EMAIL, iosApp: IOS_APP_SHOWN };
 
 export function deleteAccountGuide(
   lang: BaseLocale,
@@ -22,13 +24,13 @@ export function deleteAccountGuide(
   return lang === "es" ? guideEs(context) : guideEn(context);
 }
 
-function guideEn({ email }: DeleteAccountContext): LegalDoc {
+function guideEn({ email, iosApp }: DeleteAccountContext): LegalDoc {
   return {
     title: "Delete your Ciclo account and data",
     intro: [
       {
         kind: "p",
-        text: "You can delete your Ciclo account and everything linked to it at any time, on the web or in the Android app. You do not need to reinstall anything. Deleting cannot be undone, so if you want to keep your diary, export it first: Settings → **Export JSON** or **Export CSV**.",
+        text: `You can delete your Ciclo account and everything linked to it at any time, on the web or in the ${iosApp ? "phone" : "Android"} app. You do not need to reinstall anything. Deleting cannot be undone, so if you want to keep your diary, export it first: Settings → **Export JSON** or **Export CSV**.`,
       },
     ],
     sections: [
@@ -49,7 +51,7 @@ function guideEn({ email }: DeleteAccountContext): LegalDoc {
       },
       {
         id: "android",
-        title: "In the Android app",
+        title: iosApp ? "In the app (Android or iPhone)" : "In the Android app",
         blocks: [
           { kind: "p", text: "If your diary is in the Ciclo cloud:" },
           {
@@ -70,14 +72,14 @@ function guideEn({ email }: DeleteAccountContext): LegalDoc {
         blocks: [
           {
             kind: "p",
-            text: "If you chose **Only on this device** in the Android app, your diary has never been on our servers, so there is no account to delete. It lives only in the app's private storage on your phone. To delete it, do one of these:",
+            text: `If you chose **Only on this device** in the ${iosApp ? "app" : "Android app"}, your diary has never been on our servers, so there is no account to delete. It lives only in the app's private storage on your phone. To delete it, do one of these:`,
           },
           {
             kind: "list",
             items: [
               "In Ciclo, open **Settings** and choose **Delete the diary on this device**.",
-              "In your phone's settings, open Apps → Ciclo → Storage and clear the app's data.",
-              "Uninstall Ciclo.",
+              `${iosApp ? "On Android, in" : "In"} your phone's settings, open Apps → Ciclo → Storage and clear the app's data.`,
+              iosApp ? "Uninstall Ciclo. On an iPhone, choose **Delete App**: “Remove from Home Screen” and “Offload App” keep the diary." : "Uninstall Ciclo.",
             ],
           },
           { kind: "p", text: "Without an export, a deleted diary cannot be recovered by anyone." },
@@ -155,13 +157,13 @@ function guideEn({ email }: DeleteAccountContext): LegalDoc {
   };
 }
 
-function guideEs({ email }: DeleteAccountContext): LegalDoc {
+function guideEs({ email, iosApp }: DeleteAccountContext): LegalDoc {
   return {
     title: "Borrar tu cuenta de Ciclo y tus datos",
     intro: [
       {
         kind: "p",
-        text: "Puedes borrar tu cuenta de Ciclo y todo lo vinculado a ella cuando quieras, en la web o en la app de Android. No hace falta reinstalar nada. El borrado no se puede deshacer, así que si quieres conservar tu diario, expórtalo antes: Ajustes → **Exportar JSON** o **Exportar CSV**.",
+        text: `Puedes borrar tu cuenta de Ciclo y todo lo vinculado a ella cuando quieras, en la web o en la app ${iosApp ? "del móvil" : "de Android"}. No hace falta reinstalar nada. El borrado no se puede deshacer, así que si quieres conservar tu diario, expórtalo antes: Ajustes → **Exportar JSON** o **Exportar CSV**.`,
       },
     ],
     sections: [
@@ -182,7 +184,7 @@ function guideEs({ email }: DeleteAccountContext): LegalDoc {
       },
       {
         id: "android",
-        title: "En la app de Android",
+        title: iosApp ? "En la app (Android o iPhone)" : "En la app de Android",
         blocks: [
           { kind: "p", text: "Si tu diario está en la nube de Ciclo:" },
           {
@@ -203,14 +205,14 @@ function guideEs({ email }: DeleteAccountContext): LegalDoc {
         blocks: [
           {
             kind: "p",
-            text: "Si en la app de Android elegiste **Solo en este dispositivo**, tu diario nunca ha estado en nuestros servidores, así que no hay ninguna cuenta que borrar. Solo existe en el almacenamiento privado de la app en tu móvil. Para borrarlo, haz una de estas cosas:",
+            text: `Si en la app${iosApp ? "" : " de Android"} elegiste **Solo en este dispositivo**, tu diario nunca ha estado en nuestros servidores, así que no hay ninguna cuenta que borrar. Solo existe en el almacenamiento privado de la app en tu móvil. Para borrarlo, haz una de estas cosas:`,
           },
           {
             kind: "list",
             items: [
               "En Ciclo, abre **Ajustes** y elige **Borrar diario de este dispositivo**.",
-              "En los ajustes del móvil, abre Aplicaciones → Ciclo → Almacenamiento y borra los datos de la app.",
-              "Desinstala Ciclo.",
+              `En los ajustes del móvil${iosApp ? " Android" : ""}, abre Aplicaciones → Ciclo → Almacenamiento y borra los datos de la app.`,
+              iosApp ? "Desinstala Ciclo. En un iPhone, elige **Eliminar app**: «Eliminar de la pantalla de inicio» y «Desinstalar app» conservan el diario." : "Desinstala Ciclo.",
             ],
           },
           { kind: "p", text: "Sin una exportación, nadie puede recuperar un diario borrado." },

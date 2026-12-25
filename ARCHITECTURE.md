@@ -34,37 +34,37 @@ UI / eval         V1 web app or benchmark harness
 | `openciclo.data` | Cycle math, validation, synthetic cohort, mcPHASES loader |
 | `openciclo.features` | Recency weights and length summaries |
 | `openciclo.models` | Baseline predictors, shrinkage, population prior |
-| `openciclo.artifacts` | Published aggregate `released_model.json` (mcPHASES only) |
+| `openciclo.artifacts` | Published `released_model.json` (literature prior + hyperparameters; no microdata) |
 | `openciclo.forecasting` | Length PMF, date mapping, public `predict` |
 | `openciclo.explanations` | Driver lists for V0 |
 | `openciclo.evaluation` | Walk-forward, metrics, Markdown/CSV reports |
 | `openciclo.calibration` | Reliability-style summaries |
-| `apps/web` | Next.js app: email+password or phrase identity, AES-GCM vault (diary schema v6), calendar, short day notes, estimated phases, patterns, Learn wiki, Help docs, TS forecast |
+| `apps/web` | Next.js app: email+password or phrase identity, AES-GCM vault (diary schema v9), calendar, short day notes, estimated phases, patterns, Learn wiki, Help docs, TS forecast |
 | `apps/mobile` | Android and iOS apps: a Capacitor shell around a static export of `apps/web` (see [docs/android.md](docs/android.md), [docs/ios.md](docs/ios.md)) |
 
 ## Data model (conceptual)
 
 - **Cycle** — period start, optional end, observed vs unknown, source
-- **Daily observation** — optional flow, cervical mucus, a symptom map, and an optional short note (≤200 characters; encrypted in the web vault; unused by the Python forecast)
+- **Daily observation** — optional flow, cervical mucus, a symptom map, an optional temperature (degrees Celsius; logged and charted, never interpreted), and an optional short note (≤200 characters; encrypted in the web vault; unused by the Python forecast)
 - **Prediction** — distribution, point, uncertainty, model version
 - **Consent** — recovery email / research pool, stored apart from health plaintext
 
-The web vault is a single AES-GCM blob. New symptom labels, the forecasting preference, and short day notes do not add Postgres columns. The monthly pool still uploads **cycle lengths only**. Estimated calendar phases (menstrual / follicular / ovulation / luteal) and expected bleeding days are derived on-device from period starts, closed period lengths, and the existing start forecast; they are not a fertility test. Intermenstrual bleeding is a diary symptom and never becomes a period start. Notes are private context only: they are never analyzed or sent to the research pool. Users can turn forecasts off; observed cycle and period statistics remain.
+The web vault is a single AES-GCM blob. New symptom labels, the forecasting preference, and short day notes do not add Postgres columns. The monthly pool still uploads **cycle lengths only**. Estimated calendar phases (menstrual / follicular / ovulation / luteal), the estimated ovulation window and expected bleeding days are derived on-device from period starts, closed period lengths, the existing start forecast and a published luteal-phase distribution; they are not a fertility test. Intermenstrual bleeding is a diary symptom and never becomes a period start. Notes are private context only: they are never analyzed or sent to the research pool. Users can turn forecasts off; observed cycle and period statistics remain.
 
 Period starts are calendar `date` values, not timezone-aware timestamps.
 
 ## Scientific engine vs browser port
 
-The Python package is the source of truth. The V1 web app does **not** send period dates to a forecast API. It ports the released path (shrinkage median, k=2, discrete Laplace 1–90) to TypeScript and checks it against `tests/fixtures/forecast_parity.json`.
+The Python package is the source of truth. The V1 web app does **not** send period dates to a forecast API. It ports the released path (shrinkage median, k from the artifact, discrete Laplace 1–90) to TypeScript and checks it against `tests/fixtures/forecast_parity.json`.
 
-`released_model.json` stays an mcPHASES aggregate. Utah/Creighton metrics are documented as an external check and are not mixed into that file.
+`released_model.json` carries a prior taken from published literature plus the hyperparameters chosen on mcPHASES. No dataset's rows enter it; mcPHASES and Utah/Creighton metrics are documented as validation.
 
 ## V1 web runtime
 
 ```text
 Email + password (recommended) or 12-word phrase
         ↓ password wraps BIP39 (email path) / phrase is the key
-HKDF-SHA-256 → AES-256-GCM key + Ed25519 identity
+HKDF-SHA-256 → AES-256-GCM key + Ed25519 and ML-DSA-65 identity
         ↓
 plaintext diary (memory only)
         ↓ AES-GCM

@@ -13,6 +13,13 @@ import type { LocaleModule } from "@/lib/locales/registry";
 const locale: LocaleModule = {
   messages: {
     ...ca.messages,
+    resumingLearnLink: "Llig més sobre el que ve ara a Aprendre",
+    friendsSharePregnancy: "Compartix la meua setmana d’embaràs",
+    friendsSharePregnancyHint:
+      "Les teues amigues veuen en quina setmana estàs i res més de l’embaràs. Per a comptar les setmanes, els seus telèfons reben la teua data probable de part. Es deixa de compartir quan l’embaràs acaba o quan ho desactives.",
+    friendsSharePregnancyChoice: "La meua setmana d’embaràs",
+    friendsFullWaiting:
+      "Ja has acceptat 10 invitacions que encara esperen. En podràs acceptar una altra quan alguna d'estes amigues òbriga Ciclo.",
     moonToday: "Hui, {phase} · {percent} %",
     patternsIntroToday: "Hui · dia {day} del teu cicle",
     patternsIntroNext: "La regla t'arribarà cap al {date}, d'ací a {days}.",
@@ -40,8 +47,15 @@ const locale: LocaleModule = {
       "Tria com vols entrar. En els dos casos, les teues dates es xifren ací abans de guardar-se. Ciclo no pot recuperar la teua contrasenya ni la teua frase.",
     privacyBanner:
       "Les teues dates es xifren en este dispositiu. Ciclo no pot restablir la teua contrasenya ni la teua frase. Si les perds, només et salva una exportació prèvia. Així ningú — ni tan sols nosaltres — pot llegir el teu diari al servidor.",
+    temperatureHint: "Temperatura basal: es pren en despertar-te, abans d'alçar-te.",
+    temperatureCycleOpen: "Este cicle, des del {date}",
+    temperatureNote:
+      "Ciclo dibuixa el que apuntes i no interpreta la gràfica. La temperatura no confirma ni prediu l'ovulació i no servix com a anticonceptiu. Ciclo no és un dispositiu mèdic.",
+    temperatureLearnLink: "Llig sobre el coneixement de la fertilitat a Aprendre",
+    exportSaveToDevice: "Guarda en este mòbil",
+    exportSaved: "Fitxer guardat.",
     signupConsentHosted:
-      "El teu diari pot contindre dades de salut i de la teua vida sexual: períodes, símptomes, salut mental, activitat sexual, proves d'embaràs i d'ovulació, pastilles anticonceptives i altres medicaments, i notes. Ciclo el xifra en este dispositiu abans de guardar-lo. En el núvol de Ciclo, el nostre servidor només en guarda la còpia xifrada i no la pot llegir. Amb correu, també guarda una empremta codificada de la teua adreça, mai l'adreça.",
+      "El teu diari pot contindre dades de salut i de la teua vida sexual: períodes, símptomes, salut mental, activitat sexual, proves d'embaràs i d'ovulació, dates d'embaràs, temperatura, pastilles anticonceptives i altres medicaments, i notes. Ciclo el xifra en este dispositiu abans de guardar-lo. En el núvol de Ciclo, el nostre servidor només en guarda la còpia xifrada i no la pot llegir. Amb correu, també guarda una empremta codificada de la teua adreça, mai l'adreça.",
     signupConsentDevice: "Amb «Només en este dispositiu», el diari no ix mai d'este mòbil.",
     signupConsentAgree:
       "Accepte que Ciclo guarde i tracte les meues dades de salut tal com s'explica ací i en la política de privacitat.",
@@ -108,10 +122,6 @@ const locale: LocaleModule = {
     withinDaysOther: "En els pròxims {n} dies",
     fromToday: "A partir de hui",
     interval80Hint: "Ací es concentra el 80% de la probabilitat.",
-    forecastChartHint:
-      "L'alçada és la probabilitat que la regla comence aquell dia. La barra destacada és la data més probable.",
-    forecastChartHintInitial:
-      "Estes barres són el càlcul inicial. La barra destacada és el dia que tenia més probabilitat.",
     importHint:
       "JSON o CSV exportat des de Ciclo. Es fusiona amb este compte. Recupera les dades, no el compte antic.",
     deleteConfirm:
@@ -261,13 +271,14 @@ const locale: LocaleModule = {
     symptomSexToys: "Joguets sexuals",
     symptomStress: "Estrés",
     forecastInfoPrior:
-      "Amb pocs cicles complets, o cap, Ciclo usa una durada típica d'un estudi públic amb cicles reals: 42 persones del Canadà (mcPHASES). No és una mitjana de totes les dones del món.",
+      "Amb pocs cicles complets, o cap, Ciclo partix d'una durada típica de 29 dies, presa de grans estudis publicats amb cicles reals (més de 750.000 cicles, sobretot d'Europa i els Estats Units). No és una mitjana de totes les dones del món.",
     forecastInfoPersonal:
       "Cada cicle complet que registres pesa més. Amb pocs, l'estudi encara pesa molt. Amb diversos, compta més la teua durada habitual. Els símptomes no entren en este càlcul.",
     seasonGuideNotice:
       "Les estacions interiors són una metàfora educativa. No confirmen l'ovulació ni servixen com a anticonceptiu.",
     phaseFollicularBody: "L'energia sol pujar mentres el cos es prepara.",
-    phaseOvulationBody: "Finestra fèrtil estimada. No confirma l'ovulació ni servix com a anticonceptiu.",
+    phaseOvulationBody:
+      "Els dies al voltant de l'ovulació, comptats cap arrere des de la pròxima regla. No la confirma ni servix com a anticonceptiu.",
     phaseLutealBody: "Fase de baixada. Poden aparéixer símptomes premenstruals.",
     phaseCardOpen: "Mostra les teues fases",
     periodInShort: "Regla d'ací a {days} dies",
@@ -283,7 +294,6 @@ const locale: LocaleModule = {
       "Fases estimades amb el calendari i els teus registres. No confirmen l'ovulació ni servixen com a anticonceptiu.",
     swipeUpToClose: "Llisca cap amunt per a tancar",
     dueTitleToday: "Podria començar hui",
-    dueChartTitle: "Probabilitat que comence cada dia",
     dueTipStrong: "Quan comence, marca-ho al calendari.",
     dueTipRest: "La previsió del cicle següent s'ajusta sola amb les teues dades.",
     dueNotice: "És una estimació; no confirma que la regla haja començat.",
@@ -303,7 +313,44 @@ const locale: LocaleModule = {
     tipPeriodSoonBody:
       "Amb un cicle mitjà de {length} dies, la regla podria arribar d'ací a uns {days} dies. Tin a mà el que necessites i reserva't estones de descans. És una estimació.",
     tipFertileBody:
-      "Segons els teus inicis de regla, podries estar en els dies més fèrtils. El moc com de clara d'ou de vegades hi coincidix, però un calendari no confirma l'ovulació. Ciclo no és un anticonceptiu.",
+      "Segons els teus inicis de regla, l'ovulació podria caure per estos dies. Els dies fèrtils comencen uns cinc dies abans d'ovular. El moc com de clara d'ou de vegades hi coincidix, però un calendari no confirma l'ovulació. Ciclo no és un anticonceptiu.",
+    pregnancyNotice: "Ciclo no substituïx el seguiment mèdic. Les dates són estimacions.",
+    pregnancyStartIntro:
+      "Ciclo deixarà de predir regles i et mostrarà les setmanes. El pots tancar quan vulgues. Només es guarda al teu diari xifrat.",
+    pregnancyEndKeep: "Guarda'l en el meu diari",
+    pregnancyFriendsNoNewsHint:
+      "Voran el mateix que si deixares d'apuntar: uns dies «regla esperada» i després «sense novetats recents».",
+    pregnancyFriendsSimulatedHint:
+      "Les teues amigues voran fases que no són reals. Una amiga que s'hi fixe pot notar que mai no apareix «registrat hui».",
+    pregnancyFriendsTitle: "Què voran les teues amigues",
+    pregnancyFriendsNote: "Res de l'embaràs arriba a les teues amigues.",
+    pregnancyLmpLabel: "Primer dia de la teua última regla",
+    pregnancyOptionDue: "Sé la meua data probable de part",
+    pregnancyOptionLmp: "Per la meua última regla",
+    pregnancyMistakeHint: "S'esborra tot el de l'embaràs, com si no l'hagueres activat mai, també el que vas anotar del grup Embaràs en els seus dies. La resta del que vas anotar es queda.",
+    resumingBirthAsk:
+      "Davant de qualsevol dubte sobre el sagnat o la teua recuperació, consulta la teua llevadora o el teu metge.",
+    resumingTitle: "El teu cicle es reprendrà quan apuntes la pròxima regla.",
+    settingsPregnancyStartHint: "Dates i setmanes en lloc de prediccions. Només es guarda al teu diari xifrat.",
+    settingsPregnancyDeleteConfirm: "S'esborrarà este embaràs del teu diari, junt amb el que vas anotar del grup Embaràs en els seus dies. La resta del que vas anotar es queda. No es pot desfer.",
+    pregnancySafetyLine: "Anotar-ho ací no avisa ningú. Si el nadó es mou menys de l'habitual, o els seus moviments canvien o s'aturen, telefona de seguida a la teua llevadora o a urgències de maternitat, a qualsevol hora.",
+    pregnancySafetyLink: "Quan telefonar",
+    pregnancyStillGoingTitle: "Continua en curs este embaràs?",
+    pregnancyPastNotice: "Amb estes dates, l'embaràs ja hauria acabat. El pots afegir com un embaràs anterior.",
+    ovulationWideNote:
+      "Els teus cicles varien prou, així que la finestra és àmplia. Una prova d'ovulació la pot reduir.",
+    pregnancyTestAfterEnd: "Una prova pot continuar eixint positiva unes setmanes després que acabe un embaràs.",
+    pregnancyLearnLink: "Llig sobre l'embaràs a Aprendre",
+    importPregnancies: "Afig també els embarassos guardats al fitxer ({count}).",
+    settingsPregnancyEditEnd: "Corregix el final",
+    pregnancyEndBirth: "Va nàixer el meu nadó",
+    pregnancyStillGoingBody:
+      "Han passat més de dues setmanes des de la data probable de part. Si ja ha acabat, el pots tancar ací.",
+    resumingBirthOvulation: "Es pot ovular abans d'esta primera regla.",
+    resumingOvulation:
+      "Es pot ovular abans d'esta primera regla, de vegades a les dues setmanes.",
+    resumingBirthPeriod: "Després d'un part, la regla pot tardar setmanes o mesos a tornar.",
+    pregnancyImplausible: "Estes dates no encaixen amb un embaràs en curs. Revisa-les.",
     tipAdviceHeadache:
       "Els mals de cap de vegades coincidixen amb canvis hormonals. Hidratar-te i menjar a hores regulars pot ajudar. Nombre de registres: {count}.",
     tipAdviceMoodSwings:
@@ -311,7 +358,7 @@ const locale: LocaleModule = {
     tipAdviceCravings:
       "Els antulls sovint augmenten abans de la regla. Els menjars amb proteïna i fibra els poden suavitzar. Nombre de registres: {count}.",
     tipAdviceHighLibido:
-      "Un desig sexual més alt de vegades coincidix amb la finestra fèrtil estimada. Nombre de registres: {count}.",
+      "Un desig sexual més alt de vegades coincidix amb els dies pròxims a l'ovulació. Nombre de registres: {count}.",
     tipRegularTitle: "Els teus cicles pareixen regulars",
   },
   marketing: {
@@ -376,6 +423,32 @@ const locale: LocaleModule = {
         },
       ],
     },
+    quantum: {
+      eyebrow: "Xifratge postquàntic",
+      title: "Preparat per als ordinadors quàntics.",
+      body:
+        "Un ordinador quàntic prou gran podria trencar part del xifratge que hui usa Internet, i el que algú copie ara es podria obrir llavors. Ciclo ja usa els algorismes que el NIST, l'institut d'estàndards dels Estats Units, ha publicat per a resistir-ho.",
+      parts: {
+        diary: {
+          title: "El teu diari",
+          body: "Es xifra en el teu dispositiu amb AES-256 abans de guardar-se. No es coneix cap atac que el trenque, ni tan sols amb un ordinador quàntic.",
+        },
+        signIn: {
+          title: "La teua entrada",
+          body: "El teu dispositiu firma amb dos claus, una de clàssica i una de postquàntica. Les dos ixen de la clau que ja tens: no hi ha res de nou per a guardar.",
+        },
+        friends: {
+          title: "Amigues",
+          body: "Cada invitació nova combina dos intercanvis de claus. El que compartixes continua protegit mentres en resistisca un dels dos.",
+        },
+        connection: {
+          title: "La connexió",
+          body: "Si el teu navegador ho permet, la connexió amb Ciclo també usa un intercanvi de claus postquàntic.",
+        },
+      },
+      note: "Cap sistema és perfecte: qui tinga les teues 12 paraules o la teua contrasenya pot obrir el teu diari. Tot el codi és obert, així que qualsevol persona ho pot comprovar.",
+      link: "Com funciona, en detall",
+    },
     how: {
       ...ca.marketing.how,
       steps: [
@@ -399,7 +472,7 @@ const locale: LocaleModule = {
     },
     science: {
       ...ca.marketing.science,
-      body: "OpenCiclo usa un model estadístic de contracció (shrinkage) que combina el teu historial amb una distribució a priori de població (mcPHASES). Sempre mostra un interval d'incertesa en lloc d'una data falsament exacta. Sense aprenentatge profund ni caixes negres: el model és obert i està documentat.",
+      body: "OpenCiclo usa un model estadístic de contracció (shrinkage) que combina el teu historial amb una durada típica de grans estudis publicats. Sempre mostra un interval d'incertesa en lloc d'una data falsament exacta. Sense aprenentatge profund ni caixes negres: el model és obert i està documentat.",
       docsLink: "Llig la documentació",
     },
     learn: {

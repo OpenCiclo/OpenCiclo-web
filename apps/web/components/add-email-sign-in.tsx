@@ -86,7 +86,7 @@ export function AddEmailSignIn({ disabled, onDone }: { disabled: boolean; onDone
           value={code}
           onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
         />
-        {error ? <p className="text-sm text-destructive">{error}</p> : null}
+        {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
         <Button type="submit" disabled={busy || disabled || code.length !== 6}>
           {t.next}
         </Button>
@@ -177,7 +177,7 @@ export function AddEmailSignIn({ disabled, onDone }: { disabled: boolean; onDone
         showLabel={t.showPassword}
         hideLabel={t.hidePassword}
       />
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
       <Button type="submit" disabled={busy || disabled}>
         {busy ? "…" : t.addEmailSubmit}
       </Button>

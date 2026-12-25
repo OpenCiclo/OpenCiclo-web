@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Delete your account · Ciclo",
-  description: "How to delete your Ciclo account and all its data, on the web or in the Android app.",
+  description: "How to delete your Ciclo account and all its data, on the web or in the phone app.",
 };
 
 export default function DeleteAccountLayout({ children }: { children: React.ReactNode }) {

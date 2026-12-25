@@ -60,7 +60,7 @@ export function DeviceLockGate() {
         aria-modal="true"
         aria-labelledby="device-lock-title"
         data-device-lock=""
-        className="fixed inset-0 z-50 flex flex-col justify-center bg-background px-6"
+        className="fixed inset-0 z-[70] flex flex-col justify-center bg-background px-6"
       >
         <div className="mx-auto flex w-full max-w-md flex-col gap-6">
           <h1 id="device-lock-title" className="flex items-center gap-2 font-serif text-2xl tracking-tight">
@@ -80,7 +80,7 @@ export function DeviceLockGate() {
     // App lock on and the app in the background (or just back): nothing of the diary shows.
     if (!appCovered) return null;
     return (
-      <div aria-hidden className="fixed inset-0 z-50 flex items-center justify-center bg-background">
+      <div aria-hidden className="fixed inset-0 z-[70] flex items-center justify-center bg-background">
         <BrandMark />
       </div>
     );
@@ -96,7 +96,7 @@ export function DeviceLockGate() {
       aria-modal="true"
       aria-labelledby="device-lock-title"
       data-device-lock=""
-      className="fixed inset-0 z-50 flex flex-col justify-center overflow-y-auto bg-background px-6 py-8"
+      className="fixed inset-0 z-[70] flex flex-col justify-center overflow-y-auto bg-background px-6 pt-[calc(2rem+var(--safe-top))] pb-8"
     >
       <div className="mx-auto flex w-full max-w-md flex-col gap-6">
         <h1 id="device-lock-title" className="flex items-center gap-2 font-serif text-2xl tracking-tight">
@@ -178,7 +178,7 @@ function DeleteLockedDiary({ disabled }: { disabled: boolean }) {
         value={typed}
         onChange={(event) => setTyped(event.target.value)}
       />
-      {failed ? <p className="text-sm text-destructive">{t.errorGeneric}</p> : null}
+      {failed ? <p role="alert" className="text-sm text-destructive">{t.errorGeneric}</p> : null}
       <div className="flex gap-2">
         <Button
           type="button"

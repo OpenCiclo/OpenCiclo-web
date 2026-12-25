@@ -8,7 +8,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { base64ToBytes } from "@/lib/crypto/bytes";
 import { createWallet } from "@/lib/crypto/wallet";
 import { unwrapMnemonic, wrapMnemonic } from "@/lib/crypto/wrap";
-import { decoyKit } from "@/lib/server/recovery-decoy";
+import { decoyEpoch, decoyKit } from "@/lib/server/recovery-decoy";
 
 beforeAll(() => {
   process.env.EMAIL_LOOKUP_SECRET ??= "test-email-lookup-secret";
@@ -28,6 +28,29 @@ describe("recovery decoy kit", () => {
     expect((await decoyKit("a".repeat(64))).wrappedSecret).not.toBe(
       (await decoyKit("b".repeat(64))).wrappedSecret,
     );
+  });
+
+  it("keeps the kit it had before decoys could change, until its first change", async () => {
+    const lookup = "d".repeat(64);
+    expect(decoyEpoch(lookup, new Date("2026-12-25T00:00:00Z"))).toBe(0);
+    expect(await decoyKit(lookup, new Date("2026-12-25T00:00:00Z"))).toEqual(await decoyKit(lookup, new Date(0)));
+  });
+
+  it("changes now and then, at a pace of each email's own, as a real kit does with its password", async () => {
+    const start = Date.UTC(2026, 11, 25);
+    const day = 24 * 60 * 60 * 1000;
+    const firstChange = (lookup: string) => {
+      for (let n = 0; n <= 721; n += 1) if (decoyEpoch(lookup, new Date(start + n * day)) === 1) return n;
+      return null;
+    };
+    const firsts = Array.from({ length: 60 }, (_, i) => firstChange(i.toString(16).padStart(64, "0")));
+    expect(firsts).not.toContain(null);
+    // Not on a common date: that would mark every email without an account.
+    expect(new Set(firsts).size).toBeGreaterThan(40);
+    const lookup = "a".repeat(64);
+    const changed = new Date(start + firstChange(lookup)! * day);
+    expect(await decoyKit(lookup, changed)).not.toEqual(await decoyKit(lookup, new Date(start)));
+    expect(await decoyKit(lookup, changed)).toEqual(await decoyKit(lookup, changed));
   });
 
   it("has the same fields, sizes, and parameters as a real kit", async () => {

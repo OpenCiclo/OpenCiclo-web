@@ -208,6 +208,7 @@ async function signIn(
   );
   const nonce = (challenge as { nonce: string }).nonce;
   const signature = signChallenge(wallet, nonce);
+  const pq = await pqProof(wallet, nonce);
   const verified = await parseJson(
     await apiFetch("/api/auth/verify", {
       method: "POST",
@@ -217,6 +218,8 @@ async function signIn(
         pubkey: wallet.publicKeyHex,
         nonce,
         signature,
+        pqPubkey: pq?.publicKey,
+        pqSignature: pq?.signature,
         ciphertext: vault?.ciphertext,
         nonceVault: vault?.nonce,
         schemaVersion: vault?.schemaVersion,
@@ -225,6 +228,17 @@ async function signIn(
     }),
   );
   return (verified as { created?: boolean }).created === true;
+}
+
+/**
+ * The post-quantum signature for a challenge (ML-DSA-65). Its code loads only
+ * here, the first time this page signs in. Undefined when it cannot load (a tab
+ * from before a deploy asks for a file that is gone): the sign-in then goes with
+ * Ed25519 alone and the host decides (lib/server/pq-sign-in.ts).
+ */
+async function pqProof(wallet: Wallet, nonce: string) {
+  const code = await import("@/lib/crypto/pq-sign").catch(() => null);
+  return code?.signPqChallenge(wallet.pqSignSeed, wallet.pubkeyHash, nonce);
 }
 
 export type VaultBlob = { ciphertext: string; nonce: string; schemaVersion: number };

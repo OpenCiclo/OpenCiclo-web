@@ -2,29 +2,39 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 
 import { IS_NATIVE_APP, apiHostLabel } from "@/lib/app-target";
 import { AccountMismatchError, VaultChangedError, VaultTooLargeError } from "@/lib/client/api";
 import { InvalidCredentialsError, useCiclo } from "@/lib/client/ciclo-context";
 import { UpdateRequiredError } from "@/lib/client/http";
+import { saveErrorMessage } from "@/lib/client/save-error";
 import { lastEmail } from "@/lib/client/kit-store";
 import { storeBrowserPassword } from "@/lib/client/credentials";
-import { saveFile } from "@/lib/client/save-file";
-import { NewerDiaryError } from "@/lib/diary";
-import { diaryToCsv, mergeDiaries, parseImportedFile, previewImport } from "@/lib/diary-io";
+import { NewerDiaryError, type Diary } from "@/lib/diary";
+import {
+  diaryToCsv,
+  importsPregnanciesByDefault,
+  isDateList,
+  mergeDiaries,
+  parseImportedFile,
+  previewImport,
+} from "@/lib/diary-io";
 import { FRIENDS_AVAILABLE, VISUAL_SEASONS_AVAILABLE } from "@/lib/features";
 import { useFriendsTabChoice } from "@/lib/client/friends-tab";
 import { AppShell } from "@/components/app-shell";
 import { AddEmailSignIn } from "@/components/add-email-sign-in";
 import { useConfirmDialog } from "@/components/confirm-dialog";
+import { useSaveFile } from "@/components/save-file-dialog";
+import { PregnancySettings } from "@/components/pregnancy/pregnancy-settings";
 import { InstallPrompt } from "@/components/install-prompt";
 import { LanguageSelect } from "@/components/language-select";
 import { OfflineNotice } from "@/components/offline-notice";
 import { UpdateNotice } from "@/components/update-notice";
-import { PhraseQrCode } from "@/components/phrase-qr-code";
+import { PhraseBackup } from "@/components/phrase-backup";
 import { SavePhraseForm } from "@/components/save-phrase-form";
+import { SettingsAbout } from "@/components/settings-about";
+import { FeedbackCard } from "@/components/feedback-card";
 import { TimeZoneSelect } from "@/components/time-zone-select";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -66,6 +76,8 @@ export default function SettingsPage() {
     setLunarPhasesEnabled,
     weekStartsOn,
     setWeekStartsOn,
+    temperatureUnit,
+    setTemperatureUnit,
     colorScheme,
     setColorScheme,
     diary,
@@ -109,6 +121,7 @@ export default function SettingsPage() {
   // Android 11+ (the app lock needs it). Asked from the device when an on-device diary is open.
   const [lockSupported, setLockSupported] = useState(true);
   const [confirm, confirmDialog] = useConfirmDialog();
+  const [saveFile, saveFileDialog] = useSaveFile(t);
   const [friendsTabVisible, setFriendsTabVisible] = useFriendsTabChoice();
   // The diary says whether this account has an email sign-in. The last email
   // typed on this device does not: it outlives sign-out and other accounts.
@@ -171,12 +184,21 @@ export default function SettingsPage() {
 
   async function exportFile(filename: string, body: () => string, type: string) {
     try {
-      await saveFile(filename, body(), type);
+      // In the Android app the file went where she chose, with nothing else on screen to say so.
+      const outcome = await saveFile(filename, body, type);
+      say("backup", outcome === "saved" ? t.exportSaved : null);
     } catch {
       say("backup", t.errorGeneric);
     }
   }
-  const [importPreview, setImportPreview] = useState<{ days: number; starts: number; raw: string } | null>(
+  const [importPreview, setImportPreview] = useState<{
+    days: number;
+    starts: number;
+    pregnancies: number;
+    /** Whether the file's pregnancies come too (her choice, lib/diary-io.ts). */
+    withPregnancies: boolean;
+    raw: string;
+  } | null>(
     null,
   );
 
@@ -284,6 +306,7 @@ export default function SettingsPage() {
             className="h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-muted-foreground/30 p-1 transition-colors before:block before:size-5 before:rounded-full before:bg-white before:shadow-sm before:transition-transform checked:bg-primary checked:before:translate-x-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           />
         </label>
+        <PregnancySettings />
         {FRIENDS_AVAILABLE && storageMode === "hosted" ? (
           <label
             htmlFor="friends-tab"
@@ -319,6 +342,25 @@ export default function SettingsPage() {
             </Button>
           </div>
         </div>
+        <div>
+          <p className="text-sm font-semibold text-card-foreground">{t.temperatureUnitLabel}</p>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <Button
+              type="button"
+              variant={temperatureUnit === "c" ? "default" : "outline"}
+              onClick={() => setTemperatureUnit("c")}
+            >
+              {t.temperatureCelsius}
+            </Button>
+            <Button
+              type="button"
+              variant={temperatureUnit === "f" ? "default" : "outline"}
+              onClick={() => setTemperatureUnit("f")}
+            >
+              {t.temperatureFahrenheit}
+            </Button>
+          </div>
+        </div>
         {/* A language or forecast change that could not be saved says so here, by its control. */}
         {notice("preferences")}
         <TimeZoneSelect />
@@ -348,13 +390,6 @@ export default function SettingsPage() {
             </Button>
           </div>
         </div>
-        <Link href="/privacy" className="text-sm font-medium text-primary underline">
-          {t.privacy}
-        </Link>
-        <Link href="/help" className="text-sm font-medium text-primary underline">
-          {t.helpDocs}
-        </Link>
-        <Link href="/licenses" className="text-sm font-medium text-primary underline">{t.licensesTitle}</Link>
         <p className="break-all text-xs text-muted-foreground">
           {t.address}: {wallet.pubkeyHash}
         </p>
@@ -563,8 +598,8 @@ export default function SettingsPage() {
             try {
               const raw = await file.text();
               const incoming = parseImportedFile(raw);
-              const preview = previewImport(incoming);
-              setImportPreview({ ...preview, raw });
+              const preview = previewImport(incoming, diary);
+              setImportPreview({ ...preview, withPregnancies: importsPregnanciesByDefault(diary), raw });
               say("backup", null);
             } catch (cause) {
               setImportPreview(null);
@@ -583,27 +618,38 @@ export default function SettingsPage() {
                 .replace("{days}", String(importPreview.days))
                 .replace("{starts}", String(importPreview.starts))}
             </p>
+            {importPreview.pregnancies > 0 ? (
+              <label className="flex cursor-pointer items-start gap-2 text-sm text-card-foreground">
+                <input
+                  type="checkbox"
+                  className="mt-1"
+                  checked={importPreview.withPregnancies}
+                  onChange={(event) => setImportPreview({ ...importPreview, withPregnancies: event.target.checked })}
+                />
+                {t.importPregnancies.replace("{count}", String(importPreview.pregnancies))}
+              </label>
+            ) : null}
             <Button
               disabled={readOnly}
               onClick={async () => {
+                let merged: Diary;
                 try {
                   const incoming = parseImportedFile(importPreview.raw);
-                  await persistDiary(mergeDiaries(diary, incoming, locale));
+                  merged = mergeDiaries(diary, incoming, locale, {
+                    pregnancies: importPreview.withPregnancies,
+                    flowIsGuess: isDateList(importPreview.raw),
+                  });
+                } catch (cause) {
+                  say("backup", cause instanceof NewerDiaryError ? t.importNewerFile : t.importInvalid);
+                  return;
+                }
+                try {
+                  await persistDiary(merged);
                   setImportPreview(null);
                   say("backup", t.importOk);
                 } catch (cause) {
-                  say(
-                    "backup",
-                    cause instanceof NewerDiaryError
-                      ? t.importNewerFile
-                      : cause instanceof UpdateRequiredError
-                        ? t.updateNeededAction
-                        : cause instanceof VaultTooLargeError
-                          ? t.vaultTooLarge
-                          : cause instanceof AccountMismatchError
-                            ? t.accountMismatch
-                            : t.importInvalid,
-                  );
+                  // The file was fine: say what went wrong with the save, and keep the preview to try again.
+                  say("backup", saveErrorMessage(cause, t) ?? t.updateNeededAction);
                 }
               }}
             >
@@ -613,7 +659,7 @@ export default function SettingsPage() {
         ) : null}
         {notice("backup")}
       </SettingsDisclosure>
-      {/* In the app there is no browser to save to: the section is the phrase itself (QR). */}
+      {/* In the app there is no browser to save to: the section is the phrase itself (words, QR, copy, save). */}
       <SettingsDisclosure title={IS_NATIVE_APP ? t.onboardingTitle : t.saveInBrowser}>
         {onDevice || IS_NATIVE_APP ? null : (
           <form
@@ -652,12 +698,8 @@ export default function SettingsPage() {
         <button type="button" className="text-left text-sm underline" onClick={() => setShowPhrase((v) => !v)}>
           {showPhrase ? t.hideBackupPhrase : t.showBackupPhrase}
         </button>
-        {showPhrase ? (
-          <div className="flex flex-col items-center gap-2">
-            <PhraseQrCode mnemonic={wallet.mnemonic} label={t.backupQrLabel} />
-            <p className="text-center text-xs text-muted-foreground">{t.backupQrHint}</p>
-          </div>
-        ) : null}
+        {/* Behind the button: the words open the diary, so they are not on screen until asked for. */}
+        {showPhrase ? <PhraseBackup mnemonic={wallet.mnemonic} t={t} onSave={saveFile} /> : null}
         {notice("phrase")}
       </SettingsDisclosure>
       <SettingsDisclosure title={t.researchTitle}>
@@ -720,14 +762,7 @@ export default function SettingsPage() {
                   try {
                     await enablePoolOptIn();
                   } catch (cause) {
-                    say(
-                      "research",
-                      cause instanceof UpdateRequiredError
-                        ? t.updateNeededAction
-                        : cause instanceof AccountMismatchError
-                          ? t.accountMismatch
-                          : t.poolNeedCycle,
-                    );
+                    say("research", saveErrorMessage(cause, t) ?? t.updateNeededAction);
                     event.target.checked = false;
                   }
                 }}
@@ -738,6 +773,9 @@ export default function SettingsPage() {
         )}
         {notice("research")}
       </SettingsDisclosure>
+      {/* Privacy, Help and the licenses open over Settings, with the version under them. */}
+      <FeedbackCard />
+      <SettingsAbout />
       <Card className="mt-4 flex flex-col gap-3 rounded-3xl">
         {onDevice ? null : (
           <Button
@@ -785,6 +823,7 @@ export default function SettingsPage() {
       </div>
       </div>
       {confirmDialog}
+      {saveFileDialog}
     </AppShell>
   );
 }

@@ -24,9 +24,9 @@ const EMAIL = "privacy@example.org";
 const OWNER = { name: "Example Controller S.L.", address: "Calle Falsa 123, 28000 Madrid, Spain" };
 
 const contexts: Record<string, PolicyContext> = {
-  "nothing set, US functions": { controller: null, email: null, regions: functionRegions({}) },
-  "everything set, EU functions": { controller: OWNER, email: EMAIL, regions: functionRegions({ regions: ["fra1"] }) },
-  "email only": { controller: null, email: EMAIL, regions: functionRegions({}) },
+  "nothing set, US functions": { controller: null, email: null, regions: functionRegions({}), iosApp: false },
+  "everything set, EU functions": { controller: OWNER, email: EMAIL, regions: functionRegions({ regions: ["fra1"] }), iosApp: true },
+  "email only": { controller: null, email: EMAIL, regions: functionRegions({}), iosApp: false },
 };
 
 function text(doc: LegalDoc): string {
@@ -122,11 +122,11 @@ describe("privacy policy", () => {
 
   it("names the most sensitive things a diary can hold, in the policy and at sign-up", () => {
     const en = text(privacyPolicy("en", DEFAULT_POLICY_CONTEXT));
-    for (const word of ["pregnancy", "ovulation test", "contraceptive pill", "medicines", "anxiety", "obsessive thoughts", "urinary", "alcohol", "travel", "sexual activity"]) {
+    for (const word of ["pregnancy", "ovulation test", "contraceptive pill", "medicines", "anxiety", "obsessive thoughts", "urinary", "alcohol", "travel", "sexual activity", "felt the baby move"]) {
       expect(en, word).toContain(word);
     }
     const es = text(privacyPolicy("es", DEFAULT_POLICY_CONTEXT));
-    for (const word of ["embarazo", "ovulación", "píldora anticonceptiva", "medicamentos", "ansiedad", "pensamientos obsesivos", "urinarias", "alcohol", "viajes", "actividad sexual"]) {
+    for (const word of ["embarazo", "ovulación", "píldora anticonceptiva", "medicamentos", "ansiedad", "pensamientos obsesivos", "urinarias", "alcohol", "viajes", "actividad sexual", "sentiste al bebé moverse"]) {
       expect(es, word).toContain(word);
     }
     for (const word of ["pregnancy", "contraceptive", "mental health", "sex"]) expect(messages.en.signupConsentHosted, word).toContain(word);
@@ -165,6 +165,7 @@ describe("privacy policy", () => {
       // otherwise); the test below holds the flag until the policy says so.
       friend_books: "Friends (sealed friend list, per account)",
       friend_boxes: "Friends (sealed messages between friends, no account)",
+      feedback: "feedback (plain text, optional email, no account)",
     };
     const tables = Object.values(schema)
       .filter((value) => is(value, PgTable))
@@ -185,7 +186,7 @@ describe("privacy policy", () => {
   // has checked the policy (and PRIVACY.md, docs/play/privacy-checklist.md).
   it("has been checked against every column of the tables that hold personal data", () => {
     const reviewed: Record<string, string[]> = {
-      accounts: ["id", "pubkey_hash", "pubkey", "ciphertext", "nonce", "schema_version", "created_at", "updated_at", "vault_version"],
+      accounts: ["id", "pubkey_hash", "pubkey", "ciphertext", "nonce", "schema_version", "created_at", "updated_at", "vault_version", "pq_pubkey_hash"],
       account_activity_days: ["account_id", "day"],
       recovery_mailboxes: [
         "id",
@@ -218,6 +219,7 @@ describe("privacy policy", () => {
       recovery_tokens: ["id", "email_lookup", "token_hash", "expires_at", "created_at"],
       friend_books: ["account_id", "ciphertext", "nonce", "version", "updated_at"],
       friend_boxes: ["box_hash", "write_hash", "ciphertext", "nonce", "expires_at"],
+      feedback: ["id", "created_at", "kind", "body", "contact_email", "platform", "app_version", "locale"],
     };
     const byName = new Map(
       Object.values(schema)

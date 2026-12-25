@@ -1,6 +1,8 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
 // SPDX-License-Identifier: Apache-2.0
 
+import { after } from "next/server";
+
 import { getDb } from "@/lib/db";
 import { BOX_KINDS, type BoxKind } from "@/lib/friends/limits";
 import { requireAccount } from "@/lib/server/account";
@@ -8,7 +10,7 @@ import { rejectOutdatedClient } from "@/lib/server/client-version";
 import { jsonError } from "@/lib/server/env";
 import { boxExists, isBoxKey, isSealedBox, putBox, friendsUnavailable } from "@/lib/server/friends";
 import { apiRoute, readJson } from "@/lib/server/http";
-import { GLOBAL_KEY, limitKey, takeRateLimits, tooManyRequests } from "@/lib/server/rate-limit";
+import { GLOBAL_KEY, limitKey, sourceKey, takeRateLimits, tooManyRequests, watchRateLimit } from "@/lib/server/rate-limit";
 
 // Writes one sealed box (lib/server/friends.ts putBox). 409 when another
 // device holds this address. The session is needed for the rate limit only:
@@ -32,15 +34,16 @@ export const PUT = apiRoute(async (request: Request) => {
   const allowed = await takeRateLimits(db, [
     { bucket: "friends-box-write", keyHash: accountKey },
     { bucket: "friends-box-write-day", keyHash: accountKey },
-    { bucket: "friends-box-write-global", keyHash: GLOBAL_KEY },
     ...(creates
       ? [
           { bucket: "friends-box-create" as const, keyHash: accountKey },
+          { bucket: "friends-box-create-ip" as const, keyHash: sourceKey(request) },
           { bucket: "friends-box-create-global" as const, keyHash: GLOBAL_KEY },
         ]
       : []),
   ]);
   if (!allowed) return tooManyRequests();
+  after(() => watchRateLimit(db, "friends-box-write-global"));
   const result = await putBox(db, {
     id,
     token,

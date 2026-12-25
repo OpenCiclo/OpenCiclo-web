@@ -37,6 +37,7 @@ describe.skipIf(!testDatabaseUrl)("requireAccount and x-ciclo-account against Po
       await createAccountIfMissing(db, {
         pubkeyHash: wallet.pubkeyHash,
         pubkey: wallet.publicKeyHex,
+        pqPubkeyHash: null,
         ciphertext: "ct",
         nonce: "n",
         schemaVersion: 6,

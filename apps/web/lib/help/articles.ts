@@ -1,7 +1,8 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
 // SPDX-License-Identifier: Apache-2.0
 
-import { FRIENDS_AVAILABLE } from "@/lib/features";
+import { IOS_APP_SHOWN, IS_ANDROID_APP, IS_IOS_APP } from "@/lib/app-target";
+import { FRIENDS_AVAILABLE, PREGNANCY_AVAILABLE } from "@/lib/features";
 
 export const HELP_SECTIONS = [
   { id: "product", title: "The app" },
@@ -48,6 +49,23 @@ export const HELP_ARTICLES: HelpArticleMeta[] = [
         },
       ]
     : []),
+  // Only once pregnancy mode is available: until then /help/pregnancy is a 404 and content/help/pregnancy.md waits.
+  ...(PREGNANCY_AVAILABLE
+    ? [
+        {
+          slug: "pregnancy",
+          title: "Pregnancy mode",
+          summary: "How Ciclo dates a pregnancy, what friends see, and what happens when it ends.",
+          section: "product" as const,
+        },
+      ]
+    : []),
+  {
+    slug: "temperature",
+    title: "Temperature",
+    summary: "Log a day's temperature and see each cycle as a chart. Ciclo draws it; it does not read it.",
+    section: "product",
+  },
   {
     slug: "inner-seasons",
     title: "Inner seasons",
@@ -73,17 +91,38 @@ export const HELP_ARTICLES: HelpArticleMeta[] = [
     section: "privacy",
   },
   {
+    slug: "post-quantum",
+    title: "Post-quantum encryption",
+    summary: "What Ciclo uses against future quantum computers, part by part, and what it does not cover.",
+    section: "privacy",
+  },
+  {
     slug: "email-vs-phrase",
     title: "Email vs 12-word accounts",
     summary: "Two ways to hold the same kind of device secret. Email cannot decrypt the diary alone.",
     section: "privacy",
   },
-  {
-    slug: "android-on-device",
-    title: "Android: keep the diary on the phone",
-    summary: "No account, no server. Encrypted on the phone, phrase in Android Keystore, optional fingerprint lock.",
-    section: "privacy",
-  },
+  // Each app shows its own; the website shows Android's, and the iPhone's once that app is out.
+  ...(IS_IOS_APP
+    ? []
+    : [
+        {
+          slug: "android-on-device",
+          title: "Android: keep the diary on the phone",
+          summary: "No account, no server. Encrypted on the phone, phrase in Android Keystore, optional fingerprint lock.",
+          section: "privacy" as const,
+        },
+      ]),
+  ...(IOS_APP_SHOWN && !IS_ANDROID_APP
+    ? [
+        {
+          slug: "iphone-on-device",
+          title: "iPhone: keep the diary on the phone",
+          summary: "No account, no server. Encrypted on the iPhone, phrase sealed with a Keychain key, optional Face ID lock.",
+          section: "privacy" as const,
+        },
+      ]
+    : []),
   {
     slug: "research-pool",
     title: "Optional anonymous research pool",

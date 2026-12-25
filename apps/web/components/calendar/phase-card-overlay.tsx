@@ -9,8 +9,9 @@ import { createPortal } from "react-dom";
 import { ChevronUp } from "lucide-react";
 
 import { ForecastInfoDialog } from "@/components/calendar/forecast-info-dialog";
-import { PhaseAura } from "@/components/calendar/phase-visuals";
+import { CARD, PhaseAura, type AuraColors } from "@/components/calendar/phase-visuals";
 import { IS_NATIVE_APP } from "@/lib/app-target";
+import { safeTopPx } from "@/lib/client/safe-top";
 import { useLatest, usePrefersReducedMotion } from "@/lib/client/hooks";
 import { VelocityTracker, sheetDragIntent, sheetShouldClose } from "@/lib/client/swipe";
 import { resist } from "@/lib/client/tab-motion";
@@ -22,7 +23,7 @@ export type CardRect = { top: number; left: number; width: number; height: numbe
 
 /** Space between the expanded card and the bottom of the screen, in px. */
 const BOTTOM_GAP = 16;
-/** Never higher than this from the top of the screen, in px. */
+/** Never higher than this from the top of the screen (on iOS, from under the status bar), in px. */
 const TOP_GAP = 12;
 const CLOSE_MS = 420;
 const CLOSE_EASING = "cubic-bezier(0.4, 0, 0.2, 1)";
@@ -69,8 +70,9 @@ type Drag = {
  * The phase card, expanded. On a phone it grows down from where the card sits
  * to near the bottom of the screen, still a floating card, over a dimmed page;
  * in the Android app its handle can be dragged up to close it. On the desktop
- * it is a dialog in the middle of the window. Closes on its arrow, a tap
- * outside, Escape and the Android back button.
+ * it is a dialog in the middle of the window: the same column as the phone's,
+ * or, when the card gives `wideDetails`, a wide one laid out for the desktop.
+ * Closes on its arrow, a tap outside, Escape and the Android back button.
  */
 export function PhaseCardOverlay({
   origin,
@@ -80,18 +82,31 @@ export function PhaseCardOverlay({
   title,
   header,
   details,
+  wideDetails,
   t,
   onClosed,
+  auraColors,
 }: {
   origin: CardRect;
   desktop: boolean;
   phase: CyclePhase;
   next: CyclePhase;
+  /** The aura's lights when the card is not a phase's (the pregnancy card). */
+  auraColors?: AuraColors;
   /** For screen readers: what the dialog is. */
   title: string;
   header: ReactNode;
-  /** The expanded content; `howEstimated` opens the forecast explainer. */
+  /**
+   * The expanded content; `howEstimated` opens the forecast explainer. A button
+   * in it marked `data-close-card` also closes the card (after its own click).
+   */
   details: (howEstimated: () => void) => ReactNode;
+  /**
+   * The desktop dialog's own layout, in place of `header` over `details`: it
+   * gets the header to place and the dialog is wide. Without it the desktop
+   * shows the phone's column.
+   */
+  wideDetails?: (howEstimated: () => void, header: ReactNode) => ReactNode;
   t: Messages;
   onClosed: () => void;
 }) {
@@ -112,7 +127,8 @@ export function PhaseCardOverlay({
   const infoOpenRef = useLatest(infoOpen);
   const onClosedRef = useLatest(onClosed);
   const expanded = open && !closing;
-  const top = Math.max(origin.top, TOP_GAP);
+  const [safeTop] = useState(safeTopPx);
+  const top = Math.max(origin.top, safeTop + TOP_GAP);
   const openHeight = `100dvh - ${top}px - ${BOTTOM_GAP}px - env(safe-area-inset-bottom)`;
   const height = expanded ? `calc(${openHeight})` : `${origin.height}px`;
   const transition = reduceMotion ? "none" : expanded ? OPEN_TRANSITION : CLOSE_TRANSITION;
@@ -135,7 +151,12 @@ export function PhaseCardOverlay({
   });
   // Built once: the card's own state changes (opening, closing) leave the content alone.
   const openInfo = useCallback(() => setInfoOpen(true), []);
-  const content = useMemo(() => details(openInfo), [details, openInfo]);
+  const wide = desktop && wideDetails !== undefined;
+  const content = useMemo(
+    () => (desktop && wideDetails ? wideDetails(openInfo, header) : details(openInfo)),
+    [desktop, details, header, openInfo, wideDetails],
+  );
+
 
   // Grow from the card's own height: the expanded height once that one has
   // been drawn (two frames; a timer too, as frames stop in a hidden page).
@@ -184,6 +205,7 @@ export function PhaseCardOverlay({
     }
     setClosing(true);
   }, [desktop, onClosedRef, reduceMotion]);
+
 
   // The phone card reports the end of its height transition; this covers the
   // desktop dialog's animation and a transition that never runs.
@@ -311,9 +333,9 @@ export function PhaseCardOverlay({
       type="button"
       onClick={requestClose}
       aria-label={t.close}
-      className="absolute top-3.5 right-3.5 z-20 flex size-[26px] items-center justify-center rounded-full border border-[var(--glass-edge)] bg-[var(--glass)] text-card-foreground transition-transform active:scale-90"
+      className={cn(CARD.corner, "z-20 transition-transform active:scale-90 desktop:top-5 desktop:right-5")}
     >
-      <ChevronUp className="size-3.5" aria-hidden />
+      <ChevronUp className={CARD.cornerIcon} aria-hidden />
     </button>
   );
   const body = (
@@ -321,8 +343,14 @@ export function PhaseCardOverlay({
       <h2 id={titleId} className="sr-only">
         {title}
       </h2>
-      {header}
-      {content}
+      {wide ? null : header}
+      <div
+        onClick={(event) => {
+          if (event.target instanceof Element && event.target.closest("[data-close-card]")) requestClose();
+        }}
+      >
+        {content}
+      </div>
     </>
   );
 
@@ -347,13 +375,24 @@ export function PhaseCardOverlay({
             aria-labelledby={titleId}
             data-phase-open=""
             className={cn(
-              "sheet-dialog pointer-events-auto relative isolate flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-4xl border border-border/70 bg-card text-card-foreground shadow-2xl",
+              "sheet-dialog pointer-events-auto relative isolate flex w-full flex-col overflow-hidden rounded-4xl border border-border/70 bg-card text-card-foreground shadow-2xl",
+              // The ring's centre for the aura: the padding below plus half the 84 px ring.
+              wide
+                ? "max-h-[90vh] max-w-6xl [--aura-glow:164px] [--aura-x:74px] [--aura-y:70px]"
+                : "max-h-[85vh] max-w-xl [--aura-glow:164px] [--aura-x:70px] [--aura-y:70px]",
               closing ? "animate-sheet-down" : "animate-sheet-up",
             )}
           >
-            <PhaseAura phase={phase} next={next} animate={false} wide />
+            <PhaseAura phase={phase} next={next} animate={false} wide colors={auraColors} />
             {closeButton}
-            <div className="relative z-[1] min-h-0 flex-1 overflow-y-auto overscroll-contain px-[18px] pt-4 pb-4">{body}</div>
+            <div
+              className={cn(
+                "relative z-[1] min-h-0 flex-1 overflow-y-auto overscroll-contain",
+                wide ? "px-8 pt-7 pb-6" : "p-7",
+              )}
+            >
+              {body}
+            </div>
           </div>
         </div>
       ) : (
@@ -379,21 +418,25 @@ export function PhaseCardOverlay({
             aria-modal="true"
             aria-labelledby={titleId}
             data-phase-open={expanded ? "" : undefined}
-            className="absolute isolate overflow-hidden rounded-3xl border border-border/70 bg-card text-card-foreground shadow-sm"
+            className={cn(
+              "absolute isolate overflow-hidden rounded-3xl border border-border/70 bg-card text-card-foreground shadow-sm",
+              CARD.aura,
+            )}
             style={{ top, left: origin.left, width: origin.width, height, transition }}
             onTransitionEnd={(event) => {
               if (event.target !== event.currentTarget || event.propertyName !== "height" || !closing) return;
               onClosedRef.current();
             }}
           >
-            <PhaseAura phase={phase} next={next} animate={false} wide={expanded} />
+            <PhaseAura phase={phase} next={next} animate={false} wide={expanded} colors={auraColors} />
             {closeButton}
             {/* Laid out at the open size from the start (less the 2 px border): the
                 card only uncovers it, so nothing inside reflows while it grows or shrinks. */}
             <div className="relative z-[1] flex flex-col" style={{ height: `calc(${openHeight} - 2px)` }}>
               <div
                 ref={scrollRef}
-                className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-[18px] pt-4"
+                // The card's own padding (CARD.pad, phone), so the header does not move as it opens.
+                className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-[18px]"
                 style={{ paddingBottom: HANDLE_ROOM }}
               >
                 <div ref={contentRef}>{body}</div>
@@ -420,7 +463,7 @@ export function PhaseCardOverlay({
               >
                 <span className="h-[5px] w-[38px] rounded-full bg-muted-foreground/40" />
                 {IS_NATIVE_APP ? (
-                  <span className="text-[10px] font-bold text-muted-foreground">{t.swipeUpToClose}</span>
+                  <span className="text-[11px] font-bold text-muted-foreground">{t.swipeUpToClose}</span>
                 ) : null}
               </button>
             </div>

@@ -25,6 +25,9 @@ const REVIEWED: Record<string, Partial<Record<keyof typeof DESTRUCTIVE, string>>
   "0003_mailbox_pending.sql": {
     UPDATE: "Backfills verified_at for mailboxes created before email confirmation existed.",
   },
+  "0011_feedback_ios.sql": {
+    DROP: "Replaces the check on feedback.platform with a wider one, in the same transaction. No row or column goes.",
+  },
 };
 
 const webRoot = join(dirname(fileURLToPath(import.meta.url)), "../..");

@@ -34,6 +34,7 @@ vi.mock("@/lib/server/account-activity", () => ({
 vi.mock("@/lib/server/rate-limit", () => ({
   limitKey: (kind: string, value: string) => `${kind}:${value}`,
   takeRateLimit: async () => !state.limited,
+  takeRateLimits: async () => !state.limited,
   tooManyRequests: () => new Response(null, { status: 429 }),
 }));
 vi.mock("@/lib/server/vault", async (importOriginal) => ({
@@ -78,6 +79,14 @@ describe("/api/vault", () => {
     expect(state.opens).toEqual(["a".repeat(64)]);
   });
 
+  it("GET over the read budget is refused before the diary is read", async () => {
+    state.limited = true;
+    const response = await GET(new Request("http://localhost/api/vault"));
+    expect(response.status).toBe(429);
+    expect(await response.text()).not.toContain("sealed");
+    expect(state.afterTasks).toEqual([]);
+  });
+
   it("GET without a session is 401 and records nothing", async () => {
     state.session = null;
     expect((await GET(new Request("http://localhost/api/vault"))).status).toBe(401);
@@ -88,6 +97,12 @@ describe("/api/vault", () => {
     const response = await put({ ciphertext: "sealed", nonce: "n", schemaVersion: 6 });
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: "baseVersion is required" });
+    expect(state.writes).toEqual([]);
+  });
+
+  it("PUT with a baseVersion the column cannot hold is refused, not a server error", async () => {
+    const response = await put({ ciphertext: "sealed", nonce: "n", schemaVersion: 6, baseVersion: 2 ** 31 });
+    expect(response.status).toBe(400);
     expect(state.writes).toEqual([]);
   });
 

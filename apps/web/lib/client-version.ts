@@ -3,7 +3,7 @@
 
 // Which client sent an API request. The web is always the build the host just
 // served; an app build from Google Play or the App Store can be months old.
-// Every client request carries this header, so the host can tell an Android
+// Every client request carries this header, so the host can tell an app
 // build that is too old to talk to it (426, see lib/server/client-version.ts)
 // instead of letting it misbehave. Never add anything identifying to it.
 

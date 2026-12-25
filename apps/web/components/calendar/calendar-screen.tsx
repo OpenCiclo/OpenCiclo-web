@@ -8,13 +8,26 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, Filter, Moon, Plus, Sparkles } from "lucide-react";
 
 import {
-  estimatedFertileDates,
   isCurrentCalendarMonth,
   isEditableDiaryDate,
   isEstimatedBleedingDate,
   visiblePossiblePeriodStarts,
 } from "@/lib/cycle/calendar-markers";
-import { cycleOverview } from "@/lib/cycle/phases";
+import { estimatedOvulationDates } from "@/lib/cycle/ovulation";
+import {
+  bleedContext,
+  pastPregnancyOn,
+  pregnancyCalendarMarks,
+  pregnancyDay,
+  pregnancyTestContext,
+  type PregnancyMarks,
+} from "@/lib/pregnancy/view";
+import { answerBleed } from "@/lib/pregnancy/actions";
+import { pregnancyStart } from "@/lib/pregnancy/dating";
+import { PREGNANCY_AVAILABLE } from "@/lib/features";
+import { usePregnancyFlows } from "@/components/pregnancy/pregnancy-flows";
+import type { DayPregnancyInfo } from "@/components/calendar/day-sheet";
+import { cycleOverview, expectedBleedDays } from "@/lib/cycle/phases";
 import {
   hasNote,
   hasSymptoms,
@@ -31,6 +44,7 @@ import type { Locale, Messages } from "@/lib/i18n";
 import { useCiclo, useTodayIso } from "@/lib/client/ciclo-context";
 import { AccountMismatchError, VaultTooLargeError } from "@/lib/client/api";
 import { UpdateRequiredError } from "@/lib/client/http";
+import { saveErrorMessage } from "@/lib/client/save-error";
 import { IS_NATIVE_APP } from "@/lib/app-target";
 import { useMonthSwipe } from "@/lib/client/use-month-swipe";
 import { isMainPhaseDay, lunarDayInfo, nextFullOrNewMoon } from "@/lib/lunar/phases";
@@ -90,6 +104,8 @@ export function CalendarScreen() {
     lunarPhasesVisible,
     setLunarPhasesVisible,
     weekStartsOn,
+    temperatureUnit,
+    setTemperatureUnit,
     readOnly,
     updateRequired,
   } = useCiclo();
@@ -174,10 +190,38 @@ export function CalendarScreen() {
   );
   const mostLikelyStart = overview.forecastingEnabled ? overview.nextPeriodDate : null;
   // Once per diary or forecast change, not once per day cell (up to three months during a swipe).
-  const fertileDates = useMemo(
-    () => estimatedFertileDates(diary.periodStarts, overview.nextPeriodDate),
-    [diary.periodStarts, overview.nextPeriodDate],
+  const bleedDays = expectedBleedDays(overview);
+  const pregnancyMarks = useMemo(() => pregnancyCalendarMarks(diary.pregnancies ?? []), [diary.pregnancies]);
+  const pregnant = overview.pregnancy.kind === "active";
+  const showForecastMarks = overview.forecastingEnabled && overview.forecast !== null;
+  const flows = usePregnancyFlows();
+  const dayPregnancy = useMemo<DayPregnancyInfo | null>(() => {
+    if (!activeIso) return null;
+    const pregnancies = diary.pregnancies ?? [];
+    const past = pastPregnancyOn(pregnancies, activeIso);
+    return {
+      bleed: bleedContext(diary, activeIso),
+      test: pregnancyTestContext(diary, activeIso),
+      past: past?.end ? { start: pregnancyStart(past.dueDate), end: past.end.date } : null,
+      day: pregnancyDay(pregnancies, activeIso),
+      onAnswerBleed: (answer) => {
+        const context = bleedContext(diary, activeIso);
+        if (context.kind !== "ask" || readOnly) return;
+        // A failed save says so in the sheet, like a failed day save.
+        persistDiary((current) => answerBleed(current, context.record.id, context.runStart, answer)).then(
+          () => setError(null),
+          (cause: unknown) => setError(saveErrorMessage(cause, t)),
+        );
+      },
+      onStartPregnancy: PREGNANCY_AVAILABLE ? () => flows.openStart() : null,
+    };
+  }, [activeIso, diary, flows, persistDiary, readOnly, t]);
+  const ovulationMarks = useMemo(
+    () => estimatedOvulationDates(diary.periodStarts, overview.ovulation, bleedDays, diary.pregnancies ?? []),
+    [diary.periodStarts, diary.pregnancies, overview.ovulation, bleedDays],
   );
+  // Closed cycles keep their windows while her period has not come back after a pregnancy, so the legend stays too.
+  const showOvulationMarks = overview.forecastingEnabled && !pregnant && ovulationMarks.window.size > 0;
   const filtersActive = activeFilters.length > 0;
   const labels = weekdayLabels(locale, weekStartsOn);
   const monthTitle = formatIsoUtc(new Date(Date.UTC(year, month - 1, 1)).toISOString().slice(0, 10), locale, {
@@ -264,7 +308,7 @@ export function CalendarScreen() {
     if (readOnly || !activeIso || !isEditableDiaryDate(activeIso, today)) return;
     try {
       setSaving(true);
-      await persistDiary(upsertDay(diary, activeIso, log));
+      await persistDiary((current) => upsertDay(current, activeIso, log));
       setError(null);
       setSaving(false);
       setSheetOpen(false);
@@ -290,7 +334,7 @@ export function CalendarScreen() {
     if (readOnly) return;
     try {
       setSaving(true);
-      await persistDiary({ ...diary, favoriteSymptomIds, customSymptoms });
+      await persistDiary((current) => ({ ...current, favoriteSymptomIds, customSymptoms }));
       setActiveFilters((current) =>
         current.filter((id) => !id.startsWith("custom-") || customSymptoms.some((item) => item.id === id)),
       );
@@ -449,7 +493,9 @@ export function CalendarScreen() {
                         openable={canOpenDay(iso)}
                         possibleStart={overview.forecastingEnabled && possibleStarts.has(iso)}
                         mostLikelyStart={overview.forecastingEnabled && mostLikelyStart === iso}
-                        estimatedFertile={overview.forecastingEnabled && fertileDates.has(iso)}
+                        ovulationWindow={overview.forecastingEnabled && !pregnant && ovulationMarks.window.has(iso)}
+                        ovulationLikely={overview.forecastingEnabled && !pregnant && ovulationMarks.mostLikely.has(iso)}
+                        pregnancy={pregnancyMarks}
                         estimatedBleeding={
                           overview.forecastingEnabled &&
                           isEstimatedBleedingDate(iso, overview.expectedBleedingWindow)
@@ -479,17 +525,31 @@ export function CalendarScreen() {
         style={{ animationDelay: "180ms" }}
       >
         <LegendDot className="bg-bleed" label={t.legendBleeding} />
-        {overview.forecastingEnabled ? (
+        {pregnant ? (
           <>
-            <LegendDot className="border-2 border-dotted border-bleed bg-bleed/10" label={t.legendEstimatedBleeding} />
-            <LegendDot className="bg-fertile" label={t.legendFertile} />
-            <LegendDot className="border border-fertile bg-fertile/20" label={t.legendFertileWindow} />
+            <LegendDot className="ring-2 ring-inset ring-[var(--pregnancy-ink)]" label={t.pregnancyDueDateLabel} />
+            <LegendDot className="bg-[color-mix(in_oklch,var(--pregnancy-ink)_22%,transparent)]" label={t.legendLikelyBirth} />
+          </>
+        ) : null}
+        {pregnancyMarks.past.size > 0 ? (
+          <LegendDot className="h-0.5 w-3 rounded-full bg-[var(--pregnancy-past)]" label={t.pregnancyCardLabel} />
+        ) : null}
+        {showForecastMarks ? (
+          <LegendDot className="border-2 border-dotted border-bleed bg-bleed/10" label={t.legendEstimatedBleeding} />
+        ) : null}
+        <LegendDot className="bg-fertile" label={t.legendFertile} />
+        {showOvulationMarks ? (
+          <>
+            <LegendDot className="bg-fertile/45" label={t.legendOvulationWindow} />
+            <LegendDot className="bg-fertile/40 ring-2 ring-inset ring-fertile" label={t.legendOvulationLikely} />
+          </>
+        ) : null}
+        {showForecastMarks ? (
+          <>
             <LegendDot className="bg-primary" label={t.legendMostLikelyStart} />
             <LegendDot className="bg-primary/40" label={t.legendPossibleStart} />
           </>
-        ) : (
-          <LegendDot className="bg-fertile" label={t.legendFertile} />
-        )}
+        ) : null}
         {filtersActive
           ? activeFilters.map((id) => {
               const meta = symptomMeta(id, diary.customSymptoms);
@@ -536,6 +596,9 @@ export function CalendarScreen() {
         future={activeIso !== null && !isEditableDiaryDate(activeIso, today)}
         lunarPhasesEnabled={lunarPhasesEnabled}
         onUpdateSymptomPreferences={updateSymptomPreferences}
+        pregnancy={dayPregnancy}
+        temperatureUnit={temperatureUnit}
+        onTemperatureUnit={setTemperatureUnit}
       />
 
       <SymptomFilterSheet
@@ -544,6 +607,7 @@ export function CalendarScreen() {
         selected={activeFilters}
         favoriteSymptomIds={diary.favoriteSymptomIds}
         customSymptoms={diary.customSymptoms}
+        pregnancyGroup={(diary.pregnancies ?? []).length > 0}
         t={t}
         onClose={closeFilter}
         onExited={handleFilterExited}
@@ -565,7 +629,9 @@ function DayCell({
   openable,
   possibleStart,
   mostLikelyStart,
-  estimatedFertile,
+  ovulationWindow,
+  ovulationLikely,
+  pregnancy,
   estimatedBleeding,
   filtersActive,
   filterMatches,
@@ -586,7 +652,11 @@ function DayCell({
   openable: boolean;
   possibleStart: boolean;
   mostLikelyStart: boolean;
-  estimatedFertile: boolean;
+  /** Inside an estimated ovulation window, and the window's most likely day. */
+  ovulationWindow: boolean;
+  ovulationLikely: boolean;
+  /** Weeks, trimesters, due date and likely window of a pregnancy that goes on; the line of ended ones. */
+  pregnancy: PregnancyMarks;
   estimatedBleeding: boolean;
   filtersActive: boolean;
   filterMatches: SymptomId[];
@@ -601,6 +671,12 @@ function DayCell({
 }) {
   const bleeding = log?.flow;
   const observedFertile = log?.cervicalMucus === "eggwhite";
+  const weekNumber = pregnancy.weekStarts.get(iso) ?? null;
+  const trimesterStart = pregnancy.trimesterStarts.has(iso);
+  const dueDay = pregnancy.dueDate === iso;
+  const likelyBirth = pregnancy.likely.has(iso);
+  const pastPregnancy = pregnancy.past.has(iso);
+  const pregnancyEnd = pregnancy.endDays.has(iso);
   const symptoms = hasSymptoms(log);
   const note = hasNote(log);
   const showGenericSymptomDot = symptoms && !filtersActive;
@@ -633,7 +709,12 @@ function DayCell({
     !bleeding && mostLikelyStart ? t.legendMostLikelyStart : null,
     !bleeding && !mostLikelyStart && possibleStart ? t.legendPossibleStart : null,
     !bleeding && estimatedBleeding ? t.legendEstimatedBleeding : null,
-    !bleeding && estimatedFertile ? t.legendFertileWindow : null,
+    weekNumber !== null ? t.pregnancyWeekMark.replace("{week}", String(weekNumber)) : null,
+    dueDay ? t.pregnancyDueDateLabel : null,
+    likelyBirth && !dueDay ? t.legendLikelyBirth : null,
+    pastPregnancy ? t.pregnancyCardLabel : null,
+    !bleeding && ovulationLikely ? t.legendOvulationLikely : null,
+    !bleeding && ovulationWindow && !ovulationLikely ? t.legendOvulationWindow : null,
     showGenericSymptomDot ? t.legendSymptoms : null,
     note ? t.legendNote : null,
     ...filterMatches.map((id) => symptomLabel(symptomMeta(id, customSymptoms), t)),
@@ -663,8 +744,12 @@ function DayCell({
                 ? probabilityFill
                 : estimatedBleeding
                   ? "border-[3px] border-dotted border-bleed bg-bleed/10 text-bleed"
-                  : estimatedFertile
-                    ? "bg-fertile/20 text-fertile-foreground ring-1 ring-inset ring-fertile/50"
+                  : ovulationLikely
+                    ? "bg-fertile/40 text-fertile-foreground ring-2 ring-inset ring-fertile"
+                    : ovulationWindow
+                      ? "bg-fertile/20 text-fertile-foreground"
+                      : likelyBirth
+                        ? "bg-[color-mix(in_oklch,var(--pregnancy-ink)_22%,transparent)]"
                     : isFuture
                       ? cn("text-muted-foreground/50", openable && "hover:bg-muted")
                       : "text-card-foreground hover:bg-muted"),
@@ -672,10 +757,29 @@ function DayCell({
             ? "border-[3px] border-dotted border-bleed"
             : null,
           isToday && !bleeding && "ring-2 ring-primary ring-offset-1 ring-offset-card",
+          dueDay && !isToday && "ring-2 ring-inset ring-[var(--pregnancy-ink)]",
         )}
         style={{ animationDelay: `${Math.min(index * 12, 320)}ms` }}
       >
         {day}
+        {weekNumber !== null ? (
+          <span
+            aria-hidden
+            className={cn(
+              "absolute -top-0.5 -right-0.5 rounded-full bg-card px-[3px] text-[8px] leading-[11px] desktop:text-[9px]",
+              trimesterStart ? "font-black" : "font-bold",
+            )}
+            style={{ color: "var(--pregnancy-ink)" }}
+          >
+            {weekNumber}
+          </span>
+        ) : null}
+        {pastPregnancy ? (
+          <span aria-hidden className="absolute inset-x-1 -bottom-0.5 h-0.5 rounded-full bg-[var(--pregnancy-past)]" />
+        ) : null}
+        {pregnancyEnd ? (
+          <span aria-hidden className="absolute -bottom-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-[var(--pregnancy-past)]" />
+        ) : null}
         <span className="absolute bottom-1 flex gap-0.5">
           {observedFertile && !bleeding ? <Sparkles className="size-2 text-fertile-foreground" /> : null}
           {showGenericSymptomDot ? (

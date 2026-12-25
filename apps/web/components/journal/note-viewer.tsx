@@ -4,12 +4,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId } from "react";
-import { CalendarDays, Droplet, Sparkles, X } from "lucide-react";
+import { useEffect, useId, useRef } from "react";
+import { CalendarDays, Droplet, Sparkles, Thermometer, X } from "lucide-react";
 
 import type { DayLog, FlowLevel, CervicalMucus } from "@/lib/diary";
+import { useDialogFocus } from "@/lib/client/use-dialog-focus";
 import { formatIsoUtc } from "@/lib/format-date";
 import type { Locale, Messages } from "@/lib/i18n";
+import { formatTemperature, unitSymbol, type TemperatureUnit } from "@/lib/temperature";
 import type { JournalEntry } from "@/lib/journal/entries";
 import { phaseLabel } from "@/lib/cycle/phases";
 import { resolveSymptomCatalog, symptomLabel } from "@/lib/symptoms/catalog";
@@ -41,6 +43,7 @@ export function NoteViewer({
   locale,
   t,
   customSymptoms,
+  temperatureUnit = "c",
   closing,
   onClose,
   onExited,
@@ -50,6 +53,8 @@ export function NoteViewer({
   locale: Locale;
   t: Messages;
   customSymptoms: CustomSymptomDefinition[];
+  /** How this device shows the day's temperature. */
+  temperatureUnit?: TemperatureUnit;
   closing: boolean;
   onClose: () => void;
   onExited: () => void;
@@ -78,6 +83,9 @@ export function NoteViewer({
   const hasMucus = Boolean(log?.cervicalMucus);
   const hasSymptoms = symptomItems.length > 0;
   const hasFooter = hasFlow || hasMucus || hasSymptoms;
+
+  const panelRef = useRef<HTMLElement>(null);
+  useDialogFocus(panelRef, !closing);
 
   useEffect(() => {
     if (!closing) return;
@@ -109,6 +117,8 @@ export function NoteViewer({
         )}
       />
       <article
+        ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -117,7 +127,7 @@ export function NoteViewer({
           if (closing) onExited();
         }}
         className={cn(
-          "relative z-10 flex max-h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-card shadow-2xl",
+          "relative z-10 flex max-h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-card shadow-2xl outline-none",
           closing ? "animate-learn-card-out" : "animate-learn-card-in",
         )}
       >
@@ -157,6 +167,12 @@ export function NoteViewer({
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-fertile/15 px-3 py-1.5 text-xs font-semibold text-fertile-foreground">
                     <Sparkles className="size-3.5" aria-hidden />
                     {t.cervicalMucus}: {t[MUCUS_LABELS[log.cervicalMucus]]}
+                  </span>
+                ) : null}
+                {log?.bbt !== undefined ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs font-semibold text-card-foreground">
+                    <Thermometer className="size-3.5" aria-hidden />
+                    {t.temperatureSection}: {formatTemperature(log.bbt, temperatureUnit, locale)} {unitSymbol(temperatureUnit)}
                   </span>
                 ) : null}
               </div>

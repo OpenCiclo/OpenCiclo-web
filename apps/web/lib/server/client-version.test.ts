@@ -59,9 +59,16 @@ describe("rejectOutdatedClient", () => {
     expect(rejectOutdatedClient(request("android/0"))).toBeNull();
   });
 
-  it("never refuses the iOS app: the minimum is about Android builds", () => {
+  it("keeps a minimum for each app: one says nothing about the other", () => {
     vi.stubEnv("MIN_ANDROID_VERSION_CODE", "5");
     expect(rejectOutdatedClient(request("ios/1"))).toBeNull();
+    vi.stubEnv("MIN_ANDROID_VERSION_CODE", "");
+    vi.stubEnv("MIN_IOS_VERSION_CODE", "3");
+    expect(rejectOutdatedClient(request("ios/2"))?.status).toBe(426);
+    expect(rejectOutdatedClient(request("ios/3"))).toBeNull();
+    expect(rejectOutdatedClient(request("ios/0"))).toBeNull();
+    expect(rejectOutdatedClient(request("android/1"))).toBeNull();
+    expect(rejectOutdatedClient(request("web"))).toBeNull();
   });
 
   it("ignores a minimum it cannot read", () => {

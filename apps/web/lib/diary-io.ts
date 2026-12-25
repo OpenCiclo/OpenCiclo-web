@@ -18,6 +18,7 @@ import {
   type SymptomValue,
 } from "@/lib/diary";
 import type { Locale } from "@/lib/i18n";
+import type { PregnancyRecord } from "@/lib/pregnancy/record";
 
 // YYYY-MM-DD as text. isIsoDate also checks that the day exists.
 const DATE_SHAPE = /^\d{4}-\d{2}-\d{2}$/;
@@ -25,6 +26,8 @@ const DATE_SHAPE = /^\d{4}-\d{2}-\d{2}$/;
 export type ImportPreview = {
   days: number;
   starts: number;
+  /** Pregnancies in the file that this diary does not hold (by id). Only a JSON file brings any. */
+  pregnancies: number;
 };
 
 function csvEscape(value: string): string {
@@ -65,8 +68,10 @@ export function diaryToJson(diary: Diary): string {
 export function diaryToCsv(diary: Diary): string {
   // schemaVersion (first row only, like customSymptoms) lets a later build's
   // file be refused by an older build instead of imported with values dropped.
+  // bbtCelsius: the day's temperature in degrees Celsius with a dot, whatever
+  // unit the screen shows.
   const header =
-    "date,flow,cervicalMucus,symptoms,cramps,headache,note,periodStart,customSymptoms,favoriteSymptomIds,schemaVersion";
+    "date,flow,cervicalMucus,symptoms,cramps,headache,note,periodStart,customSymptoms,favoriteSymptomIds,bbtCelsius,schemaVersion";
   const dates = new Set([...Object.keys(diary.days), ...diary.periodStarts]);
   const sortedDates = [...dates].sort();
   const rows = sortedDates.map((date, index) => {
@@ -83,6 +88,7 @@ export function diaryToCsv(diary: Diary): string {
       start,
       index === 0 ? JSON.stringify(diary.customSymptoms) : "",
       index === 0 ? diary.favoriteSymptomIds.join(";") : "",
+      log.bbt === undefined ? "" : String(log.bbt),
       index === 0 ? String(DIARY_SCHEMA_VERSION) : "",
     ]
       .map((cell) => csvEscape(String(cell)))
@@ -101,6 +107,7 @@ export function diaryToCsv(diary: Diary): string {
         "",
         JSON.stringify(diary.customSymptoms),
         diary.favoriteSymptomIds.join(";"),
+        "",
         String(DIARY_SCHEMA_VERSION),
       ]
         .map((cell) => csvEscape(String(cell)))
@@ -181,6 +188,21 @@ function splitCsvLine(line: string): string[] {
   return cells;
 }
 
+/**
+ * A plain list of dates, with or without its "date" title. Sniffs the shape, not
+ * the date: a headerless list whose first line is an impossible day (2026-02-30)
+ * is still a list; that row is skipped when it is read.
+ */
+function isDateListHeader(header: string[]): boolean {
+  return header.length === 1 && (header[0] === "date" || DATE_SHAPE.test(header[0]));
+}
+
+/** Whether an import file only lists dates: the flow it then brings is a guess, never worth more than one written down. */
+export function isDateList(raw: string): boolean {
+  const first = splitCsvRecords(raw.trim()).map((line) => line.trim()).find(Boolean);
+  return first !== undefined && isDateListHeader(splitCsvLine(first).map((cell) => cell.trim().toLowerCase()));
+}
+
 function parseCsvDiary(text: string): Diary {
   const lines = splitCsvRecords(text).map((line) => line.trim()).filter(Boolean);
   if (lines.length === 0) throw new Error("Invalid diary");
@@ -195,10 +217,7 @@ function parseCsvDiary(text: string): Diary {
   const days: Record<string, DayLog> = {};
   const starts: string[] = [];
 
-  // Sniff the shape, not the date: a headerless list whose first line is an
-  // impossible day (2026-02-30) is still a list. That row is skipped below.
-  const dateOnly = header.length === 1 && (header[0] === "date" || DATE_SHAPE.test(header[0]));
-  if (dateOnly) {
+  if (isDateListHeader(header)) {
     const dates = header[0] === "date" ? lines.slice(1) : lines;
     for (const raw of dates) {
       const iso = splitCsvLine(raw)[0]?.trim() ?? "";
@@ -254,6 +273,7 @@ function parseCsvDiary(text: string): Diary {
       index.symptoms !== undefined
         ? parseSymptomsCell(cells[index.symptoms] ?? "", allowedCustomIds)
         : {};
+    const bbtCell = index.bbtcelsius === undefined ? "" : (cells[index.bbtcelsius] ?? "").trim();
     const log = sanitizeDayLog({
       flow: cells[index.flow] || cells[index.bleeding] || undefined,
       cervicalMucus: cells[index.cervicalmucus] || cells[index.cervical_mucus] || cells[index.mucus] || undefined,
@@ -261,6 +281,8 @@ function parseCsvDiary(text: string): Diary {
       cramps: cells[index.cramps] || undefined,
       headache: cells[index.headache] || undefined,
       note: index.note === undefined ? undefined : cells[index.note],
+      // A number with a dot; anything else (a comma, text, out of range) is dropped by the sanitizer.
+      bbt: bbtCell ? Number(bbtCell) : undefined,
     }, allowedCustomIds);
     if (!isEmptyDayLog(log)) days[iso] = log;
     const startFlag = (cells[index.periodstart] ?? cells[index.period_start] ?? "").trim();
@@ -287,18 +309,45 @@ export function parseImportedFile(text: string): Diary {
   return parseCsvDiary(trimmed);
 }
 
-export function previewImport(incoming: Diary): ImportPreview {
+/** The pregnancies of `incoming` that `current` does not hold, by id. */
+function newPregnancies(current: Diary, incoming: Diary): PregnancyRecord[] {
+  const mine = current.pregnancies ?? [];
+  return (incoming.pregnancies ?? []).filter((item) => !mine.some((record) => record.id === item.id));
+}
+
+export function previewImport(incoming: Diary, current?: Diary): ImportPreview {
   return {
     days: Object.keys(incoming.days).length,
     starts: incoming.periodStarts.length,
+    pregnancies: current ? newPregnancies(current, incoming).length : (incoming.pregnancies ?? []).length,
   };
+}
+
+/**
+ * Whether an import adds the file's pregnancies unless she says otherwise: only
+ * into a diary with nothing in it (a backup restored). Anywhere else she ticks
+ * it herself: the file may hold a pregnancy she deleted on purpose, and nothing
+ * in the diary remembers a deleted one.
+ */
+export function importsPregnanciesByDefault(current: Diary): boolean {
+  return Object.keys(current.days).length === 0 && (current.pregnancies ?? []).length === 0;
 }
 
 function mergeSymptoms(current: SymptomMap | undefined, incoming: SymptomMap | undefined): SymptomMap {
   return { ...current, ...incoming };
 }
 
-export function mergeDiaries(current: Diary, incoming: Diary, locale: Locale): Diary {
+/**
+ * `pregnancies: false` leaves the file's pregnancies out (the import's choice).
+ * Then the days it brings from them count as any other bleeding.
+ * `flowIsGuess: true` (a plain list of dates) keeps the flow a day already has.
+ */
+export function mergeDiaries(
+  current: Diary,
+  incoming: Diary,
+  locale: Locale,
+  options: { pregnancies?: boolean; flowIsGuess?: boolean } = {},
+): Diary {
   const customSymptoms = [
     ...current.customSymptoms,
     ...incoming.customSymptoms.filter(
@@ -312,18 +361,29 @@ export function mergeDiaries(current: Diary, incoming: Diary, locale: Locale): D
   for (const [iso, log] of Object.entries(incoming.days)) {
     const existing = days[iso] ?? emptyDayLog();
     days[iso] = {
-      flow: log.flow ?? existing.flow,
+      flow: options.flowIsGuess ? (existing.flow ?? log.flow) : (log.flow ?? existing.flow),
       cervicalMucus: log.cervicalMucus ?? existing.cervicalMucus,
       symptoms: mergeSymptoms(existing.symptoms, log.symptoms),
       ...(log.note ? { note: log.note } : existing.note ? { note: existing.note } : {}),
+      // Also the Android move from the device to the host: without this line it would drop every reading.
+      ...(log.bbt !== undefined ? { bbt: log.bbt } : existing.bbt !== undefined ? { bbt: existing.bbt } : {}),
     };
   }
   const mergedStarts = [...new Set([...current.periodStarts, ...incoming.periodStarts])];
+  // A JSON file can bring pregnancies (a CSV never does): add the ones this diary
+  // lacks, except a second one that goes on (only one does at a time).
+  const currentPregnancies = current.pregnancies ?? [];
+  const goingOn = currentPregnancies.some((item) => !item.end);
+  const pregnancies = [
+    ...currentPregnancies,
+    ...(options.pregnancies === false ? [] : newPregnancies(current, incoming)).filter((item) => item.end || !goingOn),
+  ];
   const base = emptyDiary(locale);
   return parseDiary({
     ...base,
     ...current,
     days,
+    pregnancies,
     periodStarts: mergedStarts,
     locale: current.locale ?? locale,
     poolOptIn: current.poolOptIn,
@@ -332,5 +392,29 @@ export function mergeDiaries(current: Diary, incoming: Diary, locale: Locale): D
     recoveryEmailSet: current.recoveryEmailSet,
     customSymptoms,
     favoriteSymptomIds,
+  });
+}
+
+/**
+ * The Android move to the host when the account already holds a diary (one left
+ * by an earlier move, or used on another device). The days of both are kept.
+ * Where they disagree the device wins, since it is the diary in use now: its
+ * settings, and its pregnancies as they stand there. A pregnancy that ended on
+ * the device must not go on again because the host still has it open; one the
+ * device lacks is added, unless it would be a second one going on.
+ */
+export function combineForMove(remote: Diary, local: Diary): Diary {
+  const merged = mergeDiaries(remote, local, local.locale, { pregnancies: false });
+  const mine = local.pregnancies ?? [];
+  const goingOn = mine.some((item) => !item.end);
+  return parseDiary({
+    ...merged,
+    pregnancies: [...mine, ...newPregnancies(local, remote).filter((item) => item.end || !goingOn)],
+    locale: local.locale,
+    poolOptIn: local.poolOptIn,
+    poolContributorKey: local.poolContributorKey,
+    poolLastSyncedAt: local.poolLastSyncedAt,
+    favoriteSymptomIds: local.favoriteSymptomIds,
+    forecastingEnabled: local.forecastingEnabled,
   });
 }

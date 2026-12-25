@@ -57,7 +57,8 @@ public class DeviceVaultPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "copySensitive", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "clearCopied", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "clearSessionCookie", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "shareFile", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "shareFile", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "saveFile", returnType: CAPPluginReturnPromise)
     ]
 
     // Names match the Android plugin, so the docs and the threat model describe both.
@@ -95,6 +96,8 @@ public class DeviceVaultPlugin: CAPPlugin, CAPBridgedPlugin {
     /// UIPasteboard's change count right after copySensitive, to recognise the clip later
     /// without reading the clipboard (a read shows the system's paste notice).
     private var copiedChangeCount: Int?
+    /// The answer of the "Save to Files" screen on show, kept alive until it comes.
+    private var exportAnswer: ExportAnswer?
 
     /// A phrase file: format byte, mode byte, alias length, alias in ASCII, nonce length,
     /// nonce, AES-GCM ciphertext followed by its 16-byte tag (what Android's Cipher writes).
@@ -141,8 +144,24 @@ public class DeviceVaultPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     override public func load() {
-        // A shared export is plaintext. Drop leftovers from the last session.
-        try? FileManager.default.removeItem(at: exportDirectoryURL())
+        // An export is plaintext. Drop leftovers from the last session.
+        removeExports()
+        keepWebDataOutOfBackups()
+    }
+
+    /// WebKit keeps the page's storage (display settings, the last email, the phrase locked with
+    /// a password) and the cookies in Library, which iCloud and computer backups copy. Android
+    /// leaves all of the app's data out of its backups; this marks those folders the same way.
+    /// The diary and the sealed phrases have their own folder (storageURL), marked too.
+    private func keepWebDataOutOfBackups() {
+        guard let library = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first else { return }
+        for name in ["WebKit", "Cookies", "HTTPStorages"] {
+            var directory = library.appendingPathComponent(name, isDirectory: true)
+            try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try? directory.setResourceValues(values)
+        }
     }
 
     // MARK: - Diary
@@ -419,22 +438,7 @@ public class DeviceVaultPlugin: CAPPlugin, CAPBridgedPlugin {
 
     /// Opens the share sheet for a text file (diary export, phrase backup). A WebView cannot download.
     @objc func shareFile(_ call: CAPPluginCall) {
-        let filename = call.getString("filename", "")
-        guard let data = call.getString("data"),
-              filename.range(of: "^[A-Za-z0-9._-]{1,80}$", options: .regularExpression) != nil else {
-            call.reject("Invalid file", "INVALID_ARGUMENT")
-            return
-        }
-        let directory = exportDirectoryURL()
-        let file = directory.appendingPathComponent(filename)
-        do {
-            try? FileManager.default.removeItem(at: directory)
-            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            try Data(data.utf8).write(to: file, options: [.atomic, .completeFileProtection])
-        } catch {
-            call.reject("Could not share the file", "IO_ERROR")
-            return
-        }
+        guard let file = writeExport(call, failure: "Could not share the file") else { return }
         DispatchQueue.main.async {
             guard let presenter = self.bridge?.viewController else {
                 call.reject("Could not share the file", "IO_ERROR")
@@ -448,6 +452,84 @@ public class DeviceVaultPlugin: CAPPlugin, CAPBridgedPlugin {
                 popover.permittedArrowDirections = []
             }
             presenter.present(sheet, animated: true) { call.resolve() }
+        }
+    }
+
+    /// Saves a text file where the person chooses, with iOS's own "Save to Files" screen (this
+    /// iPhone, iCloud Drive, any provider). Resolves `saved: false` when she backs out of it.
+    /// iOS copies the file from the app's temporary folder, which is emptied right after.
+    @objc func saveFile(_ call: CAPPluginCall) {
+        guard let file = writeExport(call, failure: "Could not save the file") else { return }
+        DispatchQueue.main.async {
+            guard let presenter = self.bridge?.viewController, presenter.presentedViewController == nil else {
+                self.removeExports()
+                call.reject("Could not open the save screen", "UNAVAILABLE")
+                return
+            }
+            let answer = ExportAnswer { saved in
+                self.exportAnswer = nil
+                self.removeExports()
+                call.resolve(["saved": saved])
+            }
+            self.exportAnswer = answer
+            let picker = UIDocumentPickerViewController(forExporting: [file], asCopy: true)
+            picker.delegate = answer
+            presenter.present(picker, animated: true)
+            // A swipe down closes the screen too.
+            picker.presentationController?.delegate = answer
+        }
+    }
+
+    /// The text of `call` as a file in the app's temporary folder, readable only while the phone
+    /// is unlocked. Nil when it could not be written: the call is then already rejected.
+    private func writeExport(_ call: CAPPluginCall, failure: String) -> URL? {
+        let filename = call.getString("filename", "")
+        guard let data = call.getString("data"),
+              filename.range(of: "^[A-Za-z0-9._-]{1,80}$", options: .regularExpression) != nil else {
+            call.reject("Invalid file", "INVALID_ARGUMENT")
+            return nil
+        }
+        let directory = exportDirectoryURL()
+        let file = directory.appendingPathComponent(filename)
+        do {
+            removeExports()
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            try Data(data.utf8).write(to: file, options: [.atomic, .completeFileProtection])
+            return file
+        } catch {
+            call.reject(failure, "IO_ERROR")
+            return nil
+        }
+    }
+
+    private func removeExports() {
+        try? FileManager.default.removeItem(at: exportDirectoryURL())
+    }
+
+    /// What became of the "Save to Files" screen. Answers once.
+    private final class ExportAnswer: NSObject, UIDocumentPickerDelegate, UIAdaptivePresentationControllerDelegate {
+        private var finish: ((Bool) -> Void)?
+
+        init(finish: @escaping (Bool) -> Void) {
+            self.finish = finish
+        }
+
+        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+            answer(!urls.isEmpty)
+        }
+
+        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+            answer(false)
+        }
+
+        func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+            answer(false)
+        }
+
+        private func answer(_ saved: Bool) {
+            let finish = self.finish
+            self.finish = nil
+            finish?(saved)
         }
     }
 

@@ -46,7 +46,7 @@ import {
 import { restoreKeptPhrase } from "@/lib/client/restore-session";
 import { deviceLockReason, phraseKeyIsGone, type AuthPrompt, type DeviceLockReason } from "@/lib/device-vault";
 import { OfflineError, offlineBackend, type HostedCopyStore } from "@/lib/hosted-copy";
-import { diaryToJson, mergeDiaries } from "@/lib/diary-io";
+import { combineForMove, diaryToJson } from "@/lib/diary-io";
 import {
   InvalidConfirmError,
   InvalidCredentialsError,
@@ -64,6 +64,7 @@ import {
   LOCALE_KEY,
   LUNAR_PHASES_ENABLED_KEY,
   LUNAR_PHASES_VISIBLE_KEY,
+  TEMPERATURE_UNIT_KEY,
   TIME_ZONE_KEY,
   VISUAL_SEASONS_KEY,
   WEEK_STARTS_ON_KEY,
@@ -86,7 +87,7 @@ import {
 import { mergeDiaryEdits } from "@/lib/diary-merge";
 import { FRIENDS_AVAILABLE, VISUAL_SEASONS_AVAILABLE } from "@/lib/features";
 import { retryingFriendsApi, type SessionRun } from "@/lib/client/friends-api";
-import { leaveFriends } from "@/lib/client/friends-sync";
+import { friendsSessionFor, leaveFriends } from "@/lib/client/friends-sync";
 import { type Locale, type Messages } from "@/lib/i18n";
 import { initialLocale } from "@/lib/client/initial-locale";
 import { loadLocale, messagesFor } from "@/lib/locales/registry";
@@ -99,6 +100,7 @@ import {
   type TimeZoneSetting,
 } from "@/lib/time-zone";
 import { todayInSavedZone, useTodayIn } from "@/lib/client/today";
+import { defaultTemperatureUnit, parseTemperatureUnit, type TemperatureUnit } from "@/lib/temperature";
 
 type UnlockOptions = { create?: boolean; persist?: boolean };
 type PersistOptions = { persist?: boolean };
@@ -112,6 +114,8 @@ type CicloContextValue = {
   lunarPhasesEnabled: boolean;
   lunarPhasesVisible: boolean;
   weekStartsOn: 0 | 1;
+  /** How this device shows a day's temperature; the diary always holds degrees Celsius. */
+  temperatureUnit: TemperatureUnit;
   timeZone: TimeZoneSetting;
   colorScheme: ColorScheme;
   t: Messages;
@@ -218,6 +222,7 @@ type CicloContextValue = {
   setLunarPhasesEnabled: (enabled: boolean) => void;
   setLunarPhasesVisible: (visible: boolean) => void;
   setWeekStartsOn: (weekStartsOn: 0 | 1) => void;
+  setTemperatureUnit: (unit: TemperatureUnit) => void;
   setTimeZone: (timeZone: TimeZoneSetting) => void;
   setColorScheme: (scheme: ColorScheme) => void;
   startOnboarding: () => Wallet;
@@ -246,7 +251,12 @@ type CicloContextValue = {
   cancelEmailSignIn: () => void;
   unlockWithPassword: (email: string, password: string, options?: PersistOptions) => Promise<void>;
   changePassword: (email: string, currentPassword: string, nextPassword: string) => Promise<void>;
-  persistDiary: (next: Diary) => Promise<void>;
+  /**
+   * Saves an edit of the diary. After an `await` (a confirmation, a call to the
+   * friend book) pass a function: it gets the diary as it is now, and an edit of
+   * the one captured before the wait would undo what arrived meanwhile.
+   */
+  persistDiary: (next: Diary | ((current: Diary) => Diary)) => Promise<void>;
   enablePoolOptIn: () => Promise<void>;
   disablePoolOptIn: () => Promise<void>;
   /**
@@ -454,6 +464,7 @@ export function CicloProvider({ children }: { children: React.ReactNode }) {
   const [lunarPhasesEnabled, setLunarPhasesEnabledState] = useState(true);
   const [lunarPhasesVisible, setLunarPhasesVisibleState] = useState(false);
   const [weekStartsOn, setWeekStartsOnState] = useState<0 | 1>(1);
+  const [temperatureUnit, setTemperatureUnitState] = useState<TemperatureUnit>("c");
   const [timeZone, setTimeZoneState] = useState<TimeZoneSetting>(TIME_ZONE_AUTO);
   const [colorScheme, setColorSchemeState] = useState<ColorScheme>("system");
   const [error, setError] = useState<string | null>(null);
@@ -1065,6 +1076,9 @@ export function CicloProvider({ children }: { children: React.ReactNode }) {
           parseLunarPhasesVisible(localStorage.getItem(LUNAR_PHASES_VISIBLE_KEY)),
         );
         setWeekStartsOnState(parseWeekStartsOn(localStorage.getItem(WEEK_STARTS_ON_KEY)));
+        setTemperatureUnitState(
+          parseTemperatureUnit(localStorage.getItem(TEMPERATURE_UNIT_KEY), defaultTemperatureUnit(navigator.languages ?? [])),
+        );
         setTimeZoneState(parseTimeZoneSetting(localStorage.getItem(TIME_ZONE_KEY)));
         setColorSchemeState(parseColorScheme(localStorage.getItem(COLOR_SCHEME_KEY)));
         await restoreStoredSession(isCancelled);
@@ -1079,9 +1093,10 @@ export function CicloProvider({ children }: { children: React.ReactNode }) {
   }, [restoreGen, restoreStoredSession]);
 
   const persistDiary = useCallback(
-    (next: Diary) => {
+    async (edit: Diary | ((current: Diary) => Diary)) => {
       // The caller's edit is the change from what was on screen to `next`.
       const shown = shownDiaryRef.current;
+      const next = typeof edit === "function" ? edit(shown) : edit;
       return enqueue(async () => {
         if (!wallet || !syncedRef.current) throw new Error("Locked");
         assertWritable(backendRef.current);
@@ -1353,18 +1368,7 @@ export function CicloProvider({ children }: { children: React.ReactNode }) {
             remoteDiary.periodStarts.length > 0 ||
             remoteDiary.customSymptoms.length > 0;
           if (holdsEntries) {
-            // Entries are combined; the settings are the device diary's, the one
-            // in use now (an account left by an earlier move may hold old ones).
-            const merged = mergeDiaries(remoteDiary, local, local.locale);
-            next = parseDiary({
-              ...merged,
-              locale: local.locale,
-              poolOptIn: local.poolOptIn,
-              poolContributorKey: local.poolContributorKey,
-              poolLastSyncedAt: local.poolLastSyncedAt,
-              favoriteSymptomIds: local.favoriteSymptomIds,
-              forecastingEnabled: local.forecastingEnabled,
-            });
+            next = combineForMove(remoteDiary, local);
           }
         }
         const sealed = await sealDiary(wallet.aesKey, next);
@@ -1450,7 +1454,7 @@ export function CicloProvider({ children }: { children: React.ReactNode }) {
             deleteHosted: async (baseVersion) => {
               // Right before the account goes, tell friends (best effort).
               if (FRIENDS_AVAILABLE) {
-                const session = { api: retryingFriendsApi(deleteSession), account: wallet.pubkeyHash, friendsKey: wallet.friendsKey };
+                const session = friendsSessionFor(wallet, retryingFriendsApi(deleteSession));
                 await leaveFriends(session, todayInSavedZone()).catch(() => undefined);
               }
               return deleteSession((account) => deleteAccount(account, baseVersion));
@@ -1590,11 +1594,7 @@ export function CicloProvider({ children }: { children: React.ReactNode }) {
   const leaveFriendsFirst = useCallback(
     async (who: Wallet) => {
       if (!FRIENDS_AVAILABLE) return;
-      const session = {
-        api: retryingFriendsApi((call) => liveSessionRetry(who)(call)),
-        account: who.pubkeyHash,
-        friendsKey: who.friendsKey,
-      };
+      const session = friendsSessionFor(who, retryingFriendsApi((call) => liveSessionRetry(who)(call)));
       await leaveFriends(session, todayInSavedZone()).catch(() => undefined);
     },
     [liveSessionRetry],
@@ -1615,6 +1615,7 @@ export function CicloProvider({ children }: { children: React.ReactNode }) {
       lunarPhasesEnabled,
       lunarPhasesVisible,
       weekStartsOn,
+      temperatureUnit,
       timeZone,
       colorScheme,
       t,
@@ -1672,6 +1673,10 @@ export function CicloProvider({ children }: { children: React.ReactNode }) {
       setWeekStartsOn: (next) => {
         localStorage.setItem(WEEK_STARTS_ON_KEY, String(next));
         setWeekStartsOnState(next);
+      },
+      setTemperatureUnit: (next) => {
+        localStorage.setItem(TEMPERATURE_UNIT_KEY, next);
+        setTemperatureUnitState(next);
       },
       setTimeZone: (next) => {
         const parsed = parseTimeZoneSetting(next);
@@ -1840,13 +1845,10 @@ export function CicloProvider({ children }: { children: React.ReactNode }) {
       },
       persistDiary,
       enablePoolOptIn: async () => {
-        await persistDiary({ ...diary, poolOptIn: true });
+        await persistDiary((current) => ({ ...current, poolOptIn: true }));
       },
       disablePoolOptIn: async () => {
-        await persistDiary({
-          ...diary,
-          poolOptIn: false,
-        });
+        await persistDiary((current) => ({ ...current, poolOptIn: false }));
       },
       friendsRun: friendsOpen ? friendsRun : null,
       wipe: async () => {
@@ -1972,6 +1974,7 @@ export function CicloProvider({ children }: { children: React.ReactNode }) {
       lunarPhasesEnabled,
       lunarPhasesVisible,
       weekStartsOn,
+      temperatureUnit,
       timeZone,
       colorScheme,
       pendingSignup,

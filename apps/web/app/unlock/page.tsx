@@ -195,7 +195,7 @@ export default function UnlockPage() {
             />
             {keepLoggedInField}
             <p className="text-xs text-muted-foreground">{t.emailLoginHint}</p>
-            {error ? <p className="text-sm text-destructive">{error}</p> : null}
+            {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
             <Button type="submit" disabled={busy}>
               {t.unlock}
             </Button>
@@ -226,7 +226,7 @@ export default function UnlockPage() {
               hideLabel={t.hidePassword}
             />
             {deviceLocked ? null : keepLoggedInField}
-            {error ? <p className="text-sm text-destructive">{error}</p> : null}
+            {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
             <Button type="submit" disabled={busy}>
               {t.unlock}
             </Button>

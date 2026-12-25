@@ -16,6 +16,7 @@
     "@capacitor/core": "8.6.2",
     "@noble/ed25519": "3.1.0",
     "@noble/hashes": "2.3.0",
+    "@noble/post-quantum": "0.8.0",
     "@scure/bip39": "2.3.0",
     "@zonneplan/suncalc": "2.0.4",
     "class-variance-authority": "^0.7.1",

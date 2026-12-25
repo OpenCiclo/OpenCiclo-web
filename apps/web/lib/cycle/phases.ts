@@ -4,9 +4,16 @@
 import { addDaysIso, type Diary } from "@/lib/diary";
 import { mostLikelyLength } from "@/lib/forecast/distribution";
 import { daysBetween } from "@/lib/forecast/math";
-import { predict } from "@/lib/forecast/predict";
 import type { Forecast } from "@/lib/forecast/types";
 import type { Messages } from "@/lib/i18n";
+import { knownCycleOvulation, openCycleOvulation, type OvulationWindow } from "@/lib/cycle/ovulation";
+import {
+  forecastFor,
+  insidePregnancy,
+  pregnancyStatus,
+  validCycleLengths,
+  type PregnancyStatus,
+} from "@/lib/cycle/segments";
 import {
   estimatePeriodDuration,
   expectedBleedingWindow,
@@ -44,14 +51,16 @@ export type CycleOverview = {
   /** Untruncated probability that the open cycle starts on `today`. Null when forecasting is off. */
   initialStartProbability: number | null;
   forecast: Forecast | null;
+  /** The open cycle's estimated ovulation window. Null when forecasting is off. */
+  ovulation: OvulationWindow | null;
   forecastingEnabled: boolean;
   periodRuns: PeriodRun[];
   periodDuration: PeriodDurationStats;
+  /** Where a pregnancy stands (lib/cycle/segments.ts): while one goes on, or until her period comes back, no forecast. */
+  pregnancy: PregnancyStatus;
 };
 
-const DEFAULT_PERIOD_LENGTH = 5;
-const OVULATION_OFFSET_START = 16;
-const OVULATION_OFFSET_END = 10;
+export const DEFAULT_PERIOD_LENGTH = 5;
 
 export const PHASE_COPY: Record<CyclePhase, { label: keyof Messages; body: keyof Messages }> = {
   menstrual: { label: "phaseMenstrual", body: "phaseMenstrualBody" },
@@ -138,12 +147,6 @@ export function untruncatedStartProbability(forecast: Forecast, date: string): n
   return forecast.cycleLengthDistribution.probabilities[index] ?? 0;
 }
 
-function inOvulationWindow(date: string, nextStart: string): boolean {
-  const windowStart = addDaysIso(nextStart, -OVULATION_OFFSET_START);
-  const windowEnd = addDaysIso(nextStart, -OVULATION_OFFSET_END);
-  return date >= windowStart && date <= windowEnd;
-}
-
 export function phaseAtDate(
   diary: Diary,
   date: string,
@@ -152,6 +155,8 @@ export function phaseAtDate(
   options: { includeEstimated?: boolean } = {},
 ): PhaseAtDate | null {
   const includeEstimated = options.includeEstimated ?? true;
+  // A day inside a pregnancy, or before her period comes back after one, has no phase.
+  if (insidePregnancy(date, diary.periodStarts, diary.pregnancies ?? [])) return null;
   const bounds = cycleContaining(date, diary.periodStarts, predictedNext);
   if (diary.days[date]?.flow) {
     const start = bounds?.start ?? lastPeriodStartOnOrBefore(diary.periodStarts, date);
@@ -176,7 +181,10 @@ export function phaseAtDate(
       nextStart: bounds.next,
     };
   }
-  if (inOvulationWindow(date, bounds.next)) {
+  // Counted back from the (expected) next start, as `cycleTimeline` and a friend's card do.
+  const ovulation = knownCycleOvulation(bounds.start, bounds.next, periodLength);
+  // After the expected start the open cycle stays open, but ovulation is behind it.
+  if (ovulation && date < bounds.next && date >= ovulation.start && date <= ovulation.end) {
     return {
       phase: "ovulation",
       source: "estimated",
@@ -185,14 +193,19 @@ export function phaseAtDate(
       nextStart: bounds.next,
     };
   }
-  const ovulationStart = addDaysIso(bounds.next, -OVULATION_OFFSET_START);
+  const follicular = ovulation ? date < ovulation.start : date < bounds.next;
   return {
-    phase: date < ovulationStart ? "follicular" : "luteal",
+    phase: follicular ? "follicular" : "luteal",
     source: "estimated",
     cycleDay,
     cycleStart: bounds.start,
     nextStart: bounds.next,
   };
+}
+
+/** The bleed length the estimates assume: the diary's expected period length, else 5 days. */
+export function expectedBleedDays(overview: CycleOverview): number {
+  return overview.expectedPeriodLength ?? DEFAULT_PERIOD_LENGTH;
 }
 
 export function isPeriodDueOrOverdue(overview: CycleOverview): boolean {
@@ -214,12 +227,11 @@ export function cycleOverview(diary: Diary, today: string): CycleOverview {
   const runs = periodRuns(diary);
   const periodDuration = estimatePeriodDuration(diary);
   const starts = [...diary.periodStarts].sort();
-  const completedLengths: number[] = [];
-  for (let i = 0; i < starts.length - 1; i += 1) {
-    completedLengths.push(daysBetween(starts[i], starts[i + 1]));
-  }
-  const avgCycleLength = meanRounded(completedLengths);
-  const currentCycleDay = cycleDayAtDate(starts, today);
+  const pregnancies = diary.pregnancies ?? [];
+  const avgCycleLength = meanRounded(validCycleLengths(starts, pregnancies));
+  const pregnancy = pregnancyStatus(starts, pregnancies);
+  // Days since the last start mean nothing while pregnant or before the period comes back.
+  const currentCycleDay = insidePregnancy(today, starts, pregnancies) ? null : cycleDayAtDate(starts, today);
   const forecastingEnabled = diary.forecastingEnabled !== false;
   const empty: CycleOverview = {
     currentCycleDay,
@@ -233,9 +245,11 @@ export function cycleOverview(diary: Diary, today: string): CycleOverview {
     nextPeriodInDays: null,
     initialStartProbability: null,
     forecast: null,
+    ovulation: null,
     forecastingEnabled,
     periodRuns: runs,
     periodDuration,
+    pregnancy,
   };
 
   if (starts.length === 0) {
@@ -250,7 +264,13 @@ export function cycleOverview(diary: Diary, today: string): CycleOverview {
     };
   }
 
-  const forecast = predict(diary.periodStarts, today);
+  const forecast = forecastFor(starts, pregnancies, today);
+  if (!forecast) {
+    return {
+      ...empty,
+      currentPhase: phaseAtDate(diary, today, null, menstrualLength, { includeEstimated: false }),
+    };
+  }
   const anchorDate = anchoredPeriodDate(forecast);
   const currentPhase = phaseAtDate(diary, today, anchorDate, menstrualLength, {
     includeEstimated: true,
@@ -264,5 +284,6 @@ export function cycleOverview(diary: Diary, today: string): CycleOverview {
     nextPeriodInDays: daysBetween(today, anchorDate),
     initialStartProbability: untruncatedStartProbability(forecast, today),
     forecast,
+    ovulation: openCycleOvulation(forecast, menstrualLength, anchorDate),
   };
 }

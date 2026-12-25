@@ -16,6 +16,7 @@ import {
   publishStatus,
   readInvite as readInviteCall,
   refreshFriends,
+  friendsSessionFor,
   removeFriendAndTell,
   revokeInvite as revokeInviteCall,
   statusFingerprint,
@@ -31,7 +32,14 @@ import type { FriendNote, InviteMessage, ShareChoices } from "@/lib/friends/payl
 
 export type FriendsStatus = "unavailable" | "idle" | "loading" | "off" | "on" | "newer" | "error";
 
-type ProfileChange = Partial<{ name: string; show: ShareChoices; pausedAll: boolean; note: FriendNote | null }>;
+type ProfileChange = Partial<{
+  name: string;
+  show: ShareChoices;
+  pausedAll: boolean;
+  note: FriendNote | null;
+  /** The id of the pregnancy to share with friends, or null to stop. */
+  pregnancy: string | null;
+}>;
 
 type FriendsValue = {
   status: FriendsStatus;
@@ -87,7 +95,7 @@ export function FriendsProvider({ children }: { children: ReactNode }) {
   const friendsSession = useMemo<FriendsSession | null>(
     () =>
       friendsRun && wallet
-        ? { api: retryingFriendsApi(friendsRun), account: wallet.pubkeyHash, friendsKey: wallet.friendsKey }
+        ? friendsSessionFor(wallet, retryingFriendsApi(friendsRun))
         : null,
     [friendsRun, wallet],
   );

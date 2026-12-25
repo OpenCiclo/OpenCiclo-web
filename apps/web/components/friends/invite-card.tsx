@@ -7,6 +7,7 @@ import { useState } from "react";
 import { ArrowLeft, QrCode, ScanLine, UserPlus } from "lucide-react";
 
 import { apiUrl } from "@/lib/app-target";
+import { copyText } from "@/lib/client/copy-text";
 import { inviteFingerprint } from "@/lib/client/friends-sync";
 import { liveInvites, type FriendBook, type PendingInvite } from "@/lib/friends/book";
 import { fromBase64Url, toBase64Url } from "@/lib/friends/crypto";
@@ -196,8 +197,8 @@ export function InviteCard({
                 <Button
                   type="button"
                   onClick={async () => {
-                    await navigator.clipboard?.writeText(invite.link).catch(() => undefined);
-                    setCopied(true);
+                    // "Copied" only once it is: a browser may refuse. The link above can be selected by hand.
+                    if (await copyText(invite.link)) setCopied(true);
                   }}
                 >
                   {copied ? t.friendsLinkCopied : t.friendsCopyLink}

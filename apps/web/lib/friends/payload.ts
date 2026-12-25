@@ -1,4 +1,4 @@
-// Copyright Â© 2026 Emma Flora Harbison & Luis Rey SÃ¡nchez
+// Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
 // SPDX-License-Identifier: Apache-2.0
 
 // The messages two friends' devices exchange, sealed in boxes (lib/friends/crypto.ts),
@@ -9,13 +9,26 @@
 // turns them into phases with the same heuristic as the phase card
 // (`cycleTimeline`), so the card stays right on days the sharer does not open
 // the app. Symptoms, notes from the diary, flow and past cycles are never sent.
+//
+// A pregnancy is in a status only when she chose to share it: then the status
+// carries its due date instead of a cycle, and the viewer's device shows the
+// week (lib/pregnancy/friends.ts).
 
 import { cycleOverview, type CyclePhase, type PhaseSource } from "@/lib/cycle/phases";
 import { cycleTimeline } from "@/lib/cycle/phase-timeline";
 import { isIsoDate, type Diary } from "@/lib/diary";
 import { daysBetween } from "@/lib/forecast/math";
-import { isExchangePublicKey } from "@/lib/friends/crypto";
+import { isExchangePublicKey, isKemCiphertext, isKemPublicKey } from "@/lib/friends/crypto";
 import { MAX_NAME_LENGTH, MAX_NOTE_LENGTH } from "@/lib/friends/limits";
+import {
+  PREGNANCY_DAYS,
+  STILL_GOING_ASK_DAYS,
+  gestationalAge,
+  gestationalDays,
+  trimesterFor,
+  type Trimester,
+} from "@/lib/pregnancy/dating";
+import { friendsSource, sharedPregnancy } from "@/lib/pregnancy/friends";
 
 export const MESSAGE_VERSION = 1;
 
@@ -24,11 +37,27 @@ export type ShareChoices = { day: boolean; expected: boolean };
 
 export type FriendNote = { text: string; date: string };
 
-/** The invite box: who invites, and the public half of the invite's exchange key. */
-export type InviteMessage = { t: "invite"; v: number; selfId: string; name: string; at: string; pub: string };
+/**
+ * The invite box: who invites, and the public halves of the invite's keys.
+ * `kem` (ML-KEM-768) is absent from invites made by a build from before it.
+ */
+export type InviteMessage = { t: "invite"; v: number; selfId: string; name: string; at: string; pub: string; kem?: string };
 
-/** The handshake box: the joiner's answer, with the public half of its exchange key. */
-export type HandshakeMessage = { t: "handshake"; v: number; selfId: string; name: string; at: string; pub: string };
+/**
+ * The handshake box: the joiner's answer, with the public half of its exchange
+ * key. "handshake-pq" also carries the ML-KEM ciphertext. It has a name of its
+ * own so that a build from before ML-KEM ignores it: read as a plain
+ * "handshake", it would end in another pair key and a friendship that never works.
+ */
+export type HandshakeMessage = {
+  t: "handshake" | "handshake-pq";
+  v: number;
+  selfId: string;
+  name: string;
+  at: string;
+  pub: string;
+  kem?: string;
+};
 
 export type StatusCycle = { start: string; next: string; bleed: number };
 
@@ -46,6 +75,8 @@ export type StatusMessage = {
   observed: { date: string; cycleDay: number } | null;
   show: ShareChoices;
   note: FriendNote | null;
+  /** Only when she shares her pregnancy: its due date. Absent otherwise (builds from before it ignore it). */
+  pregnancy?: { due: string };
 };
 
 /** A note is shown for this many days, counting the day it was written. */
@@ -76,12 +107,18 @@ export type SharerProfile = {
   show: ShareChoices;
   note: FriendNote | null;
   paused: boolean;
+  /** The id of the pregnancy she chose to share (the friend book's `pregnancy`), if any. */
+  pregnancy?: string | null;
 };
 
 /**
  * What the sharer's device sends: today's phase inputs from the diary, through
  * `cycleOverview` (the phase card's source). With the forecast off only bleeding
- * logged today is sent; with no period start there is nothing to estimate.
+ * logged today is sent; with no period start there is nothing to estimate. A
+ * pregnancy in the diary is in it only when she chose to share that one
+ * (`profile.pregnancy`): then the status is its due date and no cycle.
+ * Otherwise friends see the diary without it, or her usual cycle simulated
+ * (`friendsSource`, lib/pregnancy/friends.ts).
  */
 export function buildStatus(diary: Diary, today: string, profile: SharerProfile): StatusMessage {
   const base = {
@@ -95,7 +132,26 @@ export function buildStatus(diary: Diary, today: string, profile: SharerProfile)
   if (profile.paused) {
     return { ...base, state: "paused", cycle: null, observed: null, note: null };
   }
-  const overview = cycleOverview(diary, today);
+  const note = profile.note ? { text: cleanText(profile.note.text, MAX_NOTE_LENGTH), date: profile.note.date } : null;
+  const shared = sharedPregnancy(diary, profile.pregnancy, today);
+  if (shared) {
+    return { ...base, state: "sharing", cycle: null, observed: null, note: note?.text ? note : null, pregnancy: shared };
+  }
+  const source = friendsSource(diary, today);
+  if (source.kind === "simulated") {
+    const bleed = Math.min(
+      MAX_BLEED,
+      Math.max(MIN_BLEED, Math.round(cycleOverview(diary, today).expectedPeriodLength ?? DEFAULT_BLEED)),
+    );
+    return {
+      ...base,
+      state: "sharing",
+      cycle: { start: source.cycle.start, next: source.cycle.next, bleed },
+      observed: null,
+      note: note?.text ? note : null,
+    };
+  }
+  const overview = cycleOverview(source.diary, today);
   const phase = overview.currentPhase;
   const observed = phase?.source === "observed" ? { date: today, cycleDay: phase.cycleDay } : null;
   let cycle: StatusCycle | null = null;
@@ -106,7 +162,6 @@ export function buildStatus(diary: Diary, today: string, profile: SharerProfile)
       bleed: Math.min(MAX_BLEED, Math.max(MIN_BLEED, Math.round(overview.expectedPeriodLength ?? DEFAULT_BLEED))),
     };
   }
-  const note = profile.note ? { text: cleanText(profile.note.text, MAX_NOTE_LENGTH), date: profile.note.date } : null;
   return { ...base, state: "sharing", cycle, observed, note: note?.text ? note : null };
 }
 
@@ -137,6 +192,8 @@ export type FriendView =
       daysToNext: number | null;
     }
   | { kind: "due" }
+  /** She shares her pregnancy: the week on the viewer's date, counted from zero like her own card. */
+  | { kind: "pregnancy"; weeks: number; days: number; trimester: Trimester; progress: number }
   | { kind: "noEstimate" }
   | { kind: "stale" }
   | { kind: "paused" }
@@ -152,6 +209,19 @@ export function readStatus(status: StatusMessage, today: string): FriendView {
   if (status.state === "paused") return { kind: "paused" };
   const date = today < status.at ? status.at : today;
   if (daysBetween(status.at, date) > STALE_AFTER_DAYS) return { kind: "stale" };
+  if (status.pregnancy) {
+    // Past 42 weeks her own card stops counting too; her next status says what comes after.
+    const total = gestationalDays(status.pregnancy.due, date);
+    if (total < 0 || total >= STILL_GOING_ASK_DAYS) return { kind: "noEstimate" };
+    const age = gestationalAge(status.pregnancy.due, date);
+    return {
+      kind: "pregnancy",
+      weeks: age.weeks,
+      days: age.days,
+      trimester: trimesterFor(age.totalDays),
+      progress: Math.min(1, age.totalDays / PREGNANCY_DAYS),
+    };
+  }
   if (status.observed && status.observed.date === date) {
     return {
       kind: "phase",
@@ -224,14 +294,25 @@ export function parseInviteMessage(value: unknown): InviteMessage | null {
   if (!isObject(value) || value.t !== "invite" || !isVersion(value.v)) return null;
   if (!isHexId(value.selfId) || !isName(value.name) || !isDate(value.at)) return null;
   if (!isExchangePublicKey(value.pub)) return null;
-  return { t: "invite", v: value.v as number, selfId: value.selfId, name: value.name, at: value.at, pub: value.pub };
+  if (value.kem !== undefined && !isKemPublicKey(value.kem)) return null;
+  const message: InviteMessage = {
+    t: "invite",
+    v: value.v as number,
+    selfId: value.selfId,
+    name: value.name,
+    at: value.at,
+    pub: value.pub,
+  };
+  return value.kem === undefined ? message : { ...message, kem: value.kem };
 }
 
 export function parseHandshakeMessage(value: unknown): HandshakeMessage | null {
-  if (!isObject(value) || value.t !== "handshake" || !isVersion(value.v)) return null;
+  if (!isObject(value) || (value.t !== "handshake" && value.t !== "handshake-pq") || !isVersion(value.v)) return null;
   if (!isHexId(value.selfId) || !isName(value.name) || !isDate(value.at)) return null;
   if (!isExchangePublicKey(value.pub)) return null;
-  return { t: "handshake", v: value.v as number, selfId: value.selfId, name: value.name, at: value.at, pub: value.pub };
+  const message = { v: value.v as number, selfId: value.selfId, name: value.name, at: value.at, pub: value.pub };
+  if (value.t === "handshake") return { t: "handshake", ...message };
+  return isKemCiphertext(value.kem) ? { t: "handshake-pq", ...message, kem: value.kem } : null;
 }
 
 function parseCycle(value: unknown): StatusCycle | null | undefined {
@@ -250,6 +331,13 @@ function parseObserved(value: unknown): StatusMessage["observed"] | undefined {
   return { date: value.date, cycleDay: value.cycleDay };
 }
 
+/** The shared pregnancy: null when the status has none, undefined when it is malformed. */
+function parsePregnancy(value: unknown): { due: string } | null | undefined {
+  if (value === undefined || value === null) return null;
+  if (!isObject(value) || !isDate(value.due)) return undefined;
+  return { due: value.due };
+}
+
 function parseNote(value: unknown): FriendNote | null | undefined {
   if (value === null) return null;
   if (!isObject(value) || typeof value.text !== "string" || !isDate(value.date)) return undefined;
@@ -264,9 +352,11 @@ export function parseStatusMessage(value: unknown): StatusMessage | null {
   const cycle = parseCycle(value.cycle);
   const observed = parseObserved(value.observed);
   const note = parseNote(value.note);
-  if (cycle === undefined || observed === undefined || note === undefined) return null;
+  const pregnancy = parsePregnancy(value.pregnancy);
+  if (cycle === undefined || observed === undefined || note === undefined || pregnancy === undefined) return null;
   const show = isObject(value.show) ? value.show : {};
   return {
+    ...(pregnancy && value.state === "sharing" ? { pregnancy } : {}),
     t: "status",
     v: value.v as number,
     selfId: value.selfId,

@@ -11,6 +11,7 @@
 // the same commit. The owner's details (controller, email) come from
 // lib/marketing/copy.ts; the server region from vercel.json (lib/privacy/hosting.ts).
 
+import { IOS_APP_SHOWN } from "@/lib/app-target";
 import { FRIENDS_AVAILABLE } from "@/lib/features";
 import { formatIsoUtc } from "@/lib/format-date";
 import type { BaseLocale } from "@/lib/i18n";
@@ -19,7 +20,7 @@ import { DATABASE_PLACE, FUNCTION_REGIONS, type HostingRegion } from "@/lib/priv
 import type { LegalBlock, LegalDoc } from "@/lib/privacy/legal-doc";
 
 /** The day this text last changed (YYYY-MM-DD). Change it with the text. */
-export const PRIVACY_POLICY_UPDATED = "2026-11-20";
+export const PRIVACY_POLICY_UPDATED = "2026-12-25";
 
 /**
  * What a diary can hold, in plain words. Keep it in step with
@@ -27,20 +28,23 @@ export const PRIVACY_POLICY_UPDATED = "2026-11-20";
  * sign-up consent (`signupConsentHosted` in lib/i18n.ts and the locales).
  */
 export const DIARY_CONTENTS: Record<BaseLocale, string> = {
-  en: "Everything you log: period dates and bleeding; cervical mucus and vaginal discharge; physical symptoms, such as cramps and other pain, nausea and digestion, hot flashes, urinary infections, vaginal itching or dryness; moods and mental health, such as anxiety, low mood, guilt or obsessive thoughts; sexual activity, protection, libido and orgasm; pregnancy and ovulation test results; contraceptive pill intake and other medicines you add; illness or injury, alcohol, stress, exercise, meditation and travel; and the short notes you write.",
-  es: "Todo lo que apuntas: fechas del periodo y sangrado; moco cervical y flujo vaginal; síntomas físicos, como cólicos y otros dolores, náuseas y digestión, sofocos, infecciones urinarias, picor o sequedad vaginal; estados de ánimo y salud mental, como ansiedad, ánimo bajo, culpa o pensamientos obsesivos; actividad sexual, protección, libido y orgasmo; resultados de tests de embarazo y de ovulación; tomas de la píldora anticonceptiva y otros medicamentos que añadas; enfermedad o lesión, alcohol, estrés, ejercicio, meditación y viajes; y las notas breves que escribes.",
+  en: "Everything you log: period dates and bleeding; cervical mucus and vaginal discharge; physical symptoms, such as cramps and other pain, nausea and digestion, hot flashes, urinary infections, vaginal itching or dryness; moods and mental health, such as anxiety, low mood, guilt or obsessive thoughts; sexual activity, protection, libido and orgasm; pregnancy and ovulation test results; the body temperature you type in for a day; with pregnancy mode, the dates of a pregnancy (what you dated it by, its due date and, if you log it, the day it ended and whether it ended in a birth) and, on its days, pregnancy symptoms such as heartburn, swelling or tightenings and whether you felt the baby move; contraceptive pill intake and other medicines you add; illness or injury, alcohol, stress, exercise, meditation and travel; and the short notes you write.",
+  es: "Todo lo que apuntas: fechas del periodo y sangrado; moco cervical y flujo vaginal; síntomas físicos, como cólicos y otros dolores, náuseas y digestión, sofocos, infecciones urinarias, picor o sequedad vaginal; estados de ánimo y salud mental, como ansiedad, ánimo bajo, culpa o pensamientos obsesivos; actividad sexual, protección, libido y orgasmo; resultados de tests de embarazo y de ovulación; la temperatura corporal que escribes en un día; con el modo embarazo, las fechas de un embarazo (con qué lo fechaste, la fecha probable de parto y, si lo apuntas, el día en que terminó y si terminó en un parto) y, en sus días, síntomas del embarazo como ardor de estómago, hinchazón o endurecimientos y si sentiste al bebé moverse; tomas de la píldora anticonceptiva y otros medicamentos que añadas; enfermedad o lesión, alcohol, estrés, ejercicio, meditación y viajes; y las notas breves que escribes.",
 };
 
 export type PolicyContext = {
   controller: Controller | null;
   email: string | null;
   regions: HostingRegion[];
+  /** Whether the text covers the iPhone app too. */
+  iosApp: boolean;
 };
 
 export const DEFAULT_POLICY_CONTEXT: PolicyContext = {
   controller: CONTROLLER,
   email: PRIVACY_EMAIL,
   regions: FUNCTION_REGIONS,
+  iosApp: IOS_APP_SHOWN,
 };
 
 const POLICY_HISTORY = `${MARKETING_LINKS.github}/commits/main/apps/web/lib/privacy/policy.ts`;
@@ -55,7 +59,7 @@ function places(regions: HostingRegion[], lang: BaseLocale): string {
 }
 
 function policyEn(context: PolicyContext, updated: string): LegalDoc {
-  const { controller, email } = context;
+  const { controller, email, iosApp } = context;
   const where = places(context.regions, "en");
   const allInEea = context.regions.every((region) => region.inEea);
   const contact = email ? `write to [${email}](mailto:${email})` : "use the [contact page](/contact)";
@@ -77,14 +81,14 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
     intro: [
       {
         kind: "p",
-        text: "Ciclo is a period diary with cycle forecasts. It runs on the web at openciclo.com and as an app for Android. This policy explains what personal data Ciclo handles, why, where it is kept, for how long, and how you can control it.",
+        text: `Ciclo is a period diary with cycle forecasts. It runs on the web at openciclo.com and as an app for Android${iosApp ? " and iPhone" : ""}. This policy explains what personal data Ciclo handles, why, where it is kept, for how long, and how you can control it.`,
       },
       {
         kind: "list",
         items: [
           "Your diary is **encrypted on your device** before it is saved. Our server keeps only the encrypted copy. We do not have the key, so we cannot read it.",
           "Forecasts, cycle phases and the estimated fertile window are **calculated on your device**. Your dates are not sent anywhere to be predicted.",
-          "On Android you can keep the diary **only on your phone**. Then it never reaches us.",
+          `${iosApp ? "In the phone app" : "On Android"} you can keep the diary **only on your phone**. Then it never reaches us.`,
           "**No ads, no analytics, no trackers.** We do not sell your data or share it for advertising.",
           "You can **export** your diary and **delete** your account at any time.",
         ],
@@ -103,7 +107,7 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
             : { kind: "p", text: "Ciclo is made by the OpenCiclo project." },
           {
             kind: "p",
-            text: "This policy covers the Ciclo web app and the Ciclo app for Android. The open-source Python library openciclo runs on your own computer and sends nothing to us.",
+            text: `This policy covers the Ciclo web app and the Ciclo ${iosApp ? "apps for Android and iPhone" : "app for Android"}. The open-source Python library openciclo runs on your own computer and sends nothing to us.`,
           },
         ],
       },
@@ -128,7 +132,7 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
         blocks: [
           {
             kind: "p",
-            text: "Under the GDPR, every use of personal data needs a purpose and a legal basis. These are all the personal data the hosted app handles. If you keep your diary only on your Android phone, none of this reaches us, except the research pool if you turn it on: see “Data that stays on your device”.",
+            text: "Under the GDPR, every use of personal data needs a purpose and a legal basis. These are all the personal data the hosted app handles. If you keep your diary only on your phone, none of this reaches us, except the research pool if you turn it on and feedback you send: see “Data that stays on your device”.",
           },
           item(
             "Your diary (encrypted)",
@@ -139,7 +143,7 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
           ),
           item(
             "Account key",
-            "A public key made from your 12-word phrase, and a hash of it. It identifies your account, like an address, but it cannot open your diary. We also keep when the account was created. To sign in, your device signs a one-time challenge, which expires after 5 minutes.",
+            "A public key made from your 12-word phrase and a hash of it, and the hash of a second public key, a post-quantum one, made from the same phrase. They identify your account, like an address, but they cannot open your diary. We also keep when the account was created. To sign in, your device signs a one-time challenge, which expires after 5 minutes.",
             "To know which diary is yours, and to sign you in without a password ever reaching us.",
             "Needed to provide the account you asked for (GDPR article 6(1)(b)).",
             "Until you delete your account. Challenges expire after 5 minutes and are deleted at a later automatic cleanup.",
@@ -149,7 +153,7 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
             "Your email address reaches our server when you create the account, sign in on a device that does not have your locked phrase yet, change your password, or add an email sign-in. The server uses it in memory, to send you a 6-digit code through our email provider or to find your account, and does not store it in our database. We store a keyed hash (HMAC) of the address, which lets us recognise it when you type it but from which we cannot read the address, and your 12-word phrase locked with your password. Only your password can unlock it, on your device; we cannot. Until you enter the code, we keep a pending entry with the keyed hash, the locked phrase and a hash of the code. The code is valid for 15 minutes.",
             "To let you sign in on any device with your email and password, and to check that the address is yours.",
             "Needed to provide the account you asked for (GDPR article 6(1)(b)).",
-            "Until you delete your account. A pending entry is removed when you enter the code, ask for a new one, or delete the account. If you start an email sign-up and never enter the code, the account (with an empty encrypted diary) and its pending entry stay on the server, and you cannot delete them from the app: see “Deleting your account”.",
+            "Until you delete your account. A pending entry is removed when you enter the code, ask for a new one, or delete the account. If you start an email sign-up and never enter the code, the pending entry is deleted at an automatic cleanup after the code expires, but the account (with an empty encrypted diary) stays on the server, and you cannot delete it from the app: see “Deleting your account”.",
           ),
           item(
             "Sign-in cookie",
@@ -160,14 +164,14 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
           ),
           item(
             "Protection against abuse",
-            "A keyed hash (HMAC) of your IP address, never the address itself, with the time and the kind of request: sign-in challenge, account creation, email code, email sign-in, research upload. For email codes and email sign-in we also keep the keyed hash of the email address.",
+            "A keyed hash (HMAC) of your IP address, never the address itself, with the time and the kind of request: sign-in, account creation, email code, email sign-in, research upload, feedback, a first message to a new friend. For what you do signed in (opening or saving your diary, using Friends, asking for or entering an email code), a keyed hash of your account instead, also with the time and the kind of request. For email codes we also keep a keyed hash of the email address.",
             "To stop automated abuse, such as scripts that fill the database, send mass email or guess codes.",
             "Our legitimate interest in keeping Ciclo secure and available (GDPR article 6(1)(f)).",
             "Usually about a day: older records are deleted at the next automatic cleanup.",
           ),
           item(
             "Daily activity count",
-            "For each day (in UTC) on which an account signs in, one row with the account's internal number and the date. Nothing else: no time, no place, no device.",
+            "For each day (in UTC) on which an account signs in or opens the app, one row with the account's internal number and the date. Nothing else: no time, no place, no device.",
             "To count how many people use Ciclo each day, so we can run the service and plan its capacity. We only look at totals.",
             "Our legitimate interest in running and planning the service (GDPR article 6(1)(f)). You can object; see “Your rights”.",
             "Until you delete your account.",
@@ -181,16 +185,23 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
           ),
           item(
             "Research pool (optional, off by default)",
-            "Only if you turn it on in Settings: the lengths of your completed cycles, as whole numbers of days (for example 28 or 30). No dates, symptoms, notes, email address or account key. Ciclo uploads them at most once a month, with a random identifier kept inside your encrypted diary so that each upload replaces the previous one. The server stores a hash of that identifier, the lengths and the time of the upload. Nothing in the pool records your account, so we cannot tell which row is yours.",
+            "Only if you turn it on in Settings: the lengths of your completed cycles, as whole numbers of days (for example 28 or 30). No dates, symptoms, notes, email address or account key. Ciclo uploads them at most once a month, with a random identifier kept inside your encrypted diary so that each upload replaces the previous one. The server stores a hash of that identifier, the lengths and the day of the upload. Nothing in the pool records your account, so we cannot tell which row is yours.",
             "To build an open, combined set of cycle lengths that may later help improve the open-source forecast model. The published model does not use it today.",
             "Your explicit consent (GDPR articles 6(1)(a) and 9(2)(a)), given with the two boxes in Settings. Turn it off at any time to stop future uploads.",
             "Rows already uploaded stay in the pool; no end date has been set. Because they cannot be linked to your account, we cannot find or delete them when you delete your account or ask us to. Settings says so before you agree.",
+          ),
+          item(
+            "Feedback (optional)",
+            `Only if you send a message from Settings → Send feedback: its type (problem, idea or other), the text you write, the email address if you typed one so we can answer, whether it came from ${iosApp ? "the web, the Android app or the iPhone app" : "the web or the Android app"}, the app version and the language. It is stored as plain text, not encrypted like your diary, and with no account, account key or IP address, so we cannot tell who sent it unless you include your email. Please leave out health details you would rather not share.`,
+            "To read your message, fix problems, improve Ciclo and, if you gave an email address, answer you.",
+            "Your consent (GDPR article 6(1)(a)), given by sending the message. If you write health details in it, by sending them you explicitly agree that we read them for this purpose (article 9(2)(a)).",
+            "Until we have dealt with it, and at most 12 months: older messages are deleted at an automatic cleanup. To have a message deleted sooner, contact us with the email address you gave or the text of the message.",
           ),
           ...(FRIENDS_AVAILABLE
             ? [
                 item(
                   "Friends (optional, off by default)",
-                  "Only if you turn on Friends and add friends with an invite. Your friend list (the names and keys of your friends, your pending invites, the name your friends see, your note and your sharing choices) is encrypted on your device and stored as one blob linked to your account. For each friend, your device also stores a message for them: your name, your current phase and the estimated dates of your current cycle (its start, the expected next start and the expected length of a period), whether to show your cycle day and expected period, and your note. It is encrypted with a key only your two phones can work out, from the invite link and a key exchange between them; that key never reaches us. These messages are stored with no account, all with the same size, and with an expiry date rounded to a week. Symptoms, diary notes and past cycles are never shared. We cannot read any of it, or see who your friends are; we can see that your account uses Friends and when your device makes requests, and for about a day after a message is written our abuse-protection records could show which account wrote it, though not who reads it.",
+                  "Only if you turn on Friends and add friends with an invite. Your friend list (the names and keys of your friends, your pending invites, the name your friends see, your note and your sharing choices) is encrypted on your device and stored as one blob linked to your account. For each friend, your device also stores a message for them: your name, your current phase and the estimated dates of your current cycle (its start, the expected next start and the expected length of a period), whether to show your cycle day and expected period, and your note. If you choose to share your pregnancy with your friends, the message carries its due date instead of the cycle dates, so their phones can show which week you are in; nothing else about the pregnancy is in it, and it stops when the pregnancy ends or you turn the sharing off. It is encrypted with a key only your two phones can work out, from the invite link and a key exchange between them; that key never reaches us. These messages are stored with no account, all with the same size, and with an expiry date rounded to a week. Symptoms, diary notes and past cycles are never shared, and neither is a pregnancy unless you choose to share it. We cannot read any of it, or see who your friends are; we can see that your account uses Friends and when your device makes requests, and for about a day after a message is written our abuse-protection records could show which account wrote it, though not who reads it.",
                   "To show you and your friends each other's cycle phase, as you asked.",
                   "Your explicit consent (GDPR articles 6(1)(a) and 9(2)(a)), given with the box on the Friends screen. Turn Friends off or remove a friend at any time.",
                   "Your friend list: until you turn Friends off or delete your account. Messages to friends: until you remove the friend or turn Friends off, and otherwise they expire 7 weeks at most after your device last wrote them. A friend's device keeps showing what it last received until then.",
@@ -208,10 +219,20 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
             kind: "list",
             items: [
               "**Staying signed in:** right after you create an account, Ciclo keeps you signed in on that device. When you sign in later, it does so only if you tick “Keep me signed in”.",
-              "**Browser storage (web):** display settings (appearance, week start, time zone, moon phases, language); the email address you last signed in with and your password-locked phrase, so you can sign in faster, until you sign out; and your 12-word phrase, in the tab's session storage until you close the tab and, while you stay signed in, in the browser's local storage until you sign out.",
+              "**Browser storage (web):** display settings (appearance, week start, temperature unit, time zone, moon phases, language); the email address you last signed in with and your password-locked phrase, so you can sign in faster, until you sign out; and your 12-word phrase, in the tab's session storage until you close the tab and, while you stay signed in, in the browser's local storage until you sign out.",
               "**Android app:** the app's web view keeps the same display settings, last email address and password-locked phrase until you sign out. While you stay signed in, your 12-word phrase is sealed with a key held by Android Keystore, which cannot be copied out of the phone, and a diary in the Ciclo cloud keeps an encrypted offline copy on the phone so you can read it without a connection; signing out deletes both. Otherwise the phrase stays in the app's memory only and there is no offline copy.",
+              ...(iosApp
+                ? [
+                    "**iPhone app:** the app's web view keeps the same display settings, last email address and password-locked phrase until you sign out. While you stay signed in, your 12-word phrase is sealed with a key held in the iPhone's Keychain, which stays on that iPhone, and a diary in the Ciclo cloud keeps an encrypted offline copy on the phone so you can read it without a connection; signing out deletes both. Otherwise the phrase stays in the app's memory only and there is no offline copy.",
+                  ]
+                : []),
               "**Only on this device (Android):** the encrypted diary and its phrase, sealed by Android Keystore and, if you turn on the app lock, behind your fingerprint or screen lock. The diary is never sent to us. If you lose or reset the phone without an export, the diary is gone.",
-              "**No cloud backups:** the Android app keeps all its data out of Android backups.",
+              ...(iosApp
+                ? [
+                    "**Only on this device (iPhone):** the encrypted diary and its phrase, sealed with a key held in the iPhone's Keychain and, if you turn on the app lock, behind Face ID, Touch ID or your passcode. The diary is never sent to us. If you lose or reset the iPhone without an export, the diary is gone.",
+                  ]
+                : []),
+              `**No cloud backups:** the Android app keeps all its data out of Android backups.${iosApp ? " The iPhone app keeps the diary and the phrase out of iCloud and computer backups." : ""}`,
               "**Camera:** Ciclo asks for the camera only when you choose to scan the QR code of your 12-word phrase. The picture is read on your device to find the code and is never stored or sent.",
               "**Exports:** the JSON and CSV files you export are not encrypted. You decide where they go; keep them safe.",
             ],
@@ -235,6 +256,14 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
             kind: "p",
             text: "**Google** distributes the Android app through Google Play. Google is not one of our service providers for this: it is responsible for what Google Play collects, under its own privacy policy. Ciclo includes no Google analytics or advertising code.",
           },
+          ...(iosApp
+            ? [
+                {
+                  kind: "p" as const,
+                  text: "**Apple** distributes the iPhone app through the App Store. Apple is not one of our service providers for this: it is responsible for what the App Store collects, under its own privacy policy. Ciclo includes no Apple analytics or advertising code.",
+                },
+              ]
+            : []),
           {
             kind: "p",
             text: "We do not sell your data or give it to anyone else, unless the law obliges us, for example with a court order. Even then, we cannot hand over what is inside your diary: we cannot decrypt it.",
@@ -268,9 +297,10 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
             kind: "list",
             items: [
               "Your diary, account key, email sign-in and daily activity rows: until you delete your account.",
-              "An email sign-up that was never confirmed (an account with an empty diary and a pending entry): until it is deleted on request. There is no automatic cleanup.",
+              "An email sign-up that was never confirmed: the pending entry is deleted at an automatic cleanup after its code expires; the account, with an empty diary, stays until it is deleted on request.",
               "Sign-in challenges expire after 5 minutes; abuse-protection records are kept for usually about a day. Both are deleted at the next automatic cleanup after that.",
               "Research pool rows: see “Research pool” above; they cannot be deleted by account.",
+              "Feedback: at most 12 months, then deleted at an automatic cleanup. It is not linked to your account, so deleting the account does not delete it; ask us to.",
               ...(FRIENDS_AVAILABLE
                 ? [
                     "Friends: your friend list until you turn Friends off or delete your account; messages to friends expire 7 weeks at most after they were last written, sooner when you remove the friend.",
@@ -299,7 +329,7 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
             : []),
           {
             kind: "p",
-            text: "A diary kept only on your Android phone never reaches us: delete it in the app's Settings, clear the app's data, or uninstall the app.",
+            text: `A diary kept only on your ${iosApp ? "phone" : "Android phone"} never reaches us: delete it in the app's Settings, clear the app's data${iosApp ? " (Android)" : ""}, or uninstall the app.`,
           },
           {
             kind: "p",
@@ -344,7 +374,7 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
         blocks: [
           {
             kind: "p",
-            text: "Your diary is encrypted on your device with AES-256-GCM, using a key that comes from your 12-word phrase. Signing in proves that you hold that phrase with a digital signature, so neither the phrase nor your password is ever sent to us in readable form. All connections use HTTPS. The code is open source, so anyone can check how this works. No system is perfectly secure: if a breach puts your data at risk, we will tell you and the authorities as the law requires.",
+            text: "Your diary is encrypted on your device with AES-256-GCM, using a key that comes from your 12-word phrase. Signing in proves that you hold that phrase with digital signatures (Ed25519 and, in current versions of Ciclo, also ML-DSA-65, a post-quantum one), so neither the phrase nor your password is ever sent to us in readable form. All connections use HTTPS. The code is open source, so anyone can check how this works. No system is perfectly secure: if a breach puts your data at risk, we will tell you and the authorities as the law requires.",
           },
         ],
       },
@@ -373,7 +403,7 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
 }
 
 function policyEs(context: PolicyContext, updated: string): LegalDoc {
-  const { controller, email } = context;
+  const { controller, email, iosApp } = context;
   const where = places(context.regions, "es");
   const allInEea = context.regions.every((region) => region.inEea);
   const contact = email ? `escribe a [${email}](mailto:${email})` : "usa la [página de contacto](/contact)";
@@ -395,14 +425,14 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
     intro: [
       {
         kind: "p",
-        text: "Ciclo es un diario del periodo con pronósticos del ciclo. Funciona en la web, en openciclo.com, y como app para Android. Esta política explica qué datos personales trata Ciclo, para qué, dónde se guardan, cuánto tiempo y cómo puedes controlarlos.",
+        text: `Ciclo es un diario del periodo con pronósticos del ciclo. Funciona en la web, en openciclo.com, y como app para Android${iosApp ? " y iPhone" : ""}. Esta política explica qué datos personales trata Ciclo, para qué, dónde se guardan, cuánto tiempo y cómo puedes controlarlos.`,
       },
       {
         kind: "list",
         items: [
           "Tu diario se **cifra en tu dispositivo** antes de guardarse. Nuestro servidor solo guarda la copia cifrada. No tenemos la clave, así que no podemos leerlo.",
           "Los pronósticos, las fases del ciclo y la ventana fértil estimada se **calculan en tu dispositivo**. Tus fechas no se envían a ningún sitio para hacer predicciones.",
-          "En Android puedes guardar el diario **solo en tu móvil**. Así nunca nos llega.",
+          `${iosApp ? "En la app del móvil" : "En Android"} puedes guardar el diario **solo en tu móvil**. Así nunca nos llega.`,
           "**Sin anuncios, sin analítica, sin rastreadores.** No vendemos tus datos ni los compartimos para publicidad.",
           "Puedes **exportar** tu diario y **borrar** tu cuenta cuando quieras.",
         ],
@@ -421,7 +451,7 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
             : { kind: "p", text: "Ciclo lo hace el proyecto OpenCiclo." },
           {
             kind: "p",
-            text: "Esta política cubre la app web de Ciclo y la app de Ciclo para Android. La biblioteca de Python openciclo, de código abierto, funciona en tu propio ordenador y no nos envía nada.",
+            text: `Esta política cubre la app web de Ciclo y ${iosApp ? "las apps de Ciclo para Android y iPhone" : "la app de Ciclo para Android"}. La biblioteca de Python openciclo, de código abierto, funciona en tu propio ordenador y no nos envía nada.`,
           },
         ],
       },
@@ -446,7 +476,7 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
         blocks: [
           {
             kind: "p",
-            text: "El RGPD exige que cada uso de datos personales tenga una finalidad y una base legal. Estos son todos los datos personales que trata la app alojada. Si guardas el diario solo en tu móvil Android, nada de esto nos llega, salvo el pool de investigación si lo activas: mira «Datos que se quedan en tu dispositivo».",
+            text: "El RGPD exige que cada uso de datos personales tenga una finalidad y una base legal. Estos son todos los datos personales que trata la app alojada. Si guardas el diario solo en tu móvil, nada de esto nos llega, salvo el pool de investigación si lo activas y los comentarios que envíes: mira «Datos que se quedan en tu dispositivo».",
           },
           item(
             "Tu diario (cifrado)",
@@ -457,7 +487,7 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
           ),
           item(
             "Clave de la cuenta",
-            "Una clave pública generada a partir de tu frase de 12 palabras, y un hash de ella. Identifica tu cuenta, como una dirección, pero no puede abrir tu diario. También guardamos cuándo se creó la cuenta. Para entrar, tu dispositivo firma un desafío de un solo uso, que caduca a los 5 minutos.",
+            "Una clave pública generada a partir de tu frase de 12 palabras y un hash de ella, y el hash de una segunda clave pública, postcuántica, que sale de la misma frase. Identifican tu cuenta, como una dirección, pero no pueden abrir tu diario. También guardamos cuándo se creó la cuenta. Para entrar, tu dispositivo firma un desafío de un solo uso, que caduca a los 5 minutos.",
             "Para saber qué diario es el tuyo y dejarte entrar sin que ninguna contraseña nos llegue nunca.",
             "Es necesario para darte la cuenta que pediste (artículo 6.1.b del RGPD).",
             "Hasta que borres tu cuenta. Los desafíos caducan a los 5 minutos y se borran en una limpieza automática posterior.",
@@ -467,7 +497,7 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
             "Tu dirección de correo llega a nuestro servidor cuando creas la cuenta, entras desde un dispositivo que aún no tiene tu frase cerrada, cambias la contraseña o añades un acceso con correo. El servidor la usa en memoria, para enviarte un código de 6 cifras a través de nuestro proveedor de correo o para encontrar tu cuenta, y no la guarda en nuestra base de datos. Guardamos un hash con clave (HMAC) de la dirección, que nos permite reconocerla cuando la escribes pero del que no podemos leer la dirección, y tu frase de 12 palabras cerrada con tu contraseña. Solo tu contraseña puede abrirla, en tu dispositivo; nosotras no. Hasta que escribes el código, guardamos una entrada pendiente con el hash con clave, la frase cerrada y un hash del código. El código vale 15 minutos.",
             "Para que puedas entrar desde cualquier dispositivo con tu correo y tu contraseña, y para comprobar que la dirección es tuya.",
             "Es necesario para darte la cuenta que pediste (artículo 6.1.b del RGPD).",
-            "Hasta que borres tu cuenta. La entrada pendiente desaparece cuando escribes el código, pides otro o borras la cuenta. Si empiezas un alta con correo y nunca escribes el código, la cuenta (con un diario cifrado vacío) y su entrada pendiente se quedan en el servidor, y no puedes borrarlas desde la app: mira «Borrar tu cuenta».",
+            "Hasta que borres tu cuenta. La entrada pendiente desaparece cuando escribes el código, pides otro o borras la cuenta. Si empiezas un alta con correo y nunca escribes el código, la entrada pendiente se borra en una limpieza automática cuando el código ha caducado, pero la cuenta (con un diario cifrado vacío) se queda en el servidor, y no puedes borrarla desde la app: mira «Borrar tu cuenta».",
           ),
           item(
             "Cookie de sesión",
@@ -478,14 +508,14 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
           ),
           item(
             "Protección contra abusos",
-            "Un hash con clave (HMAC) de tu dirección IP, nunca la IP en sí, con la hora y el tipo de petición: desafío de acceso, creación de cuenta, código por correo, acceso con correo, envío al pool de investigación. En los códigos por correo y el acceso con correo guardamos también el hash con clave del correo.",
+            "Un hash con clave (HMAC) de tu dirección IP, nunca la IP en sí, con la hora y el tipo de petición: acceso, creación de cuenta, código por correo, acceso con correo, envío al pool de investigación, comentarios, primer mensaje a una amiga nueva. De lo que haces con la sesión iniciada (abrir o guardar tu diario, usar Amigas, pedir o escribir un código por correo) guardamos en su lugar un hash con clave de tu cuenta, también con la hora y el tipo de petición. En los códigos por correo guardamos además un hash con clave del correo.",
             "Para frenar abusos automáticos, como scripts que llenan la base de datos, envían correo masivo o intentan adivinar códigos.",
             "Nuestro interés legítimo en mantener Ciclo seguro y disponible (artículo 6.1.f del RGPD).",
             "Normalmente alrededor de un día: los registros más antiguos se borran en la siguiente limpieza automática.",
           ),
           item(
             "Recuento de actividad diaria",
-            "Por cada día (en UTC) en que una cuenta inicia sesión, una fila con el número interno de la cuenta y la fecha. Nada más: ni hora, ni lugar, ni dispositivo.",
+            "Por cada día (en UTC) en que una cuenta inicia sesión o abre la app, una fila con el número interno de la cuenta y la fecha. Nada más: ni hora, ni lugar, ni dispositivo.",
             "Para contar cuántas personas usan Ciclo cada día, y así mantener el servicio y planificar su capacidad. Solo miramos totales.",
             "Nuestro interés legítimo en mantener y planificar el servicio (artículo 6.1.f del RGPD). Puedes oponerte; mira «Tus derechos».",
             "Hasta que borres tu cuenta.",
@@ -499,16 +529,23 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
           ),
           item(
             "Pool de investigación (opcional, desactivado por defecto)",
-            "Solo si lo activas en Ajustes: las duraciones de tus ciclos completos, en días enteros (por ejemplo 28 o 30). Ni fechas, ni síntomas, ni notas, ni correo, ni la clave de tu cuenta. Ciclo las envía como mucho una vez al mes, con un identificador aleatorio guardado dentro de tu diario cifrado para que cada envío sustituya al anterior. El servidor guarda un hash de ese identificador, las duraciones y la hora del envío. Nada en el pool registra tu cuenta, así que no podemos saber qué fila es la tuya.",
+            "Solo si lo activas en Ajustes: las duraciones de tus ciclos completos, en días enteros (por ejemplo 28 o 30). Ni fechas, ni síntomas, ni notas, ni correo, ni la clave de tu cuenta. Ciclo las envía como mucho una vez al mes, con un identificador aleatorio guardado dentro de tu diario cifrado para que cada envío sustituya al anterior. El servidor guarda un hash de ese identificador, las duraciones y el día del envío. Nada en el pool registra tu cuenta, así que no podemos saber qué fila es la tuya.",
             "Para reunir un conjunto abierto de duraciones de ciclo que más adelante pueda ayudar a mejorar el modelo de pronóstico de código abierto. Hoy el modelo publicado no lo usa.",
             "Tu consentimiento explícito (artículos 6.1.a y 9.2.a del RGPD), que das con las dos casillas de Ajustes. Desactívalo cuando quieras para que no se envíe nada más.",
             "Las filas ya enviadas se quedan en el pool; no se ha fijado una fecha de fin. Como no se pueden vincular a tu cuenta, no podemos encontrarlas ni borrarlas cuando borras la cuenta o nos lo pides. Ajustes lo avisa antes de que aceptes.",
+          ),
+          item(
+            "Comentarios (opcional)",
+            `Solo si envías un mensaje desde Ajustes → Enviar comentarios: su tipo (problema, idea u otro), el texto que escribes, el correo si lo pusiste para que te respondamos, si llegó ${iosApp ? "desde la web, la app de Android o la app de iPhone" : "desde la web o desde la app de Android"}, la versión de la app y el idioma. Se guarda en texto plano, sin cifrar como tu diario, y sin cuenta, clave de cuenta ni dirección IP, así que no sabemos quién lo envió salvo que incluyas tu correo. No incluyas datos de salud que prefieras no compartir.`,
+            "Para leer tu mensaje, arreglar problemas, mejorar Ciclo y, si nos diste un correo, responderte.",
+            "Tu consentimiento (artículo 6.1.a del RGPD), que das al enviar el mensaje. Si escribes en él datos de salud, al enviarlos aceptas de forma explícita que los leamos para esto (artículo 9.2.a).",
+            "Hasta que lo hayamos atendido, y como mucho 12 meses: los mensajes más antiguos se borran en una limpieza automática. Para que borremos un mensaje antes, escríbenos con el correo que diste o el texto del mensaje.",
           ),
           ...(FRIENDS_AVAILABLE
             ? [
                 item(
                   "Amigas (opcional, desactivado por defecto)",
-                  "Solo si activas Amigas y añades amigas con una invitación. Tu lista de amigas (los nombres y claves de tus amigas, tus invitaciones pendientes, el nombre que ven tus amigas, tu nota y lo que eliges compartir) se cifra en tu dispositivo y se guarda como un único bloque vinculado a tu cuenta. Para cada amiga, tu dispositivo guarda además un mensaje para ella: tu nombre, tu fase actual y las fechas estimadas de tu ciclo actual (su inicio, el próximo inicio esperado y la duración esperada del periodo), si mostrar tu día del ciclo y tu periodo esperado, y tu nota. Se cifra con una clave que solo pueden calcular vuestros dos teléfonos, a partir del enlace de invitación y de un intercambio de claves entre ellos; esa clave nunca nos llega. Estos mensajes se guardan sin cuenta, todos del mismo tamaño y con una fecha de caducidad redondeada a la semana. Nunca se comparten síntomas, notas del diario ni ciclos pasados. No podemos leer nada de esto ni saber quiénes son tus amigas; sí vemos que tu cuenta usa Amigas y cuándo hace peticiones tu dispositivo, y durante alrededor de un día después de escribir un mensaje nuestros registros de protección contra abusos podrían mostrar qué cuenta lo escribió, aunque no quién lo lee.",
+                  "Solo si activas Amigas y añades amigas con una invitación. Tu lista de amigas (los nombres y claves de tus amigas, tus invitaciones pendientes, el nombre que ven tus amigas, tu nota y lo que eliges compartir) se cifra en tu dispositivo y se guarda como un único bloque vinculado a tu cuenta. Para cada amiga, tu dispositivo guarda además un mensaje para ella: tu nombre, tu fase actual y las fechas estimadas de tu ciclo actual (su inicio, el próximo inicio esperado y la duración esperada del periodo), si mostrar tu día del ciclo y tu periodo esperado, y tu nota. Si eliges compartir tu embarazo con tus amigas, el mensaje lleva su fecha probable de parto en lugar de las fechas del ciclo, para que sus teléfonos muestren en qué semana estás; no lleva nada más del embarazo, y deja de enviarse cuando el embarazo termina o cuando desactivas la opción. Se cifra con una clave que solo pueden calcular vuestros dos teléfonos, a partir del enlace de invitación y de un intercambio de claves entre ellos; esa clave nunca nos llega. Estos mensajes se guardan sin cuenta, todos del mismo tamaño y con una fecha de caducidad redondeada a la semana. Nunca se comparten síntomas, notas del diario ni ciclos pasados, y un embarazo solo si eliges compartirlo. No podemos leer nada de esto ni saber quiénes son tus amigas; sí vemos que tu cuenta usa Amigas y cuándo hace peticiones tu dispositivo, y durante alrededor de un día después de escribir un mensaje nuestros registros de protección contra abusos podrían mostrar qué cuenta lo escribió, aunque no quién lo lee.",
                   "Para mostraros a ti y a tus amigas la fase del ciclo de cada una, como pediste.",
                   "Tu consentimiento explícito (artículos 6.1.a y 9.2.a del RGPD), que das con la casilla de la pantalla Amigas. Desactiva Amigas o quita a una amiga cuando quieras.",
                   "Tu lista de amigas: hasta que desactives Amigas o borres tu cuenta. Los mensajes para amigas: hasta que quites a la amiga o desactives Amigas y, si no, caducan como mucho 7 semanas después de que tu dispositivo los escribiera por última vez. Hasta entonces, el dispositivo de tu amiga sigue mostrando lo último que recibió.",
@@ -526,10 +563,20 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
             kind: "list",
             items: [
               "**Sesión iniciada:** justo después de crear una cuenta, Ciclo mantiene tu sesión iniciada en ese dispositivo. Cuando entras más adelante, solo lo hace si marcas «Mantener la sesión iniciada».",
-              "**Almacenamiento del navegador (web):** ajustes de pantalla (apariencia, inicio de semana, zona horaria, fases lunares, idioma); el último correo con el que entraste y tu frase cerrada con contraseña, para entrar más rápido, hasta que cierres sesión; y tu frase de 12 palabras, en el almacenamiento de la pestaña hasta que la cierras y, mientras tu sesión siga iniciada, en el almacenamiento local del navegador hasta que cierres sesión.",
+              "**Almacenamiento del navegador (web):** ajustes de pantalla (apariencia, inicio de semana, unidad de temperatura, zona horaria, fases lunares, idioma); el último correo con el que entraste y tu frase cerrada con contraseña, para entrar más rápido, hasta que cierres sesión; y tu frase de 12 palabras, en el almacenamiento de la pestaña hasta que la cierras y, mientras tu sesión siga iniciada, en el almacenamiento local del navegador hasta que cierres sesión.",
               "**App de Android:** la vista web de la app guarda los mismos ajustes de pantalla, el último correo y la frase cerrada con contraseña hasta que cierres sesión. Mientras tu sesión siga iniciada, tu frase de 12 palabras se sella con una clave de Android Keystore, que no se puede sacar del móvil, y un diario en la nube de Ciclo guarda una copia cifrada en el móvil para que puedas leerlo sin conexión; cerrar sesión borra las dos. Si no, la frase solo está en la memoria de la app y no hay copia sin conexión.",
+              ...(iosApp
+                ? [
+                    "**App de iPhone:** la vista web de la app guarda los mismos ajustes de pantalla, el último correo y la frase cerrada con contraseña hasta que cierres sesión. Mientras tu sesión siga iniciada, tu frase de 12 palabras se sella con una clave del Llavero del iPhone, que no sale de ese iPhone, y un diario en la nube de Ciclo guarda una copia cifrada en el móvil para que puedas leerlo sin conexión; cerrar sesión borra las dos. Si no, la frase solo está en la memoria de la app y no hay copia sin conexión.",
+                  ]
+                : []),
               "**Solo en este dispositivo (Android):** el diario cifrado y su frase, sellada por Android Keystore y, si activas el bloqueo de la app, protegida con tu huella o el bloqueo de pantalla. El diario nunca se nos envía. Si pierdes o restableces el móvil sin una exportación, el diario se pierde.",
-              "**Sin copias en la nube:** la app de Android deja todos sus datos fuera de las copias de seguridad de Android.",
+              ...(iosApp
+                ? [
+                    "**Solo en este dispositivo (iPhone):** el diario cifrado y su frase, sellada con una clave del Llavero del iPhone y, si activas el bloqueo de la app, protegida con Face ID, Touch ID o tu código. El diario nunca se nos envía. Si pierdes o restableces el iPhone sin una exportación, el diario se pierde.",
+                  ]
+                : []),
+              `**Sin copias en la nube:** la app de Android deja todos sus datos fuera de las copias de seguridad de Android.${iosApp ? " La app de iPhone deja el diario y la frase fuera de las copias de iCloud y del ordenador." : ""}`,
               "**Cámara:** Ciclo solo pide la cámara si eliges escanear el código QR de tu frase de 12 palabras. La imagen se lee en tu dispositivo para encontrar el código y nunca se guarda ni se envía.",
               "**Exportaciones:** los archivos JSON y CSV que exportas no van cifrados. Tú decides adónde van; guárdalos bien.",
             ],
@@ -553,6 +600,14 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
             kind: "p",
             text: "**Google** distribuye la app de Android a través de Google Play. Para esto Google no es proveedor nuestro: responde de lo que recoge Google Play, según su propia política de privacidad. Ciclo no incluye código de analítica ni de publicidad de Google.",
           },
+          ...(iosApp
+            ? [
+                {
+                  kind: "p" as const,
+                  text: "**Apple** distribuye la app de iPhone a través del App Store. Para esto Apple no es proveedor nuestro: responde de lo que recoge el App Store, según su propia política de privacidad. Ciclo no incluye código de analítica ni de publicidad de Apple.",
+                },
+              ]
+            : []),
           {
             kind: "p",
             text: "No vendemos tus datos ni se los damos a nadie más, salvo que la ley nos obligue, por ejemplo con una orden judicial. Incluso entonces no podemos entregar lo que hay dentro de tu diario: no podemos descifrarlo.",
@@ -586,9 +641,10 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
             kind: "list",
             items: [
               "Tu diario, la clave de la cuenta, el acceso con correo y las filas de actividad diaria: hasta que borres tu cuenta.",
-              "Un alta con correo que nunca se confirmó (una cuenta con el diario vacío y una entrada pendiente): hasta que se borra a petición. No hay limpieza automática.",
+              "Un alta con correo que nunca se confirmó: la entrada pendiente se borra en una limpieza automática cuando caduca su código; la cuenta, con el diario vacío, sigue hasta que se borra a petición.",
               "Los desafíos de acceso caducan a los 5 minutos; los registros de protección contra abusos se guardan normalmente alrededor de un día. Los dos se borran en la siguiente limpieza automática.",
               "Filas del pool de investigación: mira «Pool de investigación» arriba; no se pueden borrar por cuenta.",
+              "Comentarios: como mucho 12 meses; después se borran en una limpieza automática. No van unidos a tu cuenta, así que borrar la cuenta no los borra; pídenoslo.",
               ...(FRIENDS_AVAILABLE
                 ? [
                     "Amigas: tu lista de amigas hasta que desactives Amigas o borres tu cuenta; los mensajes para amigas caducan como mucho 7 semanas después de su última escritura, antes si quitas a la amiga.",
@@ -617,7 +673,7 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
             : []),
           {
             kind: "p",
-            text: "Un diario guardado solo en tu móvil Android nunca nos llega: bórralo en los Ajustes de la app, borra los datos de la app o desinstálala.",
+            text: `Un diario guardado solo en tu móvil${iosApp ? "" : " Android"} nunca nos llega: bórralo en los Ajustes de la app, borra los datos de la app${iosApp ? " (Android)" : ""} o desinstálala.`,
           },
           {
             kind: "p",
@@ -662,7 +718,7 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
         blocks: [
           {
             kind: "p",
-            text: "Tu diario se cifra en tu dispositivo con AES-256-GCM, con una clave que sale de tu frase de 12 palabras. Para entrar, demuestras con una firma digital que tienes esa frase, así que ni la frase ni tu contraseña nos llegan nunca en claro. Todas las conexiones usan HTTPS. El código es abierto: cualquiera puede comprobar cómo funciona. Ningún sistema es perfectamente seguro: si una brecha pone en riesgo tus datos, te avisaremos a ti y a las autoridades como exige la ley.",
+            text: "Tu diario se cifra en tu dispositivo con AES-256-GCM, con una clave que sale de tu frase de 12 palabras. Para entrar, demuestras que tienes esa frase con firmas digitales (Ed25519 y, en las versiones actuales de Ciclo, también ML-DSA-65, que es postcuántica), así que ni la frase ni tu contraseña nos llegan nunca en claro. Todas las conexiones usan HTTPS. El código es abierto: cualquiera puede comprobar cómo funciona. Ningún sistema es perfectamente seguro: si una brecha pone en riesgo tus datos, te avisaremos a ti y a las autoridades como exige la ley.",
           },
         ],
       },

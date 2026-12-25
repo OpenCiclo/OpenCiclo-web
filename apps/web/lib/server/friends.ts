@@ -10,7 +10,7 @@
 //   No account column: nothing here may record who wrote or read a box.
 
 import { sha256 } from "@noble/hashes/sha2.js";
-import { and, eq, gt, inArray, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, or, sql } from "drizzle-orm";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 
 import { bytesToHex, utf8ToBytes } from "@/lib/crypto/bytes";
@@ -195,13 +195,16 @@ export async function putBox(
 
 /** Deletes the boxes whose token matches. Others (wrong token, already gone) are left as they are. */
 export async function deleteBoxes(db: Db, items: { id: string; token: string }[]): Promise<number> {
-  let deleted = 0;
-  for (const item of items) {
-    const rows = await db
-      .delete(friendBoxes)
-      .where(and(eq(friendBoxes.boxHash, boxHash(item.id)), eq(friendBoxes.writeHash, boxHash(item.token))))
-      .returning({ boxHash: friendBoxes.boxHash });
-    deleted += rows.length;
-  }
-  return deleted;
+  if (items.length === 0) return 0;
+  const rows = await db
+    .delete(friendBoxes)
+    .where(
+      or(
+        ...items.map((item) =>
+          and(eq(friendBoxes.boxHash, boxHash(item.id)), eq(friendBoxes.writeHash, boxHash(item.token))),
+        ),
+      ),
+    )
+    .returning({ boxHash: friendBoxes.boxHash });
+  return rows.length;
 }

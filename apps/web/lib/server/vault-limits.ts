@@ -22,6 +22,9 @@ export const MAX_VAULT_NONCE_LENGTH = 64;
 /** Room for the JSON around a ciphertext (nonce, versions, keys) in a request body. */
 export const VAULT_BODY_OVERHEAD_BYTES = 4096;
 
+/** Room for the ML-DSA-65 public key and signature of a sign-in (7,016 characters of base64). */
+export const PQ_PROOF_BYTES = 8192;
+
 export function isValidSchemaVersion(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 1000;
 }

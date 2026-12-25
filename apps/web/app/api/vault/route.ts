@@ -9,7 +9,7 @@ import { requireAccount } from "@/lib/server/account";
 import { recordAccountOpen } from "@/lib/server/account-activity";
 import { rejectOutdatedClient } from "@/lib/server/client-version";
 import { apiRoute, readJson } from "@/lib/server/http";
-import { limitKey, takeRateLimit, tooManyRequests } from "@/lib/server/rate-limit";
+import { limitKey, takeRateLimit, takeRateLimits, tooManyRequests } from "@/lib/server/rate-limit";
 import { readSession } from "@/lib/server/session";
 import { parseBaseVersion, readVault, writeVault } from "@/lib/server/vault";
 import {
@@ -30,6 +30,14 @@ export const GET = apiRoute(async (request: Request) => {
   const session = await readSession();
   if (!session) return jsonError("Not authenticated", 401);
   const db = getDb();
+  // Before the diary leaves the database. Per account, never per address: that
+  // would keep a record of every time the app opens on a connection.
+  const accountKey = limitKey("account", session.pubkeyHash);
+  const allowed = await takeRateLimits(db, [
+    { bucket: "vault-read", keyHash: accountKey },
+    { bucket: "vault-read-day", keyHash: accountKey },
+  ]);
+  if (!allowed) return tooManyRequests();
   const vault = await readVault(db, session.pubkeyHash);
   if (!vault) return jsonError("Account not found", 404);
   after(() => recordAccountOpen(db, session.pubkeyHash));

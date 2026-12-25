@@ -81,11 +81,11 @@
 	<array>
 		<string>arm64</string>
 	</array>
+	<!-- An iPhone stays upright, like the Android app. An iPad turns: iOS asks that of
+	     an app that shares its screen with others. -->
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>

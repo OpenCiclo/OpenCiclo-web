@@ -9,6 +9,8 @@ import { Search, X } from "lucide-react";
 
 import { AppShell } from "@/components/app-shell";
 import { IS_NATIVE_APP } from "@/lib/app-target";
+import { safeTopPx } from "@/lib/client/safe-top";
+import { useDialogFocus } from "@/lib/client/use-dialog-focus";
 import { useSheetDrag } from "@/lib/client/use-sheet-drag";
 import { Badge } from "@/components/ui/badge";
 import { useCiclo } from "@/lib/client/ciclo-context";
@@ -29,6 +31,8 @@ import { cn } from "@/lib/utils";
 
 /** Pixels from the top of the screen where the compact bar's filters sit. */
 const BAR_PADDING = 8;
+/** Where the compact bar takes over, from the top of the screen: on iOS it sits below the status bar. */
+const barLine = () => BAR_PADDING + safeTopPx();
 /** The magnifier bubble's width plus the gap after it: how far the filters move to make room. */
 const BUBBLE_ROOM = 52;
 
@@ -119,12 +123,13 @@ export function LearnIndex({ articles }: { articles: LearnArticleSummary[] }) {
   useEffect(() => {
     const row = chipsRef.current;
     if (!row) return;
+    const line = barLine();
     const observer = new IntersectionObserver(
       ([entry]) => {
-        const top = entry.rootBounds?.top ?? BAR_PADDING;
+        const top = entry.rootBounds?.top ?? line;
         setScrolledPast(entry.intersectionRatio < 1 && entry.boundingClientRect.top < top);
       },
-      { rootMargin: `-${BAR_PADDING}px 0px 0px 0px`, threshold: 1 },
+      { rootMargin: `-${line}px 0px 0px 0px`, threshold: 1 },
     );
     observer.observe(row);
     return () => observer.disconnect();
@@ -151,7 +156,7 @@ export function LearnIndex({ articles }: { articles: LearnArticleSummary[] }) {
   function showListTop() {
     const row = chipsRef.current;
     if (!compact || !row) return;
-    window.scrollTo({ top: row.getBoundingClientRect().top + window.scrollY - BAR_PADDING + 1, behavior: "instant" });
+    window.scrollTo({ top: row.getBoundingClientRect().top + window.scrollY - barLine() + 1, behavior: "instant" });
   }
 
   const closeOverlay = useCallback(() => {
@@ -164,7 +169,7 @@ export function LearnIndex({ articles }: { articles: LearnArticleSummary[] }) {
     setClosing(true);
   }, [activeArticle, closing]);
 
-  // In the Android app the article sheet has a handle and closes when dragged
+  // In the apps the article sheet has a handle and closes when dragged
   // down by its top. The web keeps the close button (and Escape).
   const { sheetRef, handleProps } = useSheetDrag({
     enabled: IS_NATIVE_APP,
@@ -173,6 +178,7 @@ export function LearnIndex({ articles }: { articles: LearnArticleSummary[] }) {
       return true;
     },
   });
+  useDialogFocus(sheetRef, activeArticle !== null && !closing);
 
   useEffect(() => {
     if (!activeArticle || closing) return;
@@ -367,6 +373,7 @@ export function LearnIndex({ articles }: { articles: LearnArticleSummary[] }) {
           />
           <div
             ref={sheetRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label={activeCopy.title}
@@ -378,7 +385,7 @@ export function LearnIndex({ articles }: { articles: LearnArticleSummary[] }) {
               }
             }}
             className={cn(
-              "sheet-dialog relative z-10 flex h-[90dvh] w-full flex-col overflow-hidden rounded-t-4xl bg-card shadow-2xl sm:max-w-xl desktop:h-auto desktop:max-h-[88vh] desktop:max-w-2xl desktop:rounded-3xl",
+              "sheet-dialog relative z-10 flex h-[90dvh] w-full flex-col overflow-hidden rounded-t-4xl bg-card shadow-2xl sm:max-w-xl desktop:h-auto desktop:max-h-[88vh] desktop:max-w-2xl desktop:rounded-3xl outline-none",
               closing ? "animate-sheet-down" : "animate-sheet-up",
             )}
           >

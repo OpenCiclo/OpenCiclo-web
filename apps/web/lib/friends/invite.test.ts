@@ -9,6 +9,7 @@ import { inviteCode, inviteLink, parseInvite } from "./invite";
 
 const SECRET = hexToBytes("a5".repeat(32));
 const FINGERPRINT = "AbCdEfGhIjKlMnOpQrStUv";
+const HYBRID = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCdE";
 
 describe("invites", () => {
   it("put the secret and the key fingerprint in the link's fragment, never in its path or query", () => {
@@ -31,6 +32,17 @@ describe("invites", () => {
       expect(bytesToHex(parsed!.secret)).toBe("a5".repeat(32));
       expect(parsed!.fingerprint).toBe(FINGERPRINT);
     }
+  });
+
+  it("say in the prefix whether the invite has an ML-KEM key, and never mix the two", () => {
+    expect(inviteCode(SECRET, FINGERPRINT)).toMatch(/^v1\./);
+    const code = inviteCode(SECRET, HYBRID);
+    expect(code).toMatch(/^v2\./);
+    expect(parseInvite(inviteLink("https://example.test", SECRET, HYBRID))).toEqual({ secret: SECRET, fingerprint: HYBRID });
+    // A v2 code cut down to a v1 fingerprint, or the other way round, is no code.
+    expect(parseInvite(code.replace(HYBRID, FINGERPRINT))).toBeNull();
+    expect(parseInvite(code.replace("v2.", "v1."))).toBeNull();
+    expect(parseInvite(inviteCode(SECRET, FINGERPRINT).replace("v1.", "v2."))).toBeNull();
   });
 
   it("refuse anything else, including a code without the fingerprint", () => {

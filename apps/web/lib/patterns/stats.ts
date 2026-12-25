@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { SYMPTOM_IDS, type Diary, type SymptomId } from "@/lib/diary";
-import { daysBetween } from "@/lib/forecast/math";
+import { cycleSegments, pregnancyStatus } from "@/lib/cycle/segments";
 import { cycleOverview, periodRuns, type CycleOverview } from "@/lib/cycle/phases";
-import { isSexEntry } from "@/lib/symptoms/catalog";
+import { isPregnancyEntry, isSexEntry } from "@/lib/symptoms/catalog";
 
 export type CompletedCycle = {
   start: string;
@@ -29,27 +29,37 @@ export type PatternStats = CycleOverview & {
   cycleLengthRange: { min: number; max: number } | null;
 };
 
+/** Completed cycles, without an interval that held a pregnancy (lib/cycle/segments.ts). */
 export function completedCycles(diary: Diary): CompletedCycle[] {
-  const starts = [...diary.periodStarts].sort();
-  const cycles: CompletedCycle[] = [];
-  for (let i = 0; i < starts.length - 1; i += 1) {
-    cycles.push({
-      start: starts[i],
-      end: starts[i + 1],
-      length: daysBetween(starts[i], starts[i + 1]),
-    });
-  }
-  return cycles;
+  return cycleSegments(diary.periodStarts, diary.pregnancies ?? [])
+    .filter((segment) => !segment.pregnancy)
+    .map((segment) => ({ start: segment.start, end: segment.next, length: segment.length }));
 }
 
-/** Everything logged with the symptom picker, sex entries included (`patternStats` splits them). */
+/**
+ * The start of the cycle that is open, or null: with no period logged, while a
+ * pregnancy goes on, and after one until her period comes back. Those days
+ * belong to no cycle, so Patterns draws no "now" row and counts none of them.
+ */
+export function openCycleStart(diary: Diary): string | null {
+  const status = pregnancyStatus(diary.periodStarts, diary.pregnancies ?? []);
+  if (status.kind === "active" || status.kind === "resuming") return null;
+  const starts = [...diary.periodStarts].sort();
+  return starts[starts.length - 1] ?? null;
+}
+
+/**
+ * Everything logged with the symptom picker, sex entries included (`patternStats`
+ * splits them), but never the "Pregnancy" group: those days hold no cycle, and
+ * an entry logged there belongs to pregnancy Patterns (lib/pregnancy/patterns.ts).
+ */
 export function recurringSymptoms(diary: Diary, lookback = 6): RecurringSymptom[] {
   const symptomIds: SymptomId[] = [
-    ...SYMPTOM_IDS,
+    ...SYMPTOM_IDS.filter((id) => !isPregnancyEntry(id)),
     ...diary.customSymptoms.map((item) => item.id),
   ];
   const cycles = completedCycles(diary).slice(-lookback);
-  const lastStart = diary.periodStarts[diary.periodStarts.length - 1];
+  const lastStart = openCycleStart(diary);
   const windows = [...cycles];
   if (lastStart && (windows.length === 0 || windows[windows.length - 1]?.start !== lastStart)) {
     windows.push({ start: lastStart, end: "9999-12-31", length: 0 });

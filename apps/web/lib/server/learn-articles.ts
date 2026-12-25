@@ -49,14 +49,10 @@ export async function loadLearnEditorPayload(slug: string): Promise<LearnEditorP
   }
   if (!isLearnSlug(slug)) return null;
 
-  let entry: CatalogDbEntry | null = null;
-  try {
-    const db = getDb();
-    const rows = await db.select().from(learnArticles).where(eq(learnArticles.slug, slug)).limit(1);
-    entry = rows[0] ? dbRowToCatalogEntry(rows[0]) : null;
-  } catch {
-    entry = null;
-  }
+  // A failed read must fail the page. Taken for "no row", it would open the
+  // shipped article, and saving that would replace the edited one.
+  const rows = await getDb().select().from(learnArticles).where(eq(learnArticles.slug, slug)).limit(1);
+  const entry: CatalogDbEntry | null = rows[0] ? dbRowToCatalogEntry(rows[0]) : null;
   const shipped = LEARN_ARTICLES.find((article) => article.slug === slug);
 
   if (entry) {

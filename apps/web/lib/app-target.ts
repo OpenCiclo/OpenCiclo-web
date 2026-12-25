@@ -37,6 +37,21 @@ export function apiUrl(path: string): string {
  */
 export const APP_VERSION_CODE = Number.parseInt(process.env.NEXT_PUBLIC_CICLO_VERSION_CODE ?? "", 10) || 0;
 
+/**
+ * What Settings shows as the version: "1.0.0 (1) · abc1234" in the apps
+ * (versionName, versionCode and commit), "web · abc1234" on the web (the commit it was
+ * built from, next.config.ts), "web" when the commit is unknown.
+ */
+export function appVersionLabel(): string {
+  const commit = process.env.NEXT_PUBLIC_CICLO_COMMIT ?? "";
+  if (IS_NATIVE_APP) {
+    const name = process.env.NEXT_PUBLIC_CICLO_VERSION_NAME ?? "";
+    const base = name ? `${name} (${APP_VERSION_CODE})` : String(APP_VERSION_CODE);
+    return commit ? `${base} · ${commit}` : base;
+  }
+  return commit ? `web · ${commit}` : "web";
+}
+
 /** The app's Google Play listing (appId in apps/mobile/capacitor.config.ts). Android opens it in the Play Store. */
 export const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.openciclo.app";
 
@@ -45,6 +60,14 @@ export const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com
  * the address holds an id Apple assigns then (https://apps.apple.com/app/id<number>).
  */
 export const APP_STORE_URL: string | null = null;
+
+/**
+ * Whether texts may speak of the iPhone app (the privacy policy,
+ * /delete-account, Help): in the app itself, and on the web once APP_STORE_URL
+ * is set. Set it before the app goes to review: Apple reads the policy on the
+ * website. PRIVACY_POLICY_UPDATED (lib/privacy/policy.ts) changes the same day.
+ */
+export const IOS_APP_SHOWN: boolean = IS_IOS_APP || APP_STORE_URL !== null;
 
 /** Where this build is updated from. Null on the web, and on iOS until APP_STORE_URL is set. */
 export const STORE_URL: string | null = IS_ANDROID_APP ? PLAY_STORE_URL : IS_IOS_APP ? APP_STORE_URL : null;

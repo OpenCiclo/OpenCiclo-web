@@ -29,8 +29,11 @@ On that database, run the SQL in:
 - `apps/web/drizzle/0006_rate_limit_hits.sql`
 - `apps/web/drizzle/0007_lookup_indexes.sql`
 - `apps/web/drizzle/0008_friends.sql`
+- `apps/web/drizzle/0009_feedback.sql`
+- `apps/web/drizzle/0010_pq_sign_in.sql`
+- `apps/web/drizzle/0011_feedback_ios.sql`
 
-Those files create accounts, ciphertext columns, sessions, the anonymous research pool, Learn CMS rows, and email confirmation pending. They do not create health columns. `0003` adds `verified_at` on existing mailboxes (set to `created_at`) so current accounts keep working. `0004` records one open (sign-in or app start) per account per UTC day so the console can count unique opens. It does not store email or diary contents. `0005` adds a version number to each diary, so a save made on top of an older copy (another device saved in between) is merged instead of overwriting it. `0006` adds a table of request counts per client, used to limit abuse of public endpoints. It stores keyed hashes (of the IP address, or of the account or email for per-account and per-address limits), never the values themselves, and the app deletes rows older than a day. `0007` adds two indexes (mailboxes by account, activity by day); nothing depends on them, so it can be applied before or after deploying.
+Those files create accounts, ciphertext columns, sessions, the anonymous research pool, Learn CMS rows, and email confirmation pending. They do not create health columns. `0003` adds `verified_at` on existing mailboxes (set to `created_at`) so current accounts keep working. `0004` records one open (sign-in or app start) per account per UTC day so the console can count unique opens. It does not store email or diary contents. `0005` adds a version number to each diary, so a save made on top of an older copy (another device saved in between) is merged instead of overwriting it. `0006` adds a table of request counts per client, used to limit abuse of public endpoints. It stores keyed hashes (of the IP address, or of the account or email for per-account and per-address limits), never the values themselves, and the app deletes rows older than a day. `0007` adds two indexes (mailboxes by account, activity by day); nothing depends on them, so it can be applied before or after deploying. `0009` adds the feedback people send from Settings: a type, the text, and an email only if they typed one; no account, no IP, deleted after 12 months. `0010` adds a column to accounts for the hash of a post-quantum public key; it is empty until the next sign-in. `0011` lets a feedback row say it came from the iPhone app.
 
 ### Change the schema of a live database
 
@@ -71,6 +74,7 @@ Optional:
 
 - `CONSOLE_EMAILS` — comma-separated operator emails for `/console`. Compared as HMAC against a **verified** mailbox.
 - `MIN_ANDROID_VERSION_CODE` — the oldest Android app build (its `versionCode`) the API still serves. Older builds get a 426 and ask the person to update. Leave it unset unless you publish the Android app.
+- `MIN_IOS_VERSION_CODE` — the same for the iPhone app (its build number).
 
 Do not put period dates, phrases, or AES keys in env vars or logs.
 
