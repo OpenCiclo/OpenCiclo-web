@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useId, useMemo, useState } from "react";
+import { useCallback, useId, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { IS_ANDROID_APP } from "@/lib/app-target";
@@ -70,7 +70,8 @@ export default function OnboardingPage() {
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const checkIndex = useMemo(() => (wallet ? 2 : 0), [wallet]);
+  // Which word to type back. Another one for each phrase, so the answer needs the whole phrase saved.
+  const [checkIndex, setCheckIndex] = useState(0);
   // The app can also keep the diary on the phone, with no account.
   const tooManySignupsMessage = IS_ANDROID_APP ? `${t.tooManySignups} ${t.tooManySignupsDevice}` : t.tooManySignups;
 
@@ -81,7 +82,10 @@ export default function OnboardingPage() {
   }
 
   function generate() {
-    setWallet(startOnboarding());
+    const created = startOnboarding();
+    setWallet(created);
+    setCheckIndex(Math.floor(Math.random() * created.mnemonic.split(" ").length));
+    setGuess("");
     setStep("show");
     setError(null);
   }
