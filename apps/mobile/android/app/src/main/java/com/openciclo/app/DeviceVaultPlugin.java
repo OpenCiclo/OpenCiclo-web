@@ -6,13 +6,19 @@ import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
+import android.database.Cursor;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.PersistableBundle;
+import android.provider.DocumentsContract;
+import android.provider.OpenableColumns;
 import android.security.keystore.KeyGenParameterSpec;
 import android.security.keystore.KeyPermanentlyInvalidatedException;
 import android.security.keystore.KeyProperties;
 import android.util.AtomicFile;
+import android.view.Window;
 import android.view.WindowManager;
 
 import androidx.activity.result.ActivityResult;
@@ -21,6 +27,8 @@ import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.fragment.app.FragmentActivity;
 
 import com.getcapacitor.JSObject;
@@ -103,9 +111,19 @@ public class DeviceVaultPlugin extends Plugin {
     private static final byte PHRASE_FORMAT_ALIAS = 2;
     private static final byte MODE_PLAIN = 0;
     private static final byte MODE_AUTH = 1;
+    // The page background of each theme (apps/web/lib/client/color-scheme.ts, checked by its test).
+    private static final String PAGE_LIGHT = "#f9fafb";
+    private static final String PAGE_DARK = "#101214";
     private static final int GCM_TAG_BITS = 128;
     private static final int AUTHENTICATORS =
         BiometricManager.Authenticators.BIOMETRIC_STRONG | BiometricManager.Authenticators.DEVICE_CREDENTIAL;
+
+    // The text of the export waiting for the "Save to" screen. Kept here, not in the saved call:
+    // Android keeps that call in the activity's saved state, which breaks the app past about 1 MB
+    // and would put a plaintext diary outside the app.
+    private volatile String exportToSave;
+    /** The appearance chosen in the app: "light", "dark" or "system". Null until the page says it. */
+    private String appearance;
 
     private interface CipherAction {
         void run(Cipher cipher) throws GeneralSecurityException, IOException;
@@ -530,19 +548,23 @@ public class DeviceVaultPlugin extends Plugin {
                 call.resolve(result);
                 return;
             }
-            ClipboardManager clipboard = ContextCompat.getSystemService(getContext(), ClipboardManager.class);
-            ClipDescription description = clipboard == null ? null : clipboard.getPrimaryClipDescription();
-            CharSequence label = description == null ? null : description.getLabel();
-            if (label != null && PHRASE_CLIP_LABEL.contentEquals(label)) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    clipboard.clearPrimaryClip();
-                } else {
-                    clipboard.setPrimaryClip(ClipData.newPlainText("", ""));
-                }
-            }
+            clearPhraseClip(getContext());
             result.put("checked", true);
             call.resolve(result);
         });
+    }
+
+    /** Empties the clipboard if it holds the phrase copied by copySensitive(). Needs the app in front (Android 10+). */
+    static void clearPhraseClip(Context context) {
+        ClipboardManager clipboard = ContextCompat.getSystemService(context, ClipboardManager.class);
+        ClipDescription description = clipboard == null ? null : clipboard.getPrimaryClipDescription();
+        CharSequence label = description == null ? null : description.getLabel();
+        if (label == null || !PHRASE_CLIP_LABEL.contentEquals(label)) return;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            clipboard.clearPrimaryClip();
+        } else {
+            clipboard.setPrimaryClip(ClipData.newPlainText("", ""));
+        }
     }
 
     /**
@@ -615,10 +637,13 @@ public class DeviceVaultPlugin extends Plugin {
     public void saveFile(PluginCall call) {
         String filename = call.getString("filename", "");
         String mimeType = call.getString("mimeType", "text/plain");
-        if (call.getString("data") == null || filename == null || !filename.matches("[A-Za-z0-9._-]{1,80}")) {
+        String data = call.getString("data");
+        if (data == null || filename == null || !filename.matches("[A-Za-z0-9._-]{1,80}")) {
             call.reject("Invalid file", "INVALID_ARGUMENT");
             return;
         }
+        call.getData().remove("data");
+        exportToSave = data;
         Intent create = new Intent(Intent.ACTION_CREATE_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
             .setType(mimeType)
@@ -627,12 +652,15 @@ public class DeviceVaultPlugin extends Plugin {
             startActivityForResult(call, create, "saveFileResult");
         } catch (RuntimeException e) {
             // No app on the device can show the screen.
+            exportToSave = null;
             call.reject("Could not open the save screen", "UNAVAILABLE");
         }
     }
 
     @ActivityCallback
     private void saveFileResult(PluginCall call, ActivityResult result) {
+        String data = exportToSave;
+        exportToSave = null;
         if (call == null) return;
         Intent chosen = result.getData();
         Uri uri = chosen == null ? null : chosen.getData();
@@ -642,18 +670,86 @@ public class DeviceVaultPlugin extends Plugin {
             call.resolve(cancelled);
             return;
         }
-        String data = call.getString("data");
-        // "wt": an existing file she chose to replace is cut to the new length.
-        try (OutputStream out = getContext().getContentResolver().openOutputStream(uri, "wt")) {
-            if (out == null || data == null) throw new IOException("no stream");
-            out.write(data.getBytes(StandardCharsets.UTF_8));
-            out.flush();
+        // Off the main thread: the place may be a slow one (Drive, a memory card).
+        execute(() -> {
+            if (data == null) {
+                // Android closed the app behind the "Save to" screen, and the text went with it.
+                if (isEmptyDocument(uri)) deleteDocument(uri);
+                call.reject("Could not save the file", "IO_ERROR");
+                return;
+            }
+            // "wt": an existing file she chose to replace is cut to the new length.
+            try (OutputStream out = getContext().getContentResolver().openOutputStream(uri, "wt")) {
+                if (out == null) throw new IOException("no stream");
+                out.write(data.getBytes(StandardCharsets.UTF_8));
+                out.flush();
+            } catch (IOException | RuntimeException e) {
+                // Half a backup looks like a whole one: leave none.
+                deleteDocument(uri);
+                call.reject("Could not save the file", "IO_ERROR");
+                return;
+            }
             JSObject done = new JSObject();
             done.put("saved", true);
             call.resolve(done);
-        } catch (IOException | RuntimeException e) {
-            call.reject("Could not save the file", "IO_ERROR");
+        });
+    }
+
+    /** Whether the document has nothing in it. False when its provider does not say. */
+    private boolean isEmptyDocument(Uri uri) {
+        String[] size = {OpenableColumns.SIZE};
+        try (Cursor cursor = getContext().getContentResolver().query(uri, size, null, null, null)) {
+            return cursor != null && cursor.moveToFirst() && !cursor.isNull(0) && cursor.getLong(0) == 0;
+        } catch (RuntimeException e) {
+            return false;
         }
+    }
+
+    private void deleteDocument(Uri uri) {
+        try {
+            DocumentsContract.deleteDocument(getContext().getContentResolver(), uri);
+        } catch (FileNotFoundException | RuntimeException e) {
+            // The provider does not let it be deleted. The person was told the save failed.
+        }
+    }
+
+    /**
+     * The colors of the system bars follow the appearance chosen in the app, which may not be the
+     * phone's. The strips behind the bars get the page's own background, so they join it.
+     */
+    @PluginMethod
+    public void setAppearance(PluginCall call) {
+        String scheme = call.getString("scheme", "system");
+        getActivity().runOnUiThread(() -> {
+            appearance = scheme;
+            applyAppearance();
+            call.resolve();
+        });
+    }
+
+    @Override
+    protected void handleOnConfigurationChanged(Configuration newConfig) {
+        super.handleOnConfigurationChanged(newConfig);
+        // Capacitor's SystemBars plugin repaints the bars for the phone's theme on the same event.
+        // Posted, so this runs after it.
+        getActivity().getWindow().getDecorView().post(this::applyAppearance);
+    }
+
+    @SuppressWarnings("deprecation") // The bar colors: Android 15+ ignores them and shows the strips behind the bars.
+    private void applyAppearance() {
+        if (appearance == null) return;
+        int night = getContext().getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        boolean dark = "dark".equals(appearance) || (!"light".equals(appearance) && night == Configuration.UI_MODE_NIGHT_YES);
+        Window window = getActivity().getWindow();
+        int background = Color.parseColor(dark ? PAGE_DARK : PAGE_LIGHT);
+        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(window, window.getDecorView());
+        bars.setAppearanceLightStatusBars(!dark);
+        bars.setAppearanceLightNavigationBars(!dark);
+        window.getDecorView().setBackgroundColor(background);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) return;
+        window.setStatusBarColor(background);
+        // Before Android 8 the navigation buttons are always white.
+        if (dark || Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) window.setNavigationBarColor(background);
     }
 
     /** `onFailure` (may be null) runs when the check or `onAuthorized` fails, before the call is rejected. */
@@ -661,12 +757,20 @@ public class DeviceVaultPlugin extends Plugin {
         String title = call.getString("title", "Ciclo");
         String subtitle = call.getString("subtitle");
         getActivity().runOnUiThread(() -> {
+            FragmentActivity activity = (FragmentActivity) getActivity();
+            // Sent to the background just now: BiometricPrompt would drop the request without
+            // a word, and the lock screen would wait for ever.
+            if (activity.isFinishing() || activity.getSupportFragmentManager().isStateSaved()) {
+                if (onFailure != null) onFailure.run();
+                call.reject("Authentication did not start", "AUTH_CANCELED");
+                return;
+            }
             BiometricPrompt.PromptInfo.Builder info = new BiometricPrompt.PromptInfo.Builder()
                 .setTitle(title)
                 .setAllowedAuthenticators(AUTHENTICATORS);
             if (subtitle != null) info.setSubtitle(subtitle);
             BiometricPrompt prompt = new BiometricPrompt(
-                (FragmentActivity) getActivity(),
+                activity,
                 ContextCompat.getMainExecutor(getContext()),
                 new BiometricPrompt.AuthenticationCallback() {
                     @Override

@@ -10,7 +10,7 @@ import { PregnancyFlowsProvider } from "@/components/pregnancy/pregnancy-flows";
 import { ThemeClass } from "@/components/theme-class";
 import { API_BASE } from "@/lib/app-target";
 import { bootSplashScript } from "@/lib/brand/boot-splash-script";
-import { themeBootScript } from "@/lib/client/color-scheme";
+import { THEME_COLOR_LIGHT, themeBootScript } from "@/lib/client/color-scheme";
 import { localeBootScript } from "@/lib/client/initial-locale";
 import { webviewGuardScript } from "@/lib/webview-update-page";
 import { fraunces, nunito } from "./fonts";
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f7f7f8",
+  themeColor: THEME_COLOR_LIGHT,
   width: "device-width",
   initialScale: 1,
 };
