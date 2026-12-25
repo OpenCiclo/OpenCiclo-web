@@ -22,7 +22,8 @@ import {
 } from "@/lib/client/api";
 import { MAX_VAULT_CIPHERTEXT_LENGTH } from "@/lib/server/vault-limits";
 import { retryAfterSignInOnce } from "@/lib/client/vault-sync";
-import { createWallet } from "@/lib/crypto/wallet";
+import { parsePqProof, verifyPqChallenge } from "@/lib/crypto/pq-sign";
+import { createWallet, verifyChallenge } from "@/lib/crypto/wallet";
 
 // The account a request names (x-ciclo-account): a wallet’s public-key hash.
 const ACCOUNT = "ab".repeat(32);
@@ -59,6 +60,17 @@ describe("loginWithWallet", () => {
     expect(created).toBe(true);
     const body = JSON.parse(String(fetchMock.mock.calls[1][1]?.body));
     expect(body).toMatchObject({ ciphertext: "00ff", nonceVault: "0a0b", schemaVersion: 6 });
+  });
+
+  it("signs the challenge with both keys, as the host checks them", async () => {
+    const fetchMock = stubHost(Response.json({ ok: true, created: false }));
+    const wallet = createWallet();
+    await loginWithWallet(wallet);
+    const body = JSON.parse(String(fetchMock.mock.calls[1][1]?.body));
+    expect(verifyChallenge(body.pubkey, wallet.pubkeyHash, "a1b2c3d4", body.signature)).toBe(true);
+    const proof = parsePqProof(body.pqPubkey, body.pqSignature);
+    expect(proof && verifyPqChallenge(proof, wallet.pubkeyHash, "a1b2c3d4")).toBe(true);
+    expect(proof && verifyPqChallenge(proof, wallet.pubkeyHash, "a1b2c3d5")).toBe(false);
   });
 });
 

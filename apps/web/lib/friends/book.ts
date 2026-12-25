@@ -14,7 +14,7 @@
 import { isIsoDate } from "@/lib/diary";
 import { randomId, type PairRole } from "@/lib/friends/crypto";
 import { daysBetween } from "@/lib/forecast/math";
-import { BOX_TTL_DAYS, MAX_FRIENDS, MAX_NAME_LENGTH, MAX_NOTE_LENGTH, MAX_PENDING_INVITES } from "@/lib/friends/limits";
+import { BOX_TTL_DAYS, MAX_FRIENDS, MAX_NAME_LENGTH, MAX_NOTE_LENGTH, MAX_PENDING_INVITES, MAX_WAITING_ANSWERS } from "@/lib/friends/limits";
 import { cleanText, type FriendNote, type ShareChoices } from "@/lib/friends/payload";
 
 export const FRIEND_BOOK_FORMAT = 1;
@@ -43,9 +43,10 @@ export type Friend = {
    * Joiner side, while "waiting": the invite secret S and the public half of
    * this device's exchange key, to write the handshake box again if the first
    * write was lost (K is already in `key`). Dropped once the inviter's status
-   * arrives.
+   * arrives. `kem`: the ML-KEM ciphertext for the inviter (absent when the
+   * invite had no ML-KEM key).
    */
-  handshake?: { secret: string; pub: string };
+  handshake?: { secret: string; pub: string; kem?: string };
 };
 
 export type PendingInvite = {
@@ -55,6 +56,13 @@ export type PendingInvite = {
   key: string;
   pub: string;
   createdAt: string;
+  /**
+   * The fingerprint its link carries (hybridFingerprint), for an invite with an
+   * ML-KEM key. Absent: a `v1` link. A build from before this field drops it
+   * when it saves the book: the waiting link is then shown as `v1`, and the
+   * `v2` one already sent still works (the ML-KEM key is not stored here).
+   */
+  fp?: string;
 };
 
 export type FriendBook = {
@@ -85,8 +93,9 @@ export class NewerFriendBookError extends Error {
   }
 }
 
+/** `waiting`: too many accepted invites whose sender has not opened Ciclo since. */
 export class FriendBookFullError extends Error {
-  constructor() {
+  constructor(public readonly reason: "friends" | "waiting" = "friends") {
     super("Too many friends or invites");
     this.name = "FriendBookFullError";
   }
@@ -108,7 +117,7 @@ export function newFriendBook(name: string): FriendBook {
 
 export function addInvite(
   book: FriendBook,
-  invite: { secret: string; key: string; pub: string },
+  invite: { secret: string; key: string; pub: string; fp?: string },
   today: string,
 ): FriendBook {
   if (book.invites.some((pending) => pending.secret === invite.secret)) return book;
@@ -142,6 +151,9 @@ export function addFriend(
   const invites = fromInvite ? book.invites.filter((invite) => invite.secret !== fromInvite) : book.invites;
   if (book.friends.some((entry) => entry.key === friend.key)) return { ...book, invites };
   if (book.friends.length >= MAX_FRIENDS) throw new FriendBookFullError();
+  if (friend.handshake?.kem && book.friends.filter((entry) => entry.handshake?.kem).length >= MAX_WAITING_ANSWERS) {
+    throw new FriendBookFullError("waiting");
+  }
   const entry: Friend = { ...friend, id: randomId(), name: cleanText(friend.name, MAX_NAME_LENGTH), paused: false };
   return { ...book, invites, friends: [...book.friends, entry] };
 }
@@ -208,6 +220,7 @@ const ID = /^[0-9a-f]{32}$/;
 const PREGNANCY = /^[0-9a-f]{16,64}$/;
 const KEY = /^[A-Za-z0-9_-]{43}$/;
 const PUBLIC_KEY = /^[A-Za-z0-9_-]{87}$/;
+const KEM_CIPHERTEXT = /^[A-Za-z0-9_-]{1451}$/;
 const PRIVATE_KEY = /^[A-Za-z0-9_-]{100,400}$/;
 
 function parseFriend(value: unknown): Friend | null {
@@ -225,6 +238,10 @@ function parseFriend(value: unknown): Friend | null {
     if (!isObject(handshake) || typeof handshake.secret !== "string" || !KEY.test(handshake.secret)) return null;
     if (typeof handshake.pub !== "string" || !PUBLIC_KEY.test(handshake.pub)) return null;
     friend.handshake = { secret: handshake.secret, pub: handshake.pub };
+    if (handshake.kem !== undefined) {
+      if (typeof handshake.kem !== "string" || !KEM_CIPHERTEXT.test(handshake.kem)) return null;
+      friend.handshake.kem = handshake.kem;
+    }
   }
   return friend;
 }
@@ -235,7 +252,12 @@ function parseInvite(value: unknown): PendingInvite | null {
   }
   if (typeof value.key !== "string" || !PRIVATE_KEY.test(value.key)) return null;
   if (typeof value.pub !== "string" || !PUBLIC_KEY.test(value.pub)) return null;
-  return { secret: value.secret, key: value.key, pub: value.pub, createdAt: value.createdAt };
+  const invite: PendingInvite = { secret: value.secret, key: value.key, pub: value.pub, createdAt: value.createdAt };
+  if (value.fp !== undefined) {
+    if (typeof value.fp !== "string" || !KEY.test(value.fp)) return null;
+    invite.fp = value.fp;
+  }
+  return invite;
 }
 
 /** A book read from the host. Throws NewerFriendBookError for a newer format, Error when damaged. */

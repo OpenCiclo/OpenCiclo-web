@@ -87,7 +87,7 @@ import {
 import { mergeDiaryEdits } from "@/lib/diary-merge";
 import { FRIENDS_AVAILABLE, VISUAL_SEASONS_AVAILABLE } from "@/lib/features";
 import { retryingFriendsApi, type SessionRun } from "@/lib/client/friends-api";
-import { leaveFriends } from "@/lib/client/friends-sync";
+import { friendsSessionFor, leaveFriends } from "@/lib/client/friends-sync";
 import { type Locale, type Messages } from "@/lib/i18n";
 import { initialLocale } from "@/lib/client/initial-locale";
 import { loadLocale, messagesFor } from "@/lib/locales/registry";
@@ -1459,7 +1459,7 @@ export function CicloProvider({ children }: { children: React.ReactNode }) {
             deleteHosted: async (baseVersion) => {
               // Right before the account goes, tell friends (best effort).
               if (FRIENDS_AVAILABLE) {
-                const session = { api: retryingFriendsApi(deleteSession), account: wallet.pubkeyHash, friendsKey: wallet.friendsKey };
+                const session = friendsSessionFor(wallet, retryingFriendsApi(deleteSession));
                 await leaveFriends(session, todayInSavedZone()).catch(() => undefined);
               }
               return deleteSession((account) => deleteAccount(account, baseVersion));
@@ -1599,11 +1599,7 @@ export function CicloProvider({ children }: { children: React.ReactNode }) {
   const leaveFriendsFirst = useCallback(
     async (who: Wallet) => {
       if (!FRIENDS_AVAILABLE) return;
-      const session = {
-        api: retryingFriendsApi((call) => liveSessionRetry(who)(call)),
-        account: who.pubkeyHash,
-        friendsKey: who.friendsKey,
-      };
+      const session = friendsSessionFor(who, retryingFriendsApi((call) => liveSessionRetry(who)(call)));
       await leaveFriends(session, todayInSavedZone()).catch(() => undefined);
     },
     [liveSessionRetry],

@@ -75,7 +75,7 @@ export default function FriendsPage() {
   function errorText(cause: unknown): string {
     if (cause instanceof InviteNotFoundError || cause instanceof InviteUsedError) return t.friendsInviteInvalid;
     if (cause instanceof OwnInviteError) return t.friendsInviteOwn;
-    if (cause instanceof FriendBookFullError) return t.friendsFull;
+    if (cause instanceof FriendBookFullError) return cause.reason === "waiting" ? t.friendsFullWaiting : t.friendsFull;
     return t.friendsLoadFailed;
   }
 

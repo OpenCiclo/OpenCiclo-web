@@ -16,6 +16,7 @@ import {
   publishStatus,
   readInvite as readInviteCall,
   refreshFriends,
+  friendsSessionFor,
   removeFriendAndTell,
   revokeInvite as revokeInviteCall,
   statusFingerprint,
@@ -94,7 +95,7 @@ export function FriendsProvider({ children }: { children: ReactNode }) {
   const friendsSession = useMemo<FriendsSession | null>(
     () =>
       friendsRun && wallet
-        ? { api: retryingFriendsApi(friendsRun), account: wallet.pubkeyHash, friendsKey: wallet.friendsKey }
+        ? friendsSessionFor(wallet, retryingFriendsApi(friendsRun))
         : null,
     [friendsRun, wallet],
   );

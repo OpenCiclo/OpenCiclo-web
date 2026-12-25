@@ -489,6 +489,7 @@ const locale: LocaleModule = {
     friendsLoadFailed: "Ezin izan da Lagunak kargatu.",
     friendsNewer: "Zure lagun-zerrenda Cicloren bertsio berriago batekin gorde da. Eguneratu aplikazioa aldatzeko.",
     friendsFull: "20 lagun eta 5 gonbidapen irekiren mugara iritsi zara.",
+    friendsFullWaiting: "Dagoeneko 10 gonbidapen onartu dituzu, eta zain daude oraindik. Beste bat onartu ahal izango duzu lagun horietako batek Ciclo irekitzen duenean.",
     friendsTabSetting: "Erakutsi Lagunak fitxa",
     friendsEstimatesNote: "Faseak pertsona bakoitzaren erregistroetatik ateratako estimazioak dira, ez datu medikoak.",
     friendsRefresh: "Freskatu",
@@ -1108,6 +1109,32 @@ const locale: LocaleModule = {
           body: "Deskargatu zure egunerokoa JSON edo CSV formatuan, edo ezabatu osorik hala erabakitzen duzunean.",
         },
       ],
+    },
+    quantum: {
+      eyebrow: "Zifratze postkuantikoa",
+      title: "Ordenagailu kuantikoetarako prest.",
+      body:
+        "Behar bezain handia den ordenagailu kuantiko batek gaur egun Internetek erabiltzen duen zifratzearen zati bat hauts lezake, eta norbaitek orain kopiatzen duena orduan ireki liteke. Ciclok dagoeneko erabiltzen ditu NISTek, Estatu Batuetako estandarren institutuak, horri eusteko argitaratu dituen algoritmoak.",
+      parts: {
+        diary: {
+          title: "Zure egunerokoa",
+          body: "Zure gailuan zifratzen da AES-256rekin gorde aurretik. Ez da ezagutzen hura hausten duen erasorik, ezta ordenagailu kuantiko batekin ere.",
+        },
+        signIn: {
+          title: "Zure sarrera",
+          body: "Zure gailuak bi gakorekin sinatzen du, bata klasikoa eta bestea postkuantikoa. Biak dagoeneko duzun gakotik ateratzen dira: ez dago ezer berririk gorde beharrik.",
+        },
+        friends: {
+          title: "Lagunak",
+          body: "Gonbidapen berri bakoitzak bi gako-truke konbinatzen ditu. Partekatzen duzunak babestuta jarraitzen du bietako batek eusten dion bitartean.",
+        },
+        connection: {
+          title: "Konexioa",
+          body: "Zure nabigatzaileak onartzen badu, Ciclorekiko konexioak ere gako-truke postkuantikoa erabiltzen du.",
+        },
+      },
+      note: "Ez dago sistema perfekturik: zure 12 hitzak edo pasahitza dituenak zure egunerokoa ireki dezake. Kode guztia irekia da, beraz, edonork egiazta dezake.",
+      link: "Nola funtzionatzen duen, xehetasunez",
     },
     how: {
       eyebrow: "Nola dabilen",

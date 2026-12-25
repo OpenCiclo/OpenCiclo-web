@@ -18,6 +18,8 @@ const locale: LocaleModule = {
     friendsSharePregnancyHint:
       "Les teues amigues veuen en quina setmana estàs i res més de l’embaràs. Per a comptar les setmanes, els seus telèfons reben la teua data probable de part. Es deixa de compartir quan l’embaràs acaba o quan ho desactives.",
     friendsSharePregnancyChoice: "La meua setmana d’embaràs",
+    friendsFullWaiting:
+      "Ja has acceptat 10 invitacions que encara esperen. En podràs acceptar una altra quan alguna d'estes amigues òbriga Ciclo.",
     moonToday: "Hui, {phase} · {percent} %",
     patternsIntroToday: "Hui · dia {day} del teu cicle",
     patternsIntroNext: "La regla t'arribarà cap al {date}, d'ací a {days}.",
@@ -412,6 +414,32 @@ const locale: LocaleModule = {
           body: "Baixa el teu diari en JSON o CSV, o esborra'l del tot quan ho decidisques.",
         },
       ],
+    },
+    quantum: {
+      eyebrow: "Xifratge postquàntic",
+      title: "Preparat per als ordinadors quàntics.",
+      body:
+        "Un ordinador quàntic prou gran podria trencar part del xifratge que hui usa Internet, i el que algú copie ara es podria obrir llavors. Ciclo ja usa els algorismes que el NIST, l'institut d'estàndards dels Estats Units, ha publicat per a resistir-ho.",
+      parts: {
+        diary: {
+          title: "El teu diari",
+          body: "Es xifra en el teu dispositiu amb AES-256 abans de guardar-se. No es coneix cap atac que el trenque, ni tan sols amb un ordinador quàntic.",
+        },
+        signIn: {
+          title: "La teua entrada",
+          body: "El teu dispositiu firma amb dos claus, una de clàssica i una de postquàntica. Les dos ixen de la clau que ja tens: no hi ha res de nou per a guardar.",
+        },
+        friends: {
+          title: "Amigues",
+          body: "Cada invitació nova combina dos intercanvis de claus. El que compartixes continua protegit mentres en resistisca un dels dos.",
+        },
+        connection: {
+          title: "La connexió",
+          body: "Si el teu navegador ho permet, la connexió amb Ciclo també usa un intercanvi de claus postquàntic.",
+        },
+      },
+      note: "Cap sistema és perfecte: qui tinga les teues 12 paraules o la teua contrasenya pot obrir el teu diari. Tot el codi és obert, així que qualsevol persona ho pot comprovar.",
+      link: "Com funciona, en detall",
     },
     how: {
       ...ca.marketing.how,

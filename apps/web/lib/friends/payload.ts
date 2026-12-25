@@ -18,7 +18,7 @@ import { cycleOverview, type CyclePhase, type PhaseSource } from "@/lib/cycle/ph
 import { cycleTimeline } from "@/lib/cycle/phase-timeline";
 import { isIsoDate, type Diary } from "@/lib/diary";
 import { daysBetween } from "@/lib/forecast/math";
-import { isExchangePublicKey } from "@/lib/friends/crypto";
+import { isExchangePublicKey, isKemCiphertext, isKemPublicKey } from "@/lib/friends/crypto";
 import { MAX_NAME_LENGTH, MAX_NOTE_LENGTH } from "@/lib/friends/limits";
 import {
   PREGNANCY_DAYS,
@@ -37,11 +37,27 @@ export type ShareChoices = { day: boolean; expected: boolean };
 
 export type FriendNote = { text: string; date: string };
 
-/** The invite box: who invites, and the public half of the invite's exchange key. */
-export type InviteMessage = { t: "invite"; v: number; selfId: string; name: string; at: string; pub: string };
+/**
+ * The invite box: who invites, and the public halves of the invite's keys.
+ * `kem` (ML-KEM-768) is absent from invites made by a build from before it.
+ */
+export type InviteMessage = { t: "invite"; v: number; selfId: string; name: string; at: string; pub: string; kem?: string };
 
-/** The handshake box: the joiner's answer, with the public half of its exchange key. */
-export type HandshakeMessage = { t: "handshake"; v: number; selfId: string; name: string; at: string; pub: string };
+/**
+ * The handshake box: the joiner's answer, with the public half of its exchange
+ * key. "handshake-pq" also carries the ML-KEM ciphertext. It has a name of its
+ * own so that a build from before ML-KEM ignores it: read as a plain
+ * "handshake", it would end in another pair key and a friendship that never works.
+ */
+export type HandshakeMessage = {
+  t: "handshake" | "handshake-pq";
+  v: number;
+  selfId: string;
+  name: string;
+  at: string;
+  pub: string;
+  kem?: string;
+};
 
 export type StatusCycle = { start: string; next: string; bleed: number };
 
@@ -278,14 +294,25 @@ export function parseInviteMessage(value: unknown): InviteMessage | null {
   if (!isObject(value) || value.t !== "invite" || !isVersion(value.v)) return null;
   if (!isHexId(value.selfId) || !isName(value.name) || !isDate(value.at)) return null;
   if (!isExchangePublicKey(value.pub)) return null;
-  return { t: "invite", v: value.v as number, selfId: value.selfId, name: value.name, at: value.at, pub: value.pub };
+  if (value.kem !== undefined && !isKemPublicKey(value.kem)) return null;
+  const message: InviteMessage = {
+    t: "invite",
+    v: value.v as number,
+    selfId: value.selfId,
+    name: value.name,
+    at: value.at,
+    pub: value.pub,
+  };
+  return value.kem === undefined ? message : { ...message, kem: value.kem };
 }
 
 export function parseHandshakeMessage(value: unknown): HandshakeMessage | null {
-  if (!isObject(value) || value.t !== "handshake" || !isVersion(value.v)) return null;
+  if (!isObject(value) || (value.t !== "handshake" && value.t !== "handshake-pq") || !isVersion(value.v)) return null;
   if (!isHexId(value.selfId) || !isName(value.name) || !isDate(value.at)) return null;
   if (!isExchangePublicKey(value.pub)) return null;
-  return { t: "handshake", v: value.v as number, selfId: value.selfId, name: value.name, at: value.at, pub: value.pub };
+  const message = { v: value.v as number, selfId: value.selfId, name: value.name, at: value.at, pub: value.pub };
+  if (value.t === "handshake") return { t: "handshake", ...message };
+  return isKemCiphertext(value.kem) ? { t: "handshake-pq", ...message, kem: value.kem } : null;
 }
 
 function parseCycle(value: unknown): StatusCycle | null | undefined {

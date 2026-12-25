@@ -492,6 +492,7 @@ const locale: LocaleModule = {
     friendsLoadFailed: "Impossible de charger Amies.",
     friendsNewer: "Ta liste d’amies a été enregistrée par une version plus récente de Ciclo. Mets l’app à jour pour la modifier.",
     friendsFull: "Tu as atteint la limite de 20 amies et 5 invitations ouvertes.",
+    friendsFullWaiting: "Tu as déjà accepté 10 invitations encore en attente. Tu pourras en accepter une autre quand l’une de ces amies ouvrira Ciclo.",
     friendsTabSetting: "Afficher l’onglet Amies",
     friendsEstimatesNote: "Les phases sont des estimations tirées des notes de chacune, pas des faits médicaux.",
     friendsRefresh: "Actualiser",
@@ -1119,6 +1120,32 @@ const locale: LocaleModule = {
           body: "Télécharge ton journal en JSON ou en CSV, ou supprime-le entièrement quand tu le décides.",
         },
       ],
+    },
+    quantum: {
+      eyebrow: "Chiffrement post-quantique",
+      title: "Prêt pour les ordinateurs quantiques.",
+      body:
+        "Un ordinateur quantique assez puissant pourrait casser une partie du chiffrement qu’Internet utilise aujourd’hui, et ce que quelqu’un copie maintenant pourrait être ouvert plus tard. Ciclo utilise déjà les algorithmes que le NIST, l’institut de normalisation américain, a publiés pour y résister.",
+      parts: {
+        diary: {
+          title: "Ton journal",
+          body: "Il est chiffré sur ton appareil avec AES-256 avant d’être enregistré. Aucune attaque connue ne le casse, même avec un ordinateur quantique.",
+        },
+        signIn: {
+          title: "Ta connexion au compte",
+          body: "Ton appareil signe avec deux clés, une classique et une post-quantique. Les deux viennent de la clé que tu as déjà : rien de nouveau à conserver.",
+        },
+        friends: {
+          title: "Amies",
+          body: "Chaque nouvelle invitation combine deux échanges de clés. Ce que tu partages reste protégé tant que l’un des deux résiste.",
+        },
+        connection: {
+          title: "La liaison avec Ciclo",
+          body: "Si ton navigateur le permet, la liaison avec Ciclo utilise aussi un échange de clés post-quantique.",
+        },
+      },
+      note: "Aucun système n’est parfait : toute personne qui a tes 12 mots ou ton mot de passe peut ouvrir ton journal. Tout le code est ouvert, chacun peut donc le vérifier.",
+      link: "Comment ça marche, en détail",
     },
     how: {
       eyebrow: "Comment ça marche",

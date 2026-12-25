@@ -38,6 +38,12 @@ export const MAX_BOX_DELETE = 50;
 
 export const MAX_FRIENDS = 20;
 export const MAX_PENDING_INVITES = 5;
+/**
+ * Most invites accepted and not yet completed by the other side. Each keeps its
+ * ML-KEM ciphertext (about 1.5 KB) in the friend book until then; with this cap
+ * a full book still fits in MAX_BOOK_PLAINTEXT_BYTES (book.test.ts checks).
+ */
+export const MAX_WAITING_ANSWERS = 10;
 export const MAX_NAME_LENGTH = 40;
 export const MAX_NOTE_LENGTH = 140;
 

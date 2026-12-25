@@ -7,6 +7,7 @@ export const MARKETING_LINKS = {
   app: "/app",
   learn: "/learn",
   docs: "/help",
+  postQuantum: "/help/post-quantum",
   privacy: "/privacy",
   contact: "/contact",
   github: "https://github.com/OpenCiclo/OpenCiclo-web",

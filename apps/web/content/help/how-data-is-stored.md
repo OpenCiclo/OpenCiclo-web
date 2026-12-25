@@ -42,12 +42,12 @@ When you come back to Ciclo (or the connection comes back), it checks for a newe
 
 ## What the server does store
 
-- **Account identity** — a public key hash, not your phrase.
+- **Account identity** — your public key and its hash, and the hash of your post-quantum public key. Not your phrase.
 - **Diary ciphertext** — unreadable without the device key.
 - **Email accounts only** — an HMAC of your email, plus a copy of the phrase **wrapped with your password**. The plaintext email is never stored. Signup writes a short-lived `mailbox_pending` row and emails a hashed 6-digit code; the mailbox row is created only after that code is confirmed (`verified_at`). Email alone cannot unwrap the kit.
 - **Optional research rows** — cycle lengths as whole numbers, with a random pool id. No link from your account to that id.
 
-The password never leaves the browser in the clear. Login is a short-lived cryptographic challenge: you prove you still hold the key.
+The password never leaves the browser in the clear. Login is a short-lived cryptographic challenge: you prove you still hold the key, with two signatures, one of them post-quantum (see [Post-quantum encryption](/help/post-quantum)).
 
 ## What does not leave the device
 

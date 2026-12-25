@@ -490,6 +490,7 @@ const locale: LocaleModule = {
     friendsLoadFailed: "Freundinnen konnte nicht geladen werden.",
     friendsNewer: "Deine Freundinnenliste wurde von einer neueren Version von Ciclo gespeichert. Aktualisiere die App, um sie zu ändern.",
     friendsFull: "Du hast das Limit von 20 Freundinnen und 5 offenen Einladungen erreicht.",
+    friendsFullWaiting: "Du hast bereits 10 Einladungen angenommen, die noch warten. Du kannst eine weitere annehmen, sobald eine dieser Freundinnen Ciclo öffnet.",
     friendsTabSetting: "Tab Freundinnen anzeigen",
     friendsEstimatesNote: "Phasen sind Schätzungen aus den eigenen Einträgen jeder Person, keine medizinischen Tatsachen.",
     friendsRefresh: "Aktualisieren",
@@ -1116,6 +1117,32 @@ const locale: LocaleModule = {
           body: "Lade dein Tagebuch als JSON oder CSV herunter oder lösche es vollständig, wann immer du willst.",
         },
       ],
+    },
+    quantum: {
+      eyebrow: "Post-Quanten-Verschlüsselung",
+      title: "Bereit für Quantencomputer.",
+      body:
+        "Ein ausreichend großer Quantencomputer könnte einen Teil der Verschlüsselung brechen, die das Internet heute nutzt, und was jemand jetzt kopiert, ließe sich dann öffnen. Ciclo nutzt schon jetzt die Algorithmen, die das NIST, das US-Institut für Standards, dagegen veröffentlicht hat.",
+      parts: {
+        diary: {
+          title: "Dein Tagebuch",
+          body: "Es wird auf deinem Gerät mit AES-256 verschlüsselt, bevor es gespeichert wird. Kein bekannter Angriff bricht es, auch nicht mit einem Quantencomputer.",
+        },
+        signIn: {
+          title: "Deine Anmeldung",
+          body: "Dein Gerät unterschreibt mit zwei Schlüsseln, einem klassischen und einem Post-Quanten-Schlüssel. Beide stammen aus dem Schlüssel, den du schon hast: Du musst nichts Neues aufbewahren.",
+        },
+        friends: {
+          title: "Freundinnen",
+          body: "Jede neue Einladung kombiniert zwei Schlüsselaustausche. Was du teilst, bleibt geschützt, solange einer der beiden hält.",
+        },
+        connection: {
+          title: "Die Verbindung",
+          body: "Wenn dein Browser es unterstützt, nutzt auch die Verbindung zu Ciclo einen Post-Quanten-Schlüsselaustausch.",
+        },
+      },
+      note: "Kein System ist perfekt: Wer deine 12 Wörter oder dein Passwort hat, kann dein Tagebuch öffnen. Der gesamte Code ist offen, alle können es also nachprüfen.",
+      link: "Wie es funktioniert, im Detail",
     },
     how: {
       eyebrow: "So funktioniert’s",

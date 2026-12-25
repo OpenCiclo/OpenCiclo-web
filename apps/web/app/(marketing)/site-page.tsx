@@ -12,15 +12,17 @@ import {
   Download,
   EyeOff,
   FileText,
+  Globe,
   KeyRound,
   Lock,
   MessageCircle,
   ShieldCheck,
+  UsersRound,
 } from "lucide-react";
 
 import { useCiclo } from "@/lib/client/ciclo-context";
 import { marketingCopy } from "@/lib/marketing/locale";
-import { MARKETING_LINKS } from "@/lib/marketing/copy";
+import { MARKETING_LINKS, type QuantumPart } from "@/lib/marketing/copy";
 import { articleCopy, articleLang, type LearnArticleSummary } from "@/lib/learn/articles";
 import { Reveal } from "@/components/marketing/reveal";
 import { AppDemo } from "@/components/marketing/app-demo";
@@ -41,6 +43,14 @@ const ICONS: Record<string, IconComponent> = {
   "book-open": BookOpen as IconComponent,
   "message-circle": MessageCircle as IconComponent,
 };
+
+/** The post-quantum section's rows. The algorithms are names: the same in every language. */
+const QUANTUM_PARTS: { key: QuantumPart; icon: IconComponent; algorithms: string }[] = [
+  { key: "diary", icon: Lock as IconComponent, algorithms: "AES-256-GCM" },
+  { key: "signIn", icon: KeyRound as IconComponent, algorithms: "Ed25519 + ML-DSA-65" },
+  { key: "friends", icon: UsersRound as IconComponent, algorithms: "P-256 + ML-KEM-768" },
+  { key: "connection", icon: Globe as IconComponent, algorithms: "X25519 + ML-KEM-768" },
+];
 
 export function SitePage({ featured, renderedOn }: { featured: LearnArticleSummary[]; renderedOn: string }) {
   const { locale } = useCiclo();
@@ -128,6 +138,45 @@ export function SitePage({ featured, renderedOn }: { featured: LearnArticleSumma
               );
             })}
           </div>
+        </div>
+      </section>
+
+      {/* Post-quantum encryption */}
+      <section id="postcuantico" className="scroll-mt-20 border-y border-border/60 bg-secondary/30">
+        <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-16 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:py-24">
+          <Reveal>
+            <p className="text-xs font-semibold tracking-wide text-primary uppercase">{copy.quantum.eyebrow}</p>
+            <h2 className="mt-3 font-serif text-3xl tracking-tight text-balance sm:text-4xl">{copy.quantum.title}</h2>
+            <p className="mt-4 text-base leading-relaxed text-pretty text-muted-foreground">{copy.quantum.body}</p>
+            <Link
+              href={MARKETING_LINKS.postQuantum}
+              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-primary/80"
+            >
+              {copy.quantum.link}
+              <ArrowRight className="size-4" />
+            </Link>
+          </Reveal>
+          <Reveal delay={80} className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-7">
+            <ul className="flex flex-col gap-6">
+              {QUANTUM_PARTS.map(({ key, icon: Icon, algorithms }) => (
+                <li key={key} className="flex gap-4">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
+                    <Icon className="size-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <h3 className="font-serif text-lg text-card-foreground">{copy.quantum.parts[key].title}</h3>
+                      <span translate="no" className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                        {algorithms}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{copy.quantum.parts[key].body}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 border-t border-border/60 pt-5 text-sm leading-relaxed text-muted-foreground">{copy.quantum.note}</p>
+          </Reveal>
         </div>
       </section>
 

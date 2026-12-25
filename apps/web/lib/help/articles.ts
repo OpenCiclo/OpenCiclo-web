@@ -90,6 +90,12 @@ export const HELP_ARTICLES: HelpArticleMeta[] = [
     section: "privacy",
   },
   {
+    slug: "post-quantum",
+    title: "Post-quantum encryption",
+    summary: "What Ciclo uses against future quantum computers, part by part, and what it does not cover.",
+    section: "privacy",
+  },
+  {
     slug: "email-vs-phrase",
     title: "Email vs 12-word accounts",
     summary: "Two ways to hold the same kind of device secret. Email cannot decrypt the diary alone.",

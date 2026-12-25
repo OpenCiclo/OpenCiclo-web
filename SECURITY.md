@@ -54,7 +54,7 @@ The web app at www.openciclo.com (built from `main`) and the latest Android rele
 
 ## What this project will not do
 
-- Custom cryptography: only standard primitives (BIP39, HKDF-SHA-256, AES-256-GCM, Ed25519, PBKDF2) from Web Crypto and audited libraries.
+- Custom cryptography: only standard primitives (BIP39, HKDF-SHA-256, AES-256-GCM, Ed25519, ECDH P-256, PBKDF2, and the post-quantum ML-KEM-768 and ML-DSA-65) from Web Crypto and established libraries. The post-quantum library has had no independent audit, so its algorithms are only ever used together with a classical one, never instead of it ([docs/threat-model.md](docs/threat-model.md), "Post-quantum").
 - Telemetry, analytics SDKs, ad pixels, or exception trackers that could receive health data.
 - Logging period dates, symptoms, notes, phrases, passwords, or keys.
 - Storing an email address in plain text, or resetting a password on the host's word: the host never holds what it would take to decrypt a diary.

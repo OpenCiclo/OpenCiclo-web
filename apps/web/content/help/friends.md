@@ -23,7 +23,7 @@ Phases are estimates from each person's own logs, the same as on your Calendar c
 3. Your friend opens the link, or pastes it in **Friends** → **I have a code**, and accepts.
 4. The next time you open Friends, you see each other.
 
-Whoever opens a link first becomes your friend; anyone else gets "already used". A link works for 7 days. **Invite** shows the link that is still waiting, if there is one; tap **New link for another friend** to invite someone else. While links are waiting, a line under the two buttons says how many (**view or cancel**): it opens the list, where you can cancel each one. Sharing is mutual: accepting means both of you see each other.
+If you sent the whole link and your friend's app says "This is not a Ciclo invite", it is an older version: they need to update it. Whoever opens a link first becomes your friend; anyone else gets "already used". A link works for 7 days. **Invite** shows the link that is still waiting, if there is one; tap **New link for another friend** to invite someone else. While links are waiting, a line under the two buttons says how many (**view or cancel**): it opens the list, where you can cancel each one. Sharing is mutual: accepting means both of you see each other.
 
 ## How friends see you
 
@@ -40,7 +40,7 @@ The settings button at the top of the screen opens your name, what friends see, 
 
 ## What Ciclo's server can see
 
-Everything a friend receives is encrypted on your phone with a key only your two phones can work out. They make it from a secret in the invite link (after the `#`, a part of a link that browsers never send to a server) and a key exchange between the two phones when your friend accepts. The link alone is not enough to read or change what you share. The server stores:
+Everything a friend receives is encrypted on your phone with a key only your two phones can work out. They make it from a secret in the invite link (after the `#`, a part of a link that browsers never send to a server) and a key exchange between the two phones when your friend accepts, which for new invites also resists quantum computers (see [Post-quantum encryption](/help/post-quantum)). The link alone is not enough to read or change what you share. The server stores:
 
 - your friend list, as one encrypted blob linked to your account;
 - one encrypted message per friend and direction, all the same size, with no account attached and an expiry date rounded to a week.

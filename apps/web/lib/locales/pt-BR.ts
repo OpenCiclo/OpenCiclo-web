@@ -488,6 +488,7 @@ const locale: LocaleModule = {
     friendsLoadFailed: "Não foi possível carregar Amigas.",
     friendsNewer: "Sua lista de amigas foi salva por uma versão mais nova do Ciclo. Atualize o app para alterá-la.",
     friendsFull: "Você chegou ao limite de 20 amigas e 5 convites abertos.",
+    friendsFullWaiting: "Você já aceitou 10 convites que ainda estão esperando. Você poderá aceitar outro quando uma dessas amigas abrir o Ciclo.",
     friendsTabSetting: "Mostrar a aba Amigas",
     friendsEstimatesNote: "As fases são estimativas a partir dos registros de cada pessoa, não fatos médicos.",
     friendsRefresh: "Atualizar",
@@ -1106,6 +1107,32 @@ const locale: LocaleModule = {
           body: "Baixe seu diário em JSON ou CSV, ou exclua-o por completo quando decidir.",
         },
       ],
+    },
+    quantum: {
+      eyebrow: "Criptografia pós-quântica",
+      title: "Pronto para os computadores quânticos.",
+      body:
+        "Um computador quântico grande o bastante poderia quebrar parte da criptografia que a internet usa hoje, e o que alguém copiar agora poderia ser aberto depois. O Ciclo já usa os algoritmos que o NIST, o instituto de padrões dos Estados Unidos, publicou para resistir a isso.",
+      parts: {
+        diary: {
+          title: "Seu diário",
+          body: "É criptografado no seu dispositivo com AES-256 antes de ser salvo. Não se conhece nenhum ataque que o quebre, nem mesmo com um computador quântico.",
+        },
+        signIn: {
+          title: "Sua entrada",
+          body: "Seu dispositivo assina com duas chaves, uma clássica e outra pós-quântica. As duas vêm da chave que você já tem: não há nada novo para guardar.",
+        },
+        friends: {
+          title: "Amigas",
+          body: "Cada convite novo combina duas trocas de chaves. O que você compartilha continua protegido enquanto uma das duas resistir.",
+        },
+        connection: {
+          title: "A conexão",
+          body: "Se o seu navegador permitir, a conexão com o Ciclo também usa uma troca de chaves pós-quântica.",
+        },
+      },
+      note: "Nenhum sistema é perfeito: quem tiver suas 12 palavras ou sua senha pode abrir seu diário. Todo o código é aberto, então qualquer pessoa pode conferir.",
+      link: "Como funciona, em detalhes",
     },
     how: {
       eyebrow: "Como funciona",

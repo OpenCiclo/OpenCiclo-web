@@ -488,6 +488,7 @@ const locale: LocaleModule = {
     friendsLoadFailed: "Vriendinnen kon niet worden geladen.",
     friendsNewer: "Je vriendinnenlijst is opgeslagen door een nieuwere versie van Ciclo. Werk de app bij om hem te wijzigen.",
     friendsFull: "Je hebt de limiet van 20 vriendinnen en 5 open uitnodigingen bereikt.",
+    friendsFullWaiting: "Je hebt al 10 uitnodigingen geaccepteerd die nog wachten. Je kunt er weer een accepteren zodra een van die vriendinnen Ciclo opent.",
     friendsTabSetting: "Tabblad Vriendinnen tonen",
     friendsEstimatesNote: "Fasen zijn schattingen op basis van ieders eigen registraties, geen medische feiten.",
     friendsRefresh: "Vernieuwen",
@@ -1105,6 +1106,32 @@ const locale: LocaleModule = {
           body: "Download je dagboek als JSON of CSV, of verwijder het helemaal wanneer jij dat besluit.",
         },
       ],
+    },
+    quantum: {
+      eyebrow: "Postkwantumversleuteling",
+      title: "Klaar voor kwantumcomputers.",
+      body:
+        "Een kwantumcomputer die groot genoeg is, zou een deel van de versleuteling kunnen breken die het internet nu gebruikt, en wat iemand nu kopieert zou dan open kunnen. Ciclo gebruikt al de algoritmen die het NIST, het Amerikaanse standaardeninstituut, heeft gepubliceerd om dat te weerstaan.",
+      parts: {
+        diary: {
+          title: "Je dagboek",
+          body: "Het wordt op je apparaat versleuteld met AES-256 voordat het wordt opgeslagen. Geen bekende aanval breekt het, ook niet met een kwantumcomputer.",
+        },
+        signIn: {
+          title: "Je aanmelding",
+          body: "Je apparaat ondertekent met twee sleutels, een klassieke en een postkwantumsleutel. Allebei komen ze uit de sleutel die je al hebt: je hoeft niets nieuws te bewaren.",
+        },
+        friends: {
+          title: "Vriendinnen",
+          body: "Elke nieuwe uitnodiging combineert twee sleuteluitwisselingen. Wat je deelt blijft beschermd zolang een van de twee standhoudt.",
+        },
+        connection: {
+          title: "De verbinding",
+          body: "Als je browser het ondersteunt, gebruikt ook de verbinding met Ciclo een postkwantumsleuteluitwisseling.",
+        },
+      },
+      note: "Geen systeem is perfect: wie je 12 woorden of je wachtwoord heeft, kan je dagboek openen. Alle code is open, dus iedereen kan het controleren.",
+      link: "Hoe het werkt, in detail",
     },
     how: {
       eyebrow: "Hoe het werkt",

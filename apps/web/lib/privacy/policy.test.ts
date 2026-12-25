@@ -186,7 +186,7 @@ describe("privacy policy", () => {
   // has checked the policy (and PRIVACY.md, docs/play/privacy-checklist.md).
   it("has been checked against every column of the tables that hold personal data", () => {
     const reviewed: Record<string, string[]> = {
-      accounts: ["id", "pubkey_hash", "pubkey", "ciphertext", "nonce", "schema_version", "created_at", "updated_at", "vault_version"],
+      accounts: ["id", "pubkey_hash", "pubkey", "ciphertext", "nonce", "schema_version", "created_at", "updated_at", "vault_version", "pq_pubkey_hash"],
       account_activity_days: ["account_id", "day"],
       recovery_mailboxes: [
         "id",

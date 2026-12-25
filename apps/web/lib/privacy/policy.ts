@@ -19,7 +19,7 @@ import { DATABASE_PLACE, FUNCTION_REGIONS, type HostingRegion } from "@/lib/priv
 import type { LegalBlock, LegalDoc } from "@/lib/privacy/legal-doc";
 
 /** The day this text last changed (YYYY-MM-DD). Change it with the text. */
-export const PRIVACY_POLICY_UPDATED = "2026-11-26";
+export const PRIVACY_POLICY_UPDATED = "2026-12-25";
 
 /**
  * What a diary can hold, in plain words. Keep it in step with
@@ -139,7 +139,7 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
           ),
           item(
             "Account key",
-            "A public key made from your 12-word phrase, and a hash of it. It identifies your account, like an address, but it cannot open your diary. We also keep when the account was created. To sign in, your device signs a one-time challenge, which expires after 5 minutes.",
+            "A public key made from your 12-word phrase and a hash of it, and the hash of a second public key, a post-quantum one, made from the same phrase. They identify your account, like an address, but they cannot open your diary. We also keep when the account was created. To sign in, your device signs a one-time challenge, which expires after 5 minutes.",
             "To know which diary is yours, and to sign you in without a password ever reaching us.",
             "Needed to provide the account you asked for (GDPR article 6(1)(b)).",
             "Until you delete your account. Challenges expire after 5 minutes and are deleted at a later automatic cleanup.",
@@ -352,7 +352,7 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
         blocks: [
           {
             kind: "p",
-            text: "Your diary is encrypted on your device with AES-256-GCM, using a key that comes from your 12-word phrase. Signing in proves that you hold that phrase with a digital signature, so neither the phrase nor your password is ever sent to us in readable form. All connections use HTTPS. The code is open source, so anyone can check how this works. No system is perfectly secure: if a breach puts your data at risk, we will tell you and the authorities as the law requires.",
+            text: "Your diary is encrypted on your device with AES-256-GCM, using a key that comes from your 12-word phrase. Signing in proves that you hold that phrase with digital signatures (Ed25519 and, in current versions of Ciclo, also ML-DSA-65, a post-quantum one), so neither the phrase nor your password is ever sent to us in readable form. All connections use HTTPS. The code is open source, so anyone can check how this works. No system is perfectly secure: if a breach puts your data at risk, we will tell you and the authorities as the law requires.",
           },
         ],
       },
@@ -465,7 +465,7 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
           ),
           item(
             "Clave de la cuenta",
-            "Una clave pública generada a partir de tu frase de 12 palabras, y un hash de ella. Identifica tu cuenta, como una dirección, pero no puede abrir tu diario. También guardamos cuándo se creó la cuenta. Para entrar, tu dispositivo firma un desafío de un solo uso, que caduca a los 5 minutos.",
+            "Una clave pública generada a partir de tu frase de 12 palabras y un hash de ella, y el hash de una segunda clave pública, postcuántica, que sale de la misma frase. Identifican tu cuenta, como una dirección, pero no pueden abrir tu diario. También guardamos cuándo se creó la cuenta. Para entrar, tu dispositivo firma un desafío de un solo uso, que caduca a los 5 minutos.",
             "Para saber qué diario es el tuyo y dejarte entrar sin que ninguna contraseña nos llegue nunca.",
             "Es necesario para darte la cuenta que pediste (artículo 6.1.b del RGPD).",
             "Hasta que borres tu cuenta. Los desafíos caducan a los 5 minutos y se borran en una limpieza automática posterior.",
@@ -678,7 +678,7 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
         blocks: [
           {
             kind: "p",
-            text: "Tu diario se cifra en tu dispositivo con AES-256-GCM, con una clave que sale de tu frase de 12 palabras. Para entrar, demuestras con una firma digital que tienes esa frase, así que ni la frase ni tu contraseña nos llegan nunca en claro. Todas las conexiones usan HTTPS. El código es abierto: cualquiera puede comprobar cómo funciona. Ningún sistema es perfectamente seguro: si una brecha pone en riesgo tus datos, te avisaremos a ti y a las autoridades como exige la ley.",
+            text: "Tu diario se cifra en tu dispositivo con AES-256-GCM, con una clave que sale de tu frase de 12 palabras. Para entrar, demuestras que tienes esa frase con firmas digitales (Ed25519 y, en las versiones actuales de Ciclo, también ML-DSA-65, que es postcuántica), así que ni la frase ni tu contraseña nos llegan nunca en claro. Todas las conexiones usan HTTPS. El código es abierto: cualquiera puede comprobar cómo funciona. Ningún sistema es perfectamente seguro: si una brecha pone en riesgo tus datos, te avisaremos a ti y a las autoridades como exige la ley.",
           },
         ],
       },

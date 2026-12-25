@@ -1,8 +1,9 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
 // SPDX-License-Identifier: Apache-2.0
 
-// Keys and addresses for Friends. HKDF-SHA-256, AES-256-GCM (lib/crypto/aes.ts)
-// and an ECDH P-256 exchange (WebCrypto), no other primitive:
+// Keys and addresses for Friends. HKDF-SHA-256, AES-256-GCM (lib/crypto/aes.ts),
+// an ECDH P-256 exchange (WebCrypto) and ML-KEM-768 (lib/friends/kem.ts), no
+// other primitive:
 //
 //   S  32 random bytes the inviter puts in the invite link's fragment (never
 //      sent to the host). Gives the invite box and the handshake box.
@@ -11,11 +12,21 @@
 //      invite box.
 //   B  an ECDH key pair the joiner makes when accepting: its public half goes
 //      in the handshake box, its private half is used once and dropped.
-//   K  = HKDF(S ‖ ECDH(A, B)): the pair key. Gives one status box per direction.
+//   M  the inviter's ML-KEM-768 key for this invite, made again from the phrase
+//      and S when needed; its public half goes in the invite box. The joiner
+//      answers with a ciphertext C that gives both sides the same secret.
+//   K  = HKDF(S ‖ ECDH(A, B) ‖ KEM(M, C)), bound to every public value above:
+//      the pair key. Gives one status box per direction.
+//
+// ECDH and ML-KEM together (a hybrid): K stays secret while either one holds,
+// so a quantum computer that breaks P-256 does not open an exchange recorded
+// today. Invites from before ML-KEM have a `v1` link and K = HKDF(S ‖ ECDH(A,
+// B)); friendships made with them keep that key. Their K still depends on S,
+// which the host never sees.
 //
 // Anyone holding the link can open the invite and handshake boxes (they are
 // sealed under S) and see both public keys, but not K: that needs one of the
-// private halves. The link also carries a fingerprint of A's public half, and
+// private halves. The link also carries a fingerprint of A's and M's public halves, and
 // only the inviter can write the invite box (its token comes from A's private
 // half), so a link holder cannot swap in their own key either. What remains is
 // inherent to a bearer link: whoever accepts first is the friend.
@@ -122,6 +133,76 @@ export function pairKey(secret: Uint8Array, shared: Uint8Array): Uint8Array {
   ikm.set(secret, 0);
   ikm.set(shared, secret.length);
   return derive(ikm, "ciclo-friends-pair-v1");
+}
+
+/** Every public value of one hybrid exchange, URL-safe base64. */
+export type ExchangeTranscript = {
+  invitePub: string;
+  inviteKem: string;
+  joinerPub: string;
+  kemCiphertext: string;
+};
+
+/**
+ * K of an invite with ML-KEM: the invite secret, the ECDH secret and the ML-KEM
+ * secret together, bound to the public values both sides saw. All three inputs
+ * have a fixed length (32 bytes), so their order leaves no ambiguity.
+ */
+export function hybridPairKey(
+  secret: Uint8Array,
+  ecdhShared: Uint8Array,
+  kemShared: Uint8Array,
+  transcript: ExchangeTranscript,
+): Uint8Array {
+  const parts = [secret, ecdhShared, kemShared];
+  if (parts.some((part) => part.length !== 32)) throw new BadExchangeKeyError();
+  const seen = sha256(
+    concatBytes([transcript.invitePub, transcript.inviteKem, transcript.joinerPub, transcript.kemCiphertext].map(decoded)),
+  );
+  return derive(concatBytes(parts), `ciclo-friends-pair-v2:${bytesToHex(seen)}`);
+}
+
+function concatBytes(parts: Uint8Array[]): Uint8Array {
+  const out = new Uint8Array(parts.reduce((total, part) => total + part.length, 0));
+  let offset = 0;
+  for (const part of parts) {
+    out.set(part, offset);
+    offset += part.length;
+  }
+  return out;
+}
+
+function decoded(value: string): Uint8Array {
+  const bytes = fromBase64Url(value);
+  if (!bytes) throw new BadExchangeKeyError();
+  return bytes;
+}
+
+/**
+ * The fingerprint a link with ML-KEM carries: SHA-256 of both public keys of
+ * the invite, whole (43 characters; `keyFingerprint` has 22). The joiner refuses
+ * an invite box whose keys give another one.
+ */
+export function hybridFingerprint(publicKey: string, kemPublicKey: string): string {
+  if (!isExchangePublicKey(publicKey) || !isKemPublicKey(kemPublicKey)) throw new BadExchangeKeyError();
+  return toBase64Url(
+    sha256(concatBytes([utf8ToBytes("ciclo-friends-invite-keys-v2"), decoded(publicKey), decoded(kemPublicKey)])),
+  );
+}
+
+/** Whether a link's fingerprint is one of `hybridFingerprint`: the invite must then use ML-KEM. */
+export function isHybridFingerprint(fingerprint: string): boolean {
+  return /^[A-Za-z0-9_-]{43}$/.test(fingerprint);
+}
+
+/** Whether `value` has the shape of an ML-KEM-768 public key (1184 bytes). */
+export function isKemPublicKey(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{1579}$/.test(value);
+}
+
+/** Whether `value` has the shape of an ML-KEM-768 ciphertext (1088 bytes). */
+export function isKemCiphertext(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{1451}$/.test(value);
 }
 
 const ECDH = { name: "ECDH", namedCurve: "P-256" } as const;

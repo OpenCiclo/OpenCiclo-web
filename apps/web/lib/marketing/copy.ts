@@ -40,6 +40,8 @@ type NavItem = { label: string; href: string; external?: boolean };
 
 type Feature = { icon: string; title: string; body: string };
 type Step = { title: string; body: string };
+/** The parts of Ciclo the post-quantum section goes through, in order (site-page.tsx names their algorithms). */
+export type QuantumPart = "diary" | "signIn" | "friends" | "connection";
 type PhaseLegend = { key: string; label: string };
 
 export type MarketingCopy = {
@@ -73,6 +75,15 @@ export type MarketingCopy = {
     title: string;
     subtitle: string;
     features: Feature[];
+  };
+  /** What is post-quantum today. Keep it true: docs/threat-model.md, "Post-quantum". */
+  quantum: {
+    eyebrow: string;
+    title: string;
+    body: string;
+    parts: Record<QuantumPart, { title: string; body: string }>;
+    note: string;
+    link: string;
   };
   how: {
     eyebrow: string;
@@ -201,6 +212,32 @@ export const esMarketing: MarketingCopy = {
         body: "Descarga tu diario en JSON o CSV, o bórralo por completo cuando lo decidas.",
       },
     ],
+  },
+  quantum: {
+    eyebrow: "Cifrado postcuántico",
+    title: "Preparado para los ordenadores cuánticos.",
+    body:
+      "Un ordenador cuántico lo bastante grande podría romper parte del cifrado que hoy usa Internet, y lo que alguien copie ahora podría abrirse entonces. Ciclo ya usa los algoritmos que el NIST, el instituto de estándares de Estados Unidos, ha publicado para resistirlo.",
+    parts: {
+      diary: {
+        title: "Tu diario",
+        body: "Se cifra en tu dispositivo con AES-256 antes de guardarse. No se conoce ningún ataque que lo rompa, ni siquiera con un ordenador cuántico.",
+      },
+      signIn: {
+        title: "Tu entrada",
+        body: "Tu dispositivo firma con dos claves, una clásica y otra postcuántica. Las dos salen de la clave que ya tienes: no hay nada nuevo que guardar.",
+      },
+      friends: {
+        title: "Amigas",
+        body: "Cada invitación nueva combina dos intercambios de claves. Lo que compartes sigue protegido mientras resista uno de los dos.",
+      },
+      connection: {
+        title: "La conexión",
+        body: "Si tu navegador lo permite, la conexión con Ciclo también usa un intercambio de claves postcuántico.",
+      },
+    },
+    note: "Ningún sistema es perfecto: quien tenga tus 12 palabras o tu contraseña puede abrir tu diario. Todo el código es abierto, así que cualquiera puede comprobarlo.",
+    link: "Cómo funciona, en detalle",
   },
   how: {
     eyebrow: "Cómo funciona",
@@ -399,6 +436,32 @@ export const enMarketing: MarketingCopy = {
         body: "Download your diary as JSON or CSV, or delete it entirely whenever you decide.",
       },
     ],
+  },
+  quantum: {
+    eyebrow: "Post-quantum encryption",
+    title: "Ready for quantum computers.",
+    body:
+      "A large enough quantum computer could break part of the encryption the Internet uses today, and whatever someone copies now could be opened then. Ciclo already uses the algorithms that NIST, the US standards institute, has published to resist it.",
+    parts: {
+      diary: {
+        title: "Your diary",
+        body: "Encrypted on your device with AES-256 before it is saved. No known attack breaks it, not even with a quantum computer.",
+      },
+      signIn: {
+        title: "Signing in",
+        body: "Your device signs with two keys, a classical one and a post-quantum one. Both come from the key you already have: there is nothing new to keep.",
+      },
+      friends: {
+        title: "Friends",
+        body: "Every new invite combines two key exchanges. What you share stays protected as long as either one holds.",
+      },
+      connection: {
+        title: "The connection",
+        body: "If your browser supports it, the connection to Ciclo uses a post-quantum key exchange too.",
+      },
+    },
+    note: "No system is perfect: anyone with your 12 words or your password can open your diary. All the code is open, so anyone can check it.",
+    link: "How it works, in detail",
   },
   how: {
     eyebrow: "How it works",
