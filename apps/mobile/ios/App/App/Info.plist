@@ -48,7 +48,8 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
-	<!-- The phrase QR scanner (getUserMedia in the WebView). -->
+	<!-- The phrase QR scanner (getUserMedia in the WebView). This text and the next one are
+	     translated in InfoPlist.xcstrings. -->
 	<key>NSCameraUsageDescription</key>
 	<string>Ciclo uses the camera only to scan the QR code of your 12-word phrase. Nothing is recorded or sent.</string>
 	<!-- The optional app lock. -->

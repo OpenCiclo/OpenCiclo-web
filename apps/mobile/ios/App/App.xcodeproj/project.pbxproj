@@ -19,6 +19,7 @@
 		C1C100022F00000000000002 /* CicloViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1C100012F00000000000001 /* CicloViewController.swift */; };
 		C1C100042F00000000000004 /* DeviceVaultPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1C100032F00000000000003 /* DeviceVaultPlugin.swift */; };
 		C1C100062F00000000000006 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C1C100052F00000000000005 /* PrivacyInfo.xcprivacy */; };
+		C1C100092F00000000000009 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C1C100082F00000000000008 /* InfoPlist.xcstrings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -36,6 +37,7 @@
 		C1C100012F00000000000001 /* CicloViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CicloViewController.swift; sourceTree = "<group>"; };
 		C1C100032F00000000000003 /* DeviceVaultPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceVaultPlugin.swift; sourceTree = "<group>"; };
 		C1C100052F00000000000005 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		C1C100082F00000000000008 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -80,6 +82,7 @@
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
 				504EC3131FED79650016851F /* Info.plist */,
+				C1C100082F00000000000008 /* InfoPlist.xcstrings */,
 				2FAD9762203C412B000D30F8 /* config.xml */,
 				50B271D01FEDC1A000F3C39B /* public */,
 			);
@@ -133,6 +136,16 @@
 			knownRegions = (
 				en,
 				Base,
+				ca,
+				de,
+				es,
+				eu,
+				fr,
+				gl,
+				it,
+				nl,
+				pl,
+				"pt-BR",
 			);
 			mainGroup = 504EC2FB1FED79650016851F;
 			packageReferences = (
@@ -159,6 +172,7 @@
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
 				C1C100062F00000000000006 /* PrivacyInfo.xcprivacy in Resources */,
+				C1C100092F00000000000009 /* InfoPlist.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

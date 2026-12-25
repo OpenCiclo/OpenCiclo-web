@@ -1,0 +1,148 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclo fa servir la càmera només per escanejar el codi QR de la teva frase de 12 paraules. No es grava ni s’envia res."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclo verwendet die Kamera nur, um den QR-Code deiner 12-Wörter-Phrase zu scannen. Nichts wird aufgezeichnet oder gesendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclo uses the camera only to scan the QR code of your 12-word phrase. Nothing is recorded or sent."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclo usa la cámara solo para escanear el código QR de tu frase de 12 palabras. No se graba ni se envía nada."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclok kamera zure 12 hitzeko esaldiaren QR kodea eskaneatzeko bakarrik erabiltzen du. Ez da ezer grabatzen ez bidaltzen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclo utilise l’appareil photo uniquement pour scanner le code QR de votre phrase de 12 mots. Rien n’est enregistré ni envoyé."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclo usa a cámara só para escanear o código QR da túa frase de 12 palabras. Non se grava nin se envía nada."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclo usa la fotocamera solo per scansionare il codice QR della tua frase di 12 parole. Niente viene registrato o inviato."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclo gebruikt de camera alleen om de QR-code van je zin van 12 woorden te scannen. Er wordt niets opgenomen of verzonden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclo używa aparatu tylko do zeskanowania kodu QR Twojej frazy z 12 słów. Nic nie jest nagrywane ani wysyłane."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Ciclo usa a câmera apenas para ler o código QR da sua frase de 12 palavras. Nada é gravado nem enviado."
+          }
+        }
+      }
+    },
+    "NSFaceIDUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclo fa servir Face ID per desbloquejar el teu diari en aquest dispositiu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclo verwendet Face ID, um dein Tagebuch auf diesem Gerät zu entsperren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclo uses Face ID to unlock your diary on this device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclo usa Face ID para desbloquear tu diario en este dispositivo."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclok Face ID erabiltzen du zure egunkaria gailu honetan desblokeatzeko."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclo utilise Face ID pour déverrouiller votre journal sur cet appareil."
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclo usa Face ID para desbloquear o teu diario neste dispositivo."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclo usa Face ID per sbloccare il tuo diario su questo dispositivo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclo gebruikt Face ID om je dagboek op dit apparaat te ontgrendelen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciclo używa Face ID, aby odblokować Twój dziennik na tym urządzeniu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Ciclo usa o Face ID para desbloquear seu diário neste dispositivo."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

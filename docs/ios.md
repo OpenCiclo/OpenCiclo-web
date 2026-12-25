@@ -6,7 +6,7 @@ Apache License 2.0
 
 Ciclo for iOS is the web app packaged as an iOS app, the same way as the Android app. Read [android.md](android.md) first: this page only says what is different.
 
-**Status (2026-11-22): it compiles; nobody has run it.** Swift, the storyboards, and the Xcode project file were written on Windows without Xcode. An EAS simulator build (Xcode 27.1) compiles them with no errors and no warnings in our files, and the TypeScript side is checked (types, lint, tests, the export, `cap sync ios`). Nothing has been seen on a screen yet. The section [First session on a Mac](#first-session-on-a-mac) is the work list.
+**Status (2026-12-25): level with the Android app; it compiles; nobody has run it.** Swift, the storyboards, and the Xcode project file were written on Windows without Xcode. The CI job `ios` compiles them for the simulator on every pull request, and the TypeScript side is checked (types, lint, tests, the export, `cap sync ios`). Nothing has been seen on a screen yet. The section [First session on a Mac](#first-session-on-a-mac) is the work list, and [Before the App Store](#before-the-app-store) what is left to publish.
 
 ## How it is built
 
@@ -30,14 +30,17 @@ Xcode        ios/App/App.xcodeproj  →  the app
 | Native plugin | `DeviceVaultPlugin.java` | `ios/App/App/DeviceVaultPlugin.swift`: same methods, same error codes |
 | Host activity | `MainActivity.java` | `ios/App/App/CicloViewController.swift` |
 | WebView origin | `https://localhost` | `capacitor://localhost` (allowed for sign-out in `lib/server/http.ts`) |
-| Client header | `x-ciclo-client: android/<versionCode>` | `ios/<versionCode>`; never refused, `MIN_ANDROID_VERSION_CODE` is about Android |
+| Client header | `x-ciclo-client: android/<versionCode>` | `ios/<versionCode>`; its minimum is `MIN_IOS_VERSION_CODE` |
 | Key storage | Android Keystore key per file | A random AES-256 key per file, kept in the Keychain (this device only) |
 | App lock | Fingerprint or screen lock | Face ID, Touch ID or the passcode (`.userPresence`) |
 | Screenshots | `FLAG_SECURE` with the app lock | Cannot be blocked on iOS. The app switcher is always covered. |
+| Export, "Save on this phone" | `ACTION_CREATE_DOCUMENT` | "Save to Files" (`UIDocumentPickerViewController`) |
+| Orientation | Upright | Upright on an iPhone; an iPad turns |
 | Back button | `window.cicloBack()` | None. Sheets close with their own controls. |
 | Old WebView page | `webview-update.html` guard | Not used. The deployment target is iOS 16.4, the oldest WebKit the bundle runs on. |
 | Store link | Google Play | `APP_STORE_URL` in `lib/app-target.ts`, null until the app has an App Store id |
-| Safe areas | Not handled yet | `viewport-fit=cover`; `--safe-top` in `globals.css` keeps the top clear |
+| Policy, `/delete-account`, Help | Always | In the app; on the website once `APP_STORE_URL` is set (`IOS_APP_SHOWN`) |
+| Safe areas | Capacitor's `SystemBars` keeps the page inside the bars | `viewport-fit=cover`; `--safe-top` in `globals.css` keeps the top clear |
 
 ### Storage
 
@@ -48,6 +51,7 @@ A sealed file (phrase, pending sign-up) is: format byte `2`, mode byte, alias le
 - Keys without a check: `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`.
 - The app-lock key: `kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly` with `.userPresence`. iOS deletes it when the passcode is turned off; the app then reports `KEY_INVALIDATED` and asks for the 12 words.
 - Keychain items survive an uninstall; the files do not. A leftover key opens nothing.
+- WebKit's own storage (display settings, last email, the phrase locked with a password) and the cookies are marked as not for backups too, at every start (`keepWebDataOutOfBackups`).
 
 ### Wording
 
@@ -108,7 +112,7 @@ EAS_BUILD_SKIP_LOCKFILE_CHECK=1 npx eas-cli@latest build --platform ios --profil
 
 ## First session on a Mac
 
-For whoever picks this up (a person or a coding agent). Work on branch `feat/ios-capacitor`. Read `agents.txt` first.
+For whoever picks this up (a person or a coding agent). Work on a branch from `main`. Read `agents.txt` first.
 
 ### 1. Make it compile
 
@@ -119,7 +123,7 @@ xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
   -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 ```
 
-This passed on EAS on 2026-11-22. If a later change breaks it, the places written without Xcode are:
+CI runs the same command. If a later change breaks it, the places written without Xcode are:
 
 - `DeviceVaultPlugin.swift`: Keychain dictionary types, `LAContext` use, `UIPasteboard.setItems` options, `CAPPluginCall` accessors.
 - `CicloViewController.swift`: the `capacitorDidLoad` override, key-value observation of `isLoading`.
@@ -127,41 +131,44 @@ This passed on EAS on 2026-11-22. If a later change breaks it, the places writte
 - `Base.lproj/LaunchScreen.storyboard`: written by hand. If Interface Builder rejects it, rebuild it: background color `BrandBackground`, image `SplashMark` 160×160 centred.
 - There is no shared scheme in git. `xcodebuild -list` shows what Xcode generates; if `App` is missing, open the project once in Xcode.
 
-Once it compiles, the CI job `ios` in `.github/workflows/ci.yml` should pass too.
-
 ### 2. Check on the simulator, then on the iPhone
 
 Nothing below has run yet. Go through it in this order.
 
 1. **Start.** Launch screen (mark on the page background, light and dark), then the moving web splash, with no white flash and no jump of the mark between the two.
-2. **Layout.** Nothing under the status bar or the camera island; the tab bar sits above the home indicator; sheets reach the bottom edge. Scroll Calendar, Patterns, Learn, Settings. On Learn, scroll until the compact filter bar appears: it should sit below the status bar (the scroll threshold in `learn-index.tsx` does not know about `--safe-top` yet).
+2. **Layout.** Nothing under the status bar or the camera island; the tab bar sits above the home indicator; sheets reach the bottom edge. Scroll Calendar, Patterns, Learn, Settings. On Learn, scroll until the compact filter bar appears: it should sit below the status bar and take over just as the row of filters goes under it. Open the phase card: it stops below the status bar. Turn the iPhone on its side: the app stays upright.
 3. **"Only on this device".** Create a diary, log a day, kill the app, open it again: the diary is there and opens by itself.
 4. **App lock** (real iPhone for Face ID; the simulator has Features → Face ID). Turn it on in Settings: the system asks once. Background the app for more than 30 seconds: it asks again. Cancel: the lock screen says so and offers the phrase. Turn it off.
 5. **App switcher.** Swipe up: the card shows the mark, not the diary.
 6. **Hosted account** (local stack on the simulator). Email sign-up with the code from Mailpit (`http://localhost:8025`); kill the app while waiting for the code and reopen: it resumes on the code step. Sign in with "Keep me signed in", kill, reopen: still signed in. Sign out.
 7. **Offline.** Signed in and kept: stop `npm run dev`, reopen the app: the read-only copy opens. Start the server again: editing comes back. Sign out while offline, then check the session cookie is gone (sign in again is required).
-8. **Export.** Settings → export JSON and CSV: the share sheet opens with the file. On an iPad it must not crash (popover).
+8. **Export.** Settings → export JSON and CSV: the app asks where. **Save on this phone** opens "Save to Files": save, cancel, and close it by swiping down (the app must answer each time, and offer to export again). **Share** opens the share sheet with the file. On an iPad neither may crash (popover).
 9. **Phrase.** Copy the phrase in onboarding, paste it in Notes; about a minute later the clipboard is empty. Scan the phrase QR: iOS asks for the camera once, and the scanner shows the picture.
-10. **Theme.** Settings → dark while the system is light: the status bar text turns light and the keyboard dark.
+10. **Theme.** Settings → Night while the iPhone is in light mode, and Day while it is in dark mode: the status bar text and the keyboard follow the app.
 11. **Swipes.** Calendar month swipe, day sheet drag-to-close, Learn article drag-to-close, phase card drag-up.
 12. **Links.** A link to a web-only page (`/delete-account` from the privacy policy) opens Safari, not the WebView.
-13. **Text fields.** Tapping a field does not zoom the page; the keyboard does not cover the field being typed in.
+13. **Backups.** After a sign-in, in Xcode → Devices → download the app container: `Library/WebKit` and `Library/Application Support/CicloVault` carry the "excluded from backup" attribute (`xattr -l` shows `com.apple.metadata:com_apple_backup_excludeItem`).
+14. **Newer features.** Pregnancy mode, the temperature chart, Friends (needs an account), the 12 words in Settings with copy and save, Send feedback (it reaches `/console/feedback` as `ios`).
+15. **Text fields.** Tapping a field does not zoom the page; the keyboard does not cover the field being typed in.
 
 ### 3. Known gaps and decisions for the owner
 
 - `APP_STORE_URL` is null, so the "update" notices have text and no button on iOS.
-- Usage texts in `Info.plist` (camera, Face ID) are English only. Localizing them needs `InfoPlist.strings` per language.
-- `PrivacyInfo.xcprivacy` declares no collected data types. Fill it in with the App Store privacy answers.
-- Export compliance: the app encrypts with standard algorithms (AES-GCM, Ed25519, PBKDF2). `ITSAppUsesNonExemptEncryption` is not set; decide it when the first build goes to App Store Connect.
-- The privacy policy, `/delete-account`, the Help articles and the store listing talk about Android and Google Play only. They need an iOS pass before a public release.
+- The camera and Face ID questions are translated in `InfoPlist.xcstrings`. Machine translations, like the rest of the interface: they need a native review.
+- `PrivacyInfo.xcprivacy` declares no collected data types. Fill it in with the App Store privacy answers (facts for them in [app-store/listing.md](app-store/listing.md)).
+- Export compliance: `ITSAppUsesNonExemptEncryption` is not set; decide it when the first build goes to App Store Connect. The facts are in [app-store/listing.md](app-store/listing.md).
+- The iPhone passages of the privacy policy, `/delete-account` and Help are written and show in the app. The website shows them once `APP_STORE_URL` is set. Like the rest of the policy, they need a legal review.
 - The app icon is the sea on a full dark square (`renderSquareIcon` in `apps/web/scripts/brand-icons.mjs`). A design choice to confirm.
-- iPad runs the phone layout, like Android tablets.
+- iPhone only, or iPad too? Today the project says both (`TARGETED_DEVICE_FAMILY = "1,2"`), and an iPad runs the phone layout. **Decide it before the first release:** Apple lets an app add iPad later, but not drop it once it is out. iPhone only (`1`) is the safe start: nobody has seen the app on an iPad, it saves the iPad screenshots, and iPads can still run it in a phone-sized window.
 - No "swipe from the edge to go back" gesture.
 - Pinch zoom is off in the iOS app (`maximumScale: 1`), to stop WebKit zooming into small text fields.
 
 ## Before the App Store
 
-1. Apple Developer Program membership, and the app created in App Store Connect with bundle id `com.openciclo.app`.
-2. Set `APP_STORE_URL`.
-3. The gaps above.
-4. Archive in Xcode from an export made with `CICLO_API_BASE=https://www.openciclo.com npm run build:ios` at a clean `HEAD`, then upload to TestFlight.
+1. Apple Developer Program membership (99 USD a year). As an individual, the store shows your legal name as the seller; as an organisation it asks for a D-U-N-S number and takes longer.
+2. In App Store Connect, create the app with bundle id `com.openciclo.app`. Its page has the Apple ID, a number: the store address is `https://apps.apple.com/app/id<number>`.
+3. In one pull request: `APP_STORE_URL` with that address (`apps/web/lib/app-target.ts`) and today's date in `PRIVACY_POLICY_UPDATED` (`apps/web/lib/privacy/policy.ts`). Merged, the website's policy, `/delete-account` and Help cover the iPhone app. Do it before the review: Apple reads them.
+4. The decisions above: iPhone or iPad too, privacy answers and `PrivacyInfo.xcprivacy`, export compliance.
+5. The whole [checklist on a real iPhone](#2-check-on-the-simulator-then-on-the-iphone).
+6. Archive in Xcode from an export made with `CICLO_API_BASE=https://www.openciclo.com npm run build:ios` at a clean `HEAD`, then upload to TestFlight. Every upload needs a higher `versionCode` in `apps/mobile/version.json`.
+7. Texts, screenshots and notes for the reviewer: [app-store/listing.md](app-store/listing.md).

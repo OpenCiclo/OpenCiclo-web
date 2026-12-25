@@ -9,6 +9,7 @@ import { getTableName, is } from "drizzle-orm";
 import { PgTable, getTableConfig } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
 
+import { IOS_APP_SHOWN } from "@/lib/app-target";
 import * as schema from "@/lib/db/schema";
 import { FRIENDS_AVAILABLE } from "@/lib/features";
 import { messages, type BaseLocale } from "@/lib/i18n";
@@ -83,6 +84,27 @@ describe("privacy policy", () => {
       });
     }
   }
+
+  // The website says nothing of the iPhone app until it has an App Store page
+  // (APP_STORE_URL); the app itself always does.
+  it("covers the iPhone app only when asked to, in both languages", () => {
+    const IPHONE = /iPhone|App Store|Keychain|Llavero|Face ID|Apple/;
+    for (const lang of LANGS) {
+      const without = text(privacyPolicy(lang, { ...DEFAULT_POLICY_CONTEXT, iosApp: false }));
+      expect(without).not.toMatch(IPHONE);
+      expect(text(deleteAccountGuide(lang, { email: EMAIL, iosApp: false }))).not.toMatch(IPHONE);
+      const covered = privacyPolicy(lang, { ...DEFAULT_POLICY_CONTEXT, iosApp: true });
+      for (const word of ["iPhone", "App Store", "Face ID", "iCloud", lang === "es" ? "Llavero" : "Keychain"]) {
+        expect(text(covered), word).toContain(word);
+      }
+      expect(text(deleteAccountGuide(lang, { email: EMAIL, iosApp: true }))).toContain("iPhone");
+      // The same sections either way: only the words change.
+      expect(covered.sections.map((section) => section.id)).toEqual(
+        privacyPolicy(lang, { ...DEFAULT_POLICY_CONTEXT, iosApp: false }).sections.map((section) => section.id),
+      );
+    }
+    expect(DEFAULT_POLICY_CONTEXT.iosApp).toBe(IOS_APP_SHOWN);
+  });
 
   it("names the controller only once it is set", () => {
     for (const lang of LANGS) {
@@ -239,7 +261,7 @@ describe("/delete-account guide", () => {
   for (const email of [null, EMAIL]) {
     for (const lang of LANGS) {
       it(`${lang}, email ${email ? "set" : "not set"}: reads cleanly, with working links`, () => {
-        checkDoc(deleteAccountGuide(lang, { email }), { email });
+        for (const iosApp of [false, true]) checkDoc(deleteAccountGuide(lang, { email, iosApp }), { email });
       });
     }
   }
@@ -247,14 +269,14 @@ describe("/delete-account guide", () => {
   it("offers the request by email only once the mailbox exists", () => {
     for (const lang of LANGS) {
       const lost = (email: string | null) =>
-        deleteAccountGuide(lang, { email }).sections.find((section) => section.id === "lost");
+        deleteAccountGuide(lang, { email, iosApp: false }).sections.find((section) => section.id === "lost");
       expect(lost(null)?.blocks).toHaveLength(1);
       expect(lost(EMAIL)?.blocks.length).toBeGreaterThan(1);
     }
   });
 
   it("has the same sections in Spanish and English, and links to the policy", () => {
-    const ids = (lang: BaseLocale) => deleteAccountGuide(lang, { email: EMAIL }).sections.map((section) => section.id);
+    const ids = (lang: BaseLocale) => deleteAccountGuide(lang, { email: EMAIL, iosApp: false }).sections.map((section) => section.id);
     expect(ids("es")).toEqual(ids("en"));
     for (const lang of LANGS) {
       expect(legalDocLinks(deleteAccountGuide(lang)).map((link) => link.href)).toContain("/privacy");

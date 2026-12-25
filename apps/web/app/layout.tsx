@@ -10,7 +10,7 @@ import { RegisterSw } from "@/components/register-sw";
 import { StandaloneHomeRedirect } from "@/components/standalone-home-redirect";
 import { ThemeClass } from "@/components/theme-class";
 import { SITE_PATHS_WITHOUT_SPLASH, bootSplashScript } from "@/lib/brand/boot-splash-script";
-import { themeBootScript } from "@/lib/client/color-scheme";
+import { THEME_COLOR_LIGHT, themeBootScript } from "@/lib/client/color-scheme";
 import { fraunces, nunito } from "./fonts";
 import "./globals.css";
 
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f7f7f8",
+  themeColor: THEME_COLOR_LIGHT,
   width: "device-width",
   initialScale: 1,
 };

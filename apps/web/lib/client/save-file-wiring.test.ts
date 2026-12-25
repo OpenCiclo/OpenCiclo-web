@@ -49,4 +49,22 @@ describe("handing a file to the person", () => {
     expect(dialog).toMatch(/choice === "device"[\s\S]*saveToDevice/);
     expect(dialog).toMatch(/choice === "share"[\s\S]*shareFile/);
   });
+
+  it("keeps the export out of the state Android saves behind the Save to screen", () => {
+    // Capacitor writes the waiting call into that state: past about 1 MB Android closes the
+    // app, and the diary would lie there in plaintext.
+    const plugin = readFileSync(
+      join(WEB, "../mobile/android/app/src/main/java/com/openciclo/app/DeviceVaultPlugin.java"),
+      "utf8",
+    );
+    const saveFile = plugin.slice(plugin.indexOf("public void saveFile("), plugin.indexOf("private void saveFileResult("));
+    expect(saveFile).toContain('call.getData().remove("data");');
+    expect(saveFile.indexOf('remove("data")')).toBeLessThan(saveFile.indexOf("startActivityForResult("));
+  });
+
+  it("says when the 12 words could not be saved", () => {
+    const backup = readFileSync(join(WEB, "components/phrase-backup.tsx"), "utf8");
+    expect(backup).toContain('setSaved("failed")');
+    expect(backup).toMatch(/role="alert"[\s\S]*t\.errorGeneric/);
+  });
 });
