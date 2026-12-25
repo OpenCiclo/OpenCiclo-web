@@ -19,7 +19,7 @@ Ciclo provides cycle **forecasts**. Forecasts can be wrong. Ciclo is not a medic
 
 Ciclo asks for consent separately for each of these, and each is optional:
 
-1. **Your diary.** Before a new diary is created (email and password, 12-word phrase, or "Only on this device" on Android), Ciclo shows what it stores and where, and asks you to tick "I agree"; the policy opens over the same screen. Diary data is health data and data about your sex life, so the legal basis is your explicit consent (GDPR articles 6(1)(a) and 9(2)(a)). Without the tick you cannot create a diary. The tick is not recorded anywhere: not in the diary, not on the server. You withdraw consent by deleting your account.
+1. **Your diary.** Before a new diary is created (email and password, 12-word phrase, or "Only on this device" in the phone app), Ciclo shows what it stores and where, and asks you to tick "I agree"; the policy opens over the same screen. Diary data is health data and data about your sex life, so the legal basis is your explicit consent (GDPR articles 6(1)(a) and 9(2)(a)). Without the tick you cannot create a diary. The tick is not recorded anywhere: not in the diary, not on the server. You withdraw consent by deleting your account.
 2. **The anonymous research pool.** Off by default. You turn it on in Settings, with two boxes. It sends cycle lengths only (see below). Turning it off stops future uploads.
 3. **Feedback.** Nothing is sent until you write a message in Settings → Send feedback and press Send. The email field is optional.
 4. **Friends** (experimental, since 20 November 2026). Off by default. You turn it on with a box on the Friends screen, then invite friends with a one-time link. Turning it off tells your friends and deletes your friend list.
@@ -33,7 +33,7 @@ The sign-up step is new. People who created their diary before it existed never 
 3. The diary is encrypted with AES-256-GCM. That encrypted blob is what Postgres stores.
 4. Forecasts run on your device. Period dates are not sent to a forecast API.
 
-On Android you can also choose **Only on this device**: no account, no server. The diary is encrypted on the phone and never sent to us.
+In the phone app you can also choose **Only on this device**: no account, no server. The diary is encrypted on the phone and never sent to us.
 
 ## Identity (email + password, or a 12-word phrase)
 
@@ -59,7 +59,7 @@ In a Neon Postgres database in Frankfurt, Germany (or your own Postgres if you s
 | **Abuse protection**: an HMAC of your IP address (never the IP), with time and kind of request; for email codes and email sign-in also the email HMAC | Stop scripts from flooding the service | Usually about a day: deleted at the next automatic cleanup |
 | **Daily activity**: one row per account per UTC day it signs in (account id + date). The console shows counts only. | Count daily users, plan capacity | Until you delete the account |
 | **Research pool** (only if you opt in): whole-number cycle lengths, a hash of a random pool key that lives inside your encrypted diary, and the upload time. No dates, symptoms, notes, email, or account key. No link to your account. | An open, combined set of cycle lengths for the forecast model, later | Stays after you delete the account; we cannot find "your" rows |
-| **Feedback** (only if you send it from Settings): the type (problem, idea, other), your text, an email only if you typed one, web or Android, the app version and the language. Plain text, not encrypted like the diary. No account, account key or IP. | Read it, fix problems, answer if you left an email | At most 12 months, then the automatic cleanup deletes it; not deleted with the account (no link to it), only on request. The operator console lists it and can delete it |
+| **Feedback** (only if you send it from Settings): the type (problem, idea, other), your text, an email only if you typed one, web, Android or iPhone, the app version and the language. Plain text, not encrypted like the diary. No account, account key or IP. | Read it, fix problems, answer if you left an email | At most 12 months, then the automatic cleanup deletes it; not deleted with the account (no link to it), only on request. The operator console lists it and can delete it |
 | **Friends** (experimental; only if you turn it on): your friend list as one encrypted blob linked to your account; for each friend, an encrypted message with your name, your current phase inputs (current cycle start, expected next start, bleed length), your display choices and your note; if you choose to share your pregnancy, its due date instead of the cycle dates (friends see the week). Messages are sealed with a key only your two phones can work out (from the invite link's fragment and a key exchange between the phones; it never reaches us), carry no account, all have the same size, and expire. For about a day after a message is written, the abuse-protection records (a keyed hash of the account, with the time) could show which account wrote it, never who reads it. No symptoms, diary notes or past cycles, and no pregnancy unless you choose to share it. | Let you and the friends you invite see each other's cycle phase | Friend list: until you turn Friends off or delete the account. Messages: until you remove the friend or turn Friends off, at most about 7 weeks after the last write |
 
 The plaintext email reaches the server when you create the account, sign in on a device that does not have your wrapped phrase yet, change your password, or add an email sign-in. It is used in memory (to send the code or find the account) and never stored in Postgres. Our host, Vercel, also sees your IP address and ordinary request details to answer requests, and keeps short logs. Ciclo never logs diary contents, emails, phrases, or passwords.
@@ -69,6 +69,7 @@ The plaintext email reaches the server when you create the account, sign in on a
 - **Staying signed in:** right after you create an account, Ciclo keeps you signed in on that device (there is no box for it at sign-up). When you sign in later, only with "Keep me signed in".
 - **Browser storage (web):** display settings; the last email you signed in with and your password-wrapped phrase, until you sign out; and your 12-word phrase, in the tab's session storage until you close the tab and, while you stay signed in, in local storage until you sign out.
 - **Android:** the app's WebView storage keeps the same display settings, last email and password-wrapped phrase until you sign out. While you stay signed in, the phrase is sealed by Android Keystore and an encrypted offline copy of a hosted diary lets you read it without a connection; sign-out deletes both. Otherwise the phrase stays in memory and there is no offline copy. "Only on this device" keeps the encrypted diary and its Keystore-sealed phrase in the app's private storage. Android backups skip all of this.
+- **iPhone** (written, not on the App Store yet): the same, with the phrase sealed by a key in the iOS Keychain that never leaves the phone. iCloud and computer backups skip all of this.
 - **Camera:** used only to scan the QR code of your phrase. Frames are read on the device and never stored or sent.
 - **Exports:** JSON and CSV files you export are not encrypted.
 
@@ -78,13 +79,13 @@ The plaintext email reaches the server when you create the account, sign in on a
 - **Neon** (United States) hosts the database on AWS in Frankfurt, Germany.
 - **Resend** (United States) sends the 6-digit code email.
 
-Google distributes the Android app through Google Play. It is not one of Ciclo's processors: Google is responsible for what Google Play collects, under its own policy. Ciclo includes no Google analytics or advertising code.
+Google distributes the Android app through Google Play. It is not one of Ciclo's processors: Google is responsible for what Google Play collects, under its own policy. Ciclo includes no Google analytics or advertising code. Once the iPhone app is on the App Store, the same goes for Apple.
 
 When data leaves the European Economic Area, the policy relies on the safeguards the GDPR allows (standard contractual clauses, or the EU–US Data Privacy Framework for certified providers). The diary stays encrypted the whole way.
 
 ## Deletion and export
 
-You can export JSON or CSV **on your device** after decrypting, import that backup into the same or a new account (this restores diary data, not the old cryptographic identity), and delete your account at any time: Settings → **Delete account and diary**. That deletes your encrypted diary, account key, email sign-in, and daily activity rows at once. `/delete-account` has the steps for the web, the Android app, a diary kept only on the phone, and lost credentials.
+You can export JSON or CSV **on your device** after decrypting, import that backup into the same or a new account (this restores diary data, not the old cryptographic identity), and delete your account at any time: Settings → **Delete account and diary**. That deletes your encrypted diary, account key, email sign-in, and daily activity rows at once. `/delete-account` has the steps for the web, the phone app, a diary kept only on the phone, and lost credentials.
 
 Research rows that were already uploaded cannot be deleted by us on request, because nothing links them to your account. That limitation is shown before you contribute.
 
@@ -107,4 +108,4 @@ The `openciclo` package still runs offline. It receives the dates you pass in an
 - Treat a day you did not open the app as proof that your period did not happen
 - Mix Utah/Creighton data into the published prior in `released_model.json`
 
-Engineers: see [docs/privacy.md](docs/privacy.md), [docs/threat-model.md](docs/threat-model.md), and, for the Google Play launch, [docs/play/privacy-checklist.md](docs/play/privacy-checklist.md).
+Engineers: see [docs/privacy.md](docs/privacy.md), [docs/threat-model.md](docs/threat-model.md), and, for the Google Play launch, [docs/play/privacy-checklist.md](docs/play/privacy-checklist.md). The App Store equivalent is drafted in [docs/app-store/listing.md](docs/app-store/listing.md).

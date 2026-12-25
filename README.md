@@ -60,6 +60,7 @@ Optional symptoms, temperature, and lab-style signals are stored in the data mod
 - Synthetic benchmarks: CI only, **not** used to choose `model_id`
 - Web app: `apps/web` (Next.js). Hosted path: Vercel + Neon. Local path: Next.js or Docker.
 - Android app: `apps/mobile` (Capacitor shell around the web app). In development, not on Google Play yet.
+- iOS app: the same shell for iPhone (`apps/mobile/ios`). It compiles in CI; not tested on a phone or on the App Store yet.
 - Public research datasets: documented, not redistributed
 
 Installers get the published prior. They do **not** need the mcPHASES or Utah CSVs to forecast.

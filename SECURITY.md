@@ -16,7 +16,7 @@ Please do not open a public issue, pull request, or discussion about a vulnerabi
 
 A useful report says:
 
-- what is affected (the web app at www.openciclo.com, the Android app and its version, a commit, or the Python library)
+- what is affected (the web app at www.openciclo.com, the Android or iOS app and its version, a commit, or the Python library)
 - the steps to reproduce it, or a proof of concept
 - what an attacker gains, and what they need first (an account, a stolen device, a position on the network)
 
@@ -28,6 +28,7 @@ We are a small team. We reply in the advisory, keep you posted while we fix it, 
 
 - **The web app and its API** (`apps/web`, hosted at www.openciclo.com): sign-in and sessions, the encrypted vault, email sign-in and recovery kits, the research pool, the operator console, and the public pages.
 - **The Android app** (`apps/mobile`, `com.openciclo.app` on Google Play): the Capacitor shell, the on-device diary and its Keystore-sealed phrase, the offline copy, the app lock, backups and exported files.
+- **The iOS app** (`apps/mobile/ios`, not on the App Store yet): the same, with the Keychain in place of the Keystore.
 - **The cryptography and diary code** shared by both (`apps/web/lib/crypto`, `lib/diary*`, vault sync).
 - **The Python library** (`openciclo/`).
 
@@ -37,7 +38,7 @@ We especially want to hear about anything that would let the host, another user,
 - learn whether an email address has an account
 - sign in as someone else, or change or delete someone else's diary
 - get past the per-address limits on sign-in, sign-up, recovery, or research uploads
-- run script in the app (XSS, a CSP bypass), or read the phrase from the Android WebView or device storage
+- run script in the app (XSS, a CSP bypass), or read the phrase from the app's WebView or device storage
 
 ## What is out of scope
 
@@ -45,12 +46,12 @@ We especially want to hear about anything that would let the host, another user,
 - Denial of service by sheer volume, and spam.
 - Reports from automated scanners, or missing headers and settings, without a way to exploit them.
 - Self-XSS, social engineering, and phishing.
-- Problems in services we use (Vercel, Neon, Resend, GitHub, Google Play): please report those to them.
+- Problems in services we use (Vercel, Neon, Resend, GitHub, Google Play, the App Store): please report those to them.
 - Copies that other people host from this code, when the problem comes from their setup (for example no trusted proxy in front of the app; see the Help article *Run it yourself*).
 
 ## Supported versions
 
-The web app at www.openciclo.com (built from `main`) and the latest Android release on Google Play. Fixes are not backported to older Android builds; the API can ask outdated builds to update (`MIN_ANDROID_VERSION_CODE`).
+The web app at www.openciclo.com (built from `main`) and the latest Android release on Google Play. Fixes are not backported to older Android builds; the API can ask outdated builds to update (`MIN_ANDROID_VERSION_CODE`, `MIN_IOS_VERSION_CODE`).
 
 ## What this project will not do
 
@@ -65,3 +66,4 @@ The web app at www.openciclo.com (built from `main`) and the latest Android rele
 - [docs/threat-model.md](docs/threat-model.md): what we defend against, and what we do not
 - [PRIVACY.md](PRIVACY.md): what data exists and where
 - [docs/android.md](docs/android.md): how the Android app stores the diary and the phrase
+- [docs/ios.md](docs/ios.md): the same for the iOS app
