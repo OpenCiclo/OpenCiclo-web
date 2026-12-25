@@ -1107,6 +1107,32 @@ const locale: LocaleModule = {
         },
       ],
     },
+    quantum: {
+      eyebrow: "Criptografia pós-quântica",
+      title: "Pronto para os computadores quânticos.",
+      body:
+        "Um computador quântico grande o bastante poderia quebrar parte da criptografia que a internet usa hoje, e o que alguém copiar agora poderia ser aberto depois. O Ciclo já usa os algoritmos que o NIST, o instituto de padrões dos Estados Unidos, publicou para resistir a isso.",
+      parts: {
+        diary: {
+          title: "Seu diário",
+          body: "É criptografado no seu dispositivo com AES-256 antes de ser salvo. Não se conhece nenhum ataque que o quebre, nem mesmo com um computador quântico.",
+        },
+        signIn: {
+          title: "Sua entrada",
+          body: "Seu dispositivo assina com duas chaves, uma clássica e outra pós-quântica. As duas vêm da chave que você já tem: não há nada novo para guardar.",
+        },
+        friends: {
+          title: "Amigas",
+          body: "Cada convite novo combina duas trocas de chaves. O que você compartilha continua protegido enquanto uma das duas resistir.",
+        },
+        connection: {
+          title: "A conexão",
+          body: "Se o seu navegador permitir, a conexão com o Ciclo também usa uma troca de chaves pós-quântica.",
+        },
+      },
+      note: "Nenhum sistema é perfeito: quem tiver suas 12 palavras ou sua senha pode abrir seu diário. Todo o código é aberto, então qualquer pessoa pode conferir.",
+      link: "Como funciona, em detalhes",
+    },
     how: {
       eyebrow: "Como funciona",
       title: "Simples de usar, honesto por dentro.",

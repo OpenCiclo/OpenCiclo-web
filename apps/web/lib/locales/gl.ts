@@ -1113,6 +1113,32 @@ const locale: LocaleModule = {
         },
       ],
     },
+    quantum: {
+      eyebrow: "Cifraxe poscuántica",
+      title: "Preparado para os ordenadores cuánticos.",
+      body:
+        "Un ordenador cuántico abondo grande podería romper parte da cifraxe que hoxe usa Internet, e o que alguén copie agora podería abrirse entón. Ciclo xa usa os algoritmos que o NIST, o instituto de estándares dos Estados Unidos, publicou para resistilo.",
+      parts: {
+        diary: {
+          title: "O teu diario",
+          body: "Cífrase no teu dispositivo con AES-256 antes de gardarse. Non se coñece ningún ataque que o rompa, nin sequera cun ordenador cuántico.",
+        },
+        signIn: {
+          title: "A túa entrada",
+          body: "O teu dispositivo asina con dúas claves, unha clásica e outra poscuántica. As dúas saen da clave que xa tes: non hai nada novo que gardar.",
+        },
+        friends: {
+          title: "Amigas",
+          body: "Cada convite novo combina dous intercambios de claves. O que compartes segue protexido mentres resista un dos dous.",
+        },
+        connection: {
+          title: "A conexión",
+          body: "Se o teu navegador o permite, a conexión con Ciclo tamén usa un intercambio de claves poscuántico.",
+        },
+      },
+      note: "Ningún sistema é perfecto: quen teña as túas 12 palabras ou o teu contrasinal pode abrir o teu diario. Todo o código é aberto, así que calquera pode comprobalo.",
+      link: "Como funciona, en detalle",
+    },
     how: {
       eyebrow: "Como funciona",
       title: "Sinxelo de usar, honesto por dentro.",

@@ -3,13 +3,18 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { NO_ACCOUNT_CODE } from "@/lib/auth-codes";
+import { NO_ACCOUNT_CODE, UPGRADE_REQUIRED_CODE } from "@/lib/auth-codes";
+import { pqKeyHash, signPqChallenge } from "@/lib/crypto/pq-sign";
 import { createWallet, signChallenge } from "@/lib/crypto/wallet";
+import { CLASSICAL_SIGN_IN_ENDS } from "@/lib/server/pq-sign-in";
 
 // The route with everything around it stubbed: no database, no cookies.
 const state = vi.hoisted(() => ({
   exists: false,
+  pqHash: null as string | null,
   created: [] as string[],
+  createdPq: [] as (string | null)[],
+  enrolled: [] as string[],
   sessions: [] as string[],
   buckets: [] as string[],
   limited: new Set<string>(),
@@ -35,9 +40,13 @@ vi.mock("@/lib/server/rate-limit", () => {
   };
 });
 vi.mock("@/lib/server/create-account", () => ({
-  accountExists: async () => state.exists,
-  createAccountIfMissing: async (_db: unknown, values: { pubkeyHash: string }) => {
+  findAccount: async () => (state.exists ? { pqPubkeyHash: state.pqHash } : null),
+  enrollPqKey: async (_db: unknown, _pubkeyHash: string, pqHash: string) => {
+    state.enrolled.push(pqHash);
+  },
+  createAccountIfMissing: async (_db: unknown, values: { pubkeyHash: string; pqPubkeyHash: string | null }) => {
     state.created.push(values.pubkeyHash);
+    state.createdPq.push(values.pqPubkeyHash);
     return true;
   },
 }));
@@ -81,7 +90,10 @@ function signIn(vault?: { ciphertext: string; nonceVault: string; schemaVersion:
 describe("POST /api/auth/verify", () => {
   beforeEach(() => {
     state.exists = false;
+    state.pqHash = null;
     state.created = [];
+    state.createdPq = [];
+    state.enrolled = [];
     state.sessions = [];
     state.buckets = [];
     state.limited = new Set();
@@ -151,6 +163,102 @@ describe("POST /api/auth/verify", () => {
       body: JSON.stringify(signedBody()),
     });
     expect((await POST(plain)).status).toBe(415);
+  });
+
+  describe("with the post-quantum signature", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    function hybridBody() {
+      const wallet = createWallet();
+      const nonce = "a1b2c3d4".repeat(8);
+      const proof = signPqChallenge(wallet.pqSignSeed, wallet.pubkeyHash, nonce);
+      return {
+        proof,
+        body: {
+          pubkeyHash: wallet.pubkeyHash,
+          pubkey: wallet.publicKeyHex,
+          nonce,
+          signature: signChallenge(wallet, nonce),
+          pqPubkey: proof.publicKey,
+          pqSignature: proof.signature,
+        },
+      };
+    }
+
+    it("stores the key at the first sign-in that has one, and asks for the same one after", async () => {
+      state.exists = true;
+      const { proof, body } = hybridBody();
+      expect((await POST(verifyRequest(body))).status).toBe(200);
+      expect(state.enrolled).toEqual([pqKeyHash(proof)]);
+      state.pqHash = pqKeyHash(proof);
+      expect((await POST(verifyRequest(body))).status).toBe(200);
+      expect(state.enrolled).toHaveLength(1);
+      expect(state.sessions).toHaveLength(2);
+    });
+
+    it("creates a new account with its key", async () => {
+      const { proof, body } = hybridBody();
+      const response = await POST(verifyRequest({ ...body, ciphertext: "00ff", nonceVault: "0a0b", schemaVersion: 6 }));
+      expect(response.status).toBe(200);
+      expect(state.createdPq).toEqual([pqKeyHash(proof)]);
+    });
+
+    it("refuses a key that is not the account's, though it signed the challenge", async () => {
+      state.exists = true;
+      state.pqHash = "ab".repeat(32);
+      expect((await POST(verifyRequest(hybridBody().body))).status).toBe(401);
+      expect(state.sessions).toEqual([]);
+      expect(state.enrolled).toEqual([]);
+    });
+
+    it("refuses a signature by another key or for another challenge, even with a good Ed25519 one", async () => {
+      state.exists = true;
+      const { body } = hybridBody();
+      const other = createWallet();
+      const wrongKey = signPqChallenge(other.pqSignSeed, body.pubkeyHash, body.nonce);
+      const wallet = createWallet();
+      const wrongNonce = signPqChallenge(wallet.pqSignSeed, wallet.pubkeyHash, "00".repeat(32));
+      for (const pq of [
+        { pqSignature: wrongKey.signature },
+        { pqPubkey: wrongNonce.publicKey, pqSignature: wrongNonce.signature },
+      ]) {
+        expect((await POST(verifyRequest({ ...body, ...pq }))).status).toBe(401);
+      }
+      expect(state.sessions).toEqual([]);
+      expect(state.enrolled).toEqual([]);
+    });
+
+    it("answers 400 to half a proof or one of the wrong size, before the limit", async () => {
+      const { body } = hybridBody();
+      for (const pq of [
+        { pqPubkey: undefined },
+        { pqSignature: undefined },
+        { pqPubkey: body.pqPubkey.slice(4) },
+        { pqSignature: `${body.pqSignature}AAAA` },
+        { pqSignature: 7 },
+        { pqPubkey: null, pqSignature: null },
+      ]) {
+        expect((await POST(verifyRequest({ ...body, ...pq }))).status).toBe(400);
+      }
+      expect(state.buckets).toEqual([]);
+    });
+
+    it("lets a build from before it in until the end date, then asks for an update", async () => {
+      state.exists = true;
+      state.pqHash = "ab".repeat(32);
+      vi.useFakeTimers({ toFake: ["Date"], now: CLASSICAL_SIGN_IN_ENDS - 1 });
+      expect((await signIn()).status).toBe(200);
+      vi.setSystemTime(CLASSICAL_SIGN_IN_ENDS);
+      const response = await signIn();
+      expect(response.status).toBe(426);
+      expect(await response.json()).toMatchObject({ code: UPGRADE_REQUIRED_CODE });
+      expect(state.sessions).toHaveLength(1);
+      // An account with no key yet is not locked out by the date.
+      state.pqHash = null;
+      expect((await signIn()).status).toBe(200);
+    });
   });
 
   describe("with MIN_ANDROID_VERSION_CODE set", () => {

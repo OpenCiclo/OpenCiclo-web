@@ -64,7 +64,7 @@ The Python package is the source of truth. The V1 web app does **not** send peri
 ```text
 Email + password (recommended) or 12-word phrase
         ↓ password wraps BIP39 (email path) / phrase is the key
-HKDF-SHA-256 → AES-256-GCM key + Ed25519 identity
+HKDF-SHA-256 → AES-256-GCM key + Ed25519 and ML-DSA-65 identity
         ↓
 plaintext diary (memory only)
         ↓ AES-GCM

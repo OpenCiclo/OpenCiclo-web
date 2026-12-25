@@ -1102,6 +1102,32 @@ const locale: LocaleModule = {
         },
       ],
     },
+    quantum: {
+      eyebrow: "Szyfrowanie postkwantowe",
+      title: "Gotowe na komputery kwantowe.",
+      body:
+        "Wystarczająco duży komputer kwantowy mógłby złamać część szyfrowania, którego dziś używa internet, a to, co ktoś skopiuje teraz, dałoby się wtedy otworzyć. Ciclo już używa algorytmów, które NIST, amerykański instytut standardów, opublikował, by się temu oprzeć.",
+      parts: {
+        diary: {
+          title: "Twój dziennik",
+          body: "Jest szyfrowany na twoim urządzeniu algorytmem AES-256, zanim zostanie zapisany. Nie jest znany żaden atak, który by go łamał, nawet z użyciem komputera kwantowego.",
+        },
+        signIn: {
+          title: "Twoje logowanie",
+          body: "Twoje urządzenie podpisuje dwoma kluczami: klasycznym i postkwantowym. Oba pochodzą z klucza, który już masz, więc nie musisz przechowywać niczego nowego.",
+        },
+        friends: {
+          title: "Przyjaciółki",
+          body: "Każde nowe zaproszenie łączy dwie wymiany kluczy. To, co udostępniasz, pozostaje chronione, dopóki choć jedna z nich jest bezpieczna.",
+        },
+        connection: {
+          title: "Połączenie",
+          body: "Jeśli twoja przeglądarka na to pozwala, połączenie z Ciclo również używa postkwantowej wymiany kluczy.",
+        },
+      },
+      note: "Żaden system nie jest doskonały: kto ma twoje 12 słów lub hasło, może otworzyć twój dziennik. Cały kod jest otwarty, więc każdy może to sprawdzić.",
+      link: "Jak to działa, szczegółowo",
+    },
     how: {
       eyebrow: "Jak to działa",
       title: "Prosta w obsłudze, uczciwa w środku.",

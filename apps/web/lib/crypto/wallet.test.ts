@@ -40,6 +40,28 @@ describe("wallet crypto", () => {
     expect(bytesToHex(wallet.friendsKey)).not.toBe(bytesToHex(wallet.aesKey));
   });
 
+  it("derives every other key from the phrase as it always has", () => {
+    // Fixed vectors: a change here locks people out of their diary or account.
+    const wallet = unlockWallet(
+      "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    );
+    expect({
+      aesKey: bytesToHex(wallet.aesKey),
+      publicKeyHex: wallet.publicKeyHex,
+      pubkeyHash: wallet.pubkeyHash,
+      pqSignSeed: bytesToHex(wallet.pqSignSeed),
+      friendsKemKey: bytesToHex(wallet.friendsKemKey),
+    }).toMatchInlineSnapshot(`
+      {
+        "aesKey": "00646407ec2d820dc2de2430b754b050781d525f5a624bcb9c23376aac1c2fe5",
+        "friendsKemKey": "b6f7c4a1ffcfbb0458188663c966851fef9a500760252bf2cf9befb33002d9d5",
+        "pqSignSeed": "0c5180afc7f5011f73b6a097c48b7d5a66e6ddbd946e4226d1827f8e37d676f5",
+        "pubkeyHash": "68bb50bd38a26cfabcbfa57c2ee184f303e806e6dccae9af38d0019db3e2ec99",
+        "publicKeyHex": "480d31dac68b8af95d96c7f9c8dfed2c537bc482fd78d6e078eb86f494a2c768",
+      }
+    `);
+  });
+
   it("accepts legacy ODDY auth prefix for existing accounts", () => {
     const created = createWallet();
     const nonce = "legacy-nonce";

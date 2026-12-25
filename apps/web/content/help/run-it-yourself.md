@@ -33,6 +33,7 @@ npx dotenv -e .env.local -- psql "$DATABASE_URL" -f drizzle/0006_rate_limit_hits
 npx dotenv -e .env.local -- psql "$DATABASE_URL" -f drizzle/0007_lookup_indexes.sql
 npx dotenv -e .env.local -- psql "$DATABASE_URL" -f drizzle/0008_friends.sql
 npx dotenv -e .env.local -- psql "$DATABASE_URL" -f drizzle/0009_feedback.sql
+npx dotenv -e .env.local -- psql "$DATABASE_URL" -f drizzle/0010_pq_sign_in.sql
 npm run dev
 ```
 

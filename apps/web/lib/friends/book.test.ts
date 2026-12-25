@@ -5,7 +5,13 @@ import { describe, expect, it } from "vitest";
 
 import { hexToBytes } from "@/lib/crypto/bytes";
 import { openBook, sealBook, toBase64Url } from "@/lib/friends/crypto";
-import { MAX_FRIENDS, MAX_PENDING_INVITES } from "@/lib/friends/limits";
+import {
+  MAX_FRIENDS,
+  MAX_NAME_LENGTH,
+  MAX_NOTE_LENGTH,
+  MAX_PENDING_INVITES,
+  MAX_WAITING_ANSWERS,
+} from "@/lib/friends/limits";
 
 import {
   addFriend,
@@ -83,6 +89,27 @@ describe("friend book", () => {
     let full = newFriendBook("Emma");
     for (let i = 0; i < MAX_FRIENDS; i += 1) full = addFriend(full, friend(i + 1));
     expect(() => addFriend(full, friend(250))).toThrow(FriendBookFullError);
+  });
+
+  it("fits in its largest size with everything full and ten answers waiting", async () => {
+    const long = "\ud800".repeat(MAX_NAME_LENGTH);
+    let book = newFriendBook(long);
+    book = setProfile(book, { name: long, note: { text: "\ud800".repeat(MAX_NOTE_LENGTH), date: "2026-09-30" }, pregnancy: "a".repeat(32) });
+    for (let i = 0; i < MAX_PENDING_INVITES; i += 1) {
+      book = addInvite(book, { ...invite(100 + i), key: "P".repeat(200), fp: key(100 + i) }, "2026-09-30");
+    }
+    const waiting = (byte: number) => ({
+      ...friend(byte, "a".repeat(32)),
+      name: long,
+      role: "joiner" as const,
+      state: "waiting" as const,
+      handshake: { secret: key(byte), pub: "Q".repeat(87), kem: "C".repeat(1451) },
+    });
+    for (let i = 0; i < MAX_WAITING_ANSWERS; i += 1) book = addFriend(book, waiting(i + 1));
+    expect(() => addFriend(book, waiting(90))).toThrow(FriendBookFullError);
+    while (book.friends.length < MAX_FRIENDS) book = addFriend(book, { ...friend(50 + book.friends.length, "a".repeat(32)), name: long });
+    const sealingKey = hexToBytes("77".repeat(32));
+    expect(parseFriendBook(await openBook(sealingKey, await sealBook(sealingKey, book)))).toEqual(book);
   });
 
   it("pauses one friend or everyone", () => {

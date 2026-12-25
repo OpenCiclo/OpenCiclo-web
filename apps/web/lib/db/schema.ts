@@ -31,6 +31,7 @@ export const accounts = pgTable("accounts", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   vaultVersion: integer("vault_version").notNull().default(0),
+  pqPubkeyHash: text("pq_pubkey_hash"),
 });
 
 export const accountActivityDays = pgTable(

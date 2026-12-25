@@ -1112,6 +1112,32 @@ const locale: LocaleModule = {
         },
       ],
     },
+    quantum: {
+      eyebrow: "Crittografia post-quantistica",
+      title: "Pronto per i computer quantistici.",
+      body:
+        "Un computer quantistico abbastanza grande potrebbe violare parte della crittografia che oggi usa Internet, e ciò che qualcuno copia adesso potrebbe essere aperto allora. Ciclo usa già gli algoritmi che il NIST, l'istituto degli standard degli Stati Uniti, ha pubblicato per resistere.",
+      parts: {
+        diary: {
+          title: "Il tuo diario",
+          body: "Viene cifrato sul tuo dispositivo con AES-256 prima di essere salvato. Non si conosce alcun attacco che lo violi, nemmeno con un computer quantistico.",
+        },
+        signIn: {
+          title: "Il tuo accesso",
+          body: "Il tuo dispositivo firma con due chiavi, una classica e una post-quantistica. Entrambe vengono dalla chiave che hai già: non c'è nulla di nuovo da conservare.",
+        },
+        friends: {
+          title: "Amiche",
+          body: "Ogni nuovo invito combina due scambi di chiavi. Ciò che condividi resta protetto finché almeno uno dei due regge.",
+        },
+        connection: {
+          title: "La connessione",
+          body: "Se il tuo browser lo supporta, anche la connessione con Ciclo usa uno scambio di chiavi post-quantistico.",
+        },
+      },
+      note: "Nessun sistema è perfetto: chi ha le tue 12 parole o la tua password può aprire il tuo diario. Tutto il codice è aperto, quindi chiunque può verificarlo.",
+      link: "Come funziona, in dettaglio",
+    },
     how: {
       eyebrow: "Come funziona",
       title: "Semplice da usare, onesto dentro.",

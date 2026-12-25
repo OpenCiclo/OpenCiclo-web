@@ -1120,6 +1120,32 @@ const locale: LocaleModule = {
         },
       ],
     },
+    quantum: {
+      eyebrow: "Chiffrement post-quantique",
+      title: "Prêt pour les ordinateurs quantiques.",
+      body:
+        "Un ordinateur quantique assez puissant pourrait casser une partie du chiffrement qu’Internet utilise aujourd’hui, et ce que quelqu’un copie maintenant pourrait être ouvert plus tard. Ciclo utilise déjà les algorithmes que le NIST, l’institut de normalisation américain, a publiés pour y résister.",
+      parts: {
+        diary: {
+          title: "Ton journal",
+          body: "Il est chiffré sur ton appareil avec AES-256 avant d’être enregistré. Aucune attaque connue ne le casse, même avec un ordinateur quantique.",
+        },
+        signIn: {
+          title: "Ta connexion au compte",
+          body: "Ton appareil signe avec deux clés, une classique et une post-quantique. Les deux viennent de la clé que tu as déjà : rien de nouveau à conserver.",
+        },
+        friends: {
+          title: "Amies",
+          body: "Chaque nouvelle invitation combine deux échanges de clés. Ce que tu partages reste protégé tant que l’un des deux résiste.",
+        },
+        connection: {
+          title: "La liaison avec Ciclo",
+          body: "Si ton navigateur le permet, la liaison avec Ciclo utilise aussi un échange de clés post-quantique.",
+        },
+      },
+      note: "Aucun système n’est parfait : toute personne qui a tes 12 mots ou ton mot de passe peut ouvrir ton journal. Tout le code est ouvert, chacun peut donc le vérifier.",
+      link: "Comment ça marche, en détail",
+    },
     how: {
       eyebrow: "Comment ça marche",
       title: "Simple à utiliser, honnête sous le capot.",

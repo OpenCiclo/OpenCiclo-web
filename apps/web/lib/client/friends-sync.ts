@@ -15,13 +15,16 @@
 //
 //   Inviter                                   Joiner
 //   1. book += invite (S, key pair A);
-//      write invite box (name, A's public half)
+//      write invite box (name, the public
+//      halves of A and M)
 //                                             2. read invite box (shows the name)
-//                                             3. make key pair B; K = HKDF(S ‖ ECDH(B, A));
-//                                                book += friend (waiting, K, S, B's
-//                                                public half); write handshake box
-//                                                (name, B's public half); publish
-//   4. refresh: handshake found → K = HKDF(S ‖ ECDH(A, B));
+//                                             3. make key pair B and an ML-KEM
+//                                                ciphertext C for M; K = HKDF(S ‖
+//                                                ECDH(B, A) ‖ KEM(M, C)); book +=
+//                                                friend (waiting, K, S, C, B's public
+//                                                half); write handshake box (name, C,
+//                                                B's public half); publish
+//   4. refresh: handshake found → K the same way;
 //      book += friend (active), invite (and A)
 //      dropped; delete the invite box; publish
 //                                             5. refresh: inviter's status found →
@@ -29,6 +32,7 @@
 
 import type { Diary } from "@/lib/diary";
 import type { FriendsApi, SealedBook } from "@/lib/client/friends-api";
+import type { Wallet } from "@/lib/crypto/wallet";
 import {
   addFriend,
   addInvite,
@@ -50,8 +54,11 @@ import {
   fromBase64Url,
   handshakeAddress,
   handshakeLocation,
+  hybridFingerprint,
+  hybridPairKey,
   inviteAddress,
   inviteLocation,
+  isHybridFingerprint,
   keyFingerprint,
   newExchangeKeys,
   openBook,
@@ -80,8 +87,26 @@ import {
 } from "@/lib/friends/payload";
 import { daysBetween } from "@/lib/forecast/math";
 
-/** Who is acting: the host calls, the account they name, and the key that seals the book. */
-export type FriendsSession = { api: FriendsApi; account: string; friendsKey: Uint8Array };
+/**
+ * Who is acting: the host calls, the account they name, the key that seals the
+ * book, and the one each invite's ML-KEM key comes from.
+ */
+export type FriendsSession = { api: FriendsApi; account: string; friendsKey: Uint8Array; kemKey: Uint8Array };
+
+/** The Friends session of an open wallet. */
+export function friendsSessionFor(
+  wallet: Pick<Wallet, "pubkeyHash" | "friendsKey" | "friendsKemKey">,
+  api: FriendsApi,
+): FriendsSession {
+  return { api, account: wallet.pubkeyHash, friendsKey: wallet.friendsKey, kemKey: wallet.friendsKemKey };
+}
+
+/**
+ * The ML-KEM code, loaded the first time an invite needs it. A failed load
+ * fails the action (it can be tried again): never fall back to an exchange
+ * without ML-KEM, nor read an answer as missing.
+ */
+const loadKem = () => import("@/lib/friends/kem");
 
 export type BookState = { book: FriendBook; version: number };
 
@@ -189,7 +214,12 @@ function inviteBoxOf(invite: Pick<PendingInvite, "secret" | "key">) {
   return { id: address.id, token: address.token, key: address.key };
 }
 
-/** The invite box: dated with the invite's creation day, so the joiner can refuse it after 7 days. */
+/**
+ * The invite box: dated with the invite's creation day, so the joiner can
+ * refuse it after 7 days. The ML-KEM key always goes in, also for a `v1` link
+ * (whose joiner ignores it): an older build may have dropped `fp` from an
+ * invite whose `v2` link was already sent.
+ */
 async function writeInviteBox(session: FriendsSession, invite: PendingInvite, book: FriendBook) {
   const address = inviteBoxOf(invite);
   const message: InviteMessage = {
@@ -199,6 +229,7 @@ async function writeInviteBox(session: FriendsSession, invite: PendingInvite, bo
     name: book.name,
     at: invite.createdAt,
     pub: invite.pub,
+    kem: (await loadKem()).inviteKemKeys(session.kemKey, secretBytes(invite.secret)).publicKey,
   };
   await session.api.putBox(
     { id: address.id, token: address.token, kind: "invite", ...(await sealBox(address.key, message)) },
@@ -208,7 +239,7 @@ async function writeInviteBox(session: FriendsSession, invite: PendingInvite, bo
 
 /**
  * A new invite: saved in the book first, then its box. Returns the secret and
- * the fingerprint of its public key, both of which go in the link.
+ * the fingerprint of its public keys, both of which go in the link.
  */
 export async function createInvite(
   session: FriendsSession,
@@ -217,19 +248,21 @@ export async function createInvite(
 ): Promise<{ state: BookState; secret: Uint8Array; fingerprint: string }> {
   const secret = randomSecret();
   const keys = await newExchangeKeys();
+  const kem = (await loadKem()).inviteKemKeys(session.kemKey, secret);
+  const fingerprint = hybridFingerprint(keys.publicKey, kem.publicKey);
   const encoded = toBase64Url(secret);
   const next = await updateBook(session, state, (book) =>
-    addInvite(book, { secret: encoded, key: keys.privateKey, pub: keys.publicKey }, today),
+    addInvite(book, { secret: encoded, key: keys.privateKey, pub: keys.publicKey, fp: fingerprint }, today),
   );
   const invite = next.book.invites.find((pending) => pending.secret === encoded);
   if (!invite) throw new Error("Invite not saved");
   await writeInviteBox(session, invite, next.book);
-  return { state: next, secret, fingerprint: keyFingerprint(keys.publicKey) };
+  return { state: next, secret, fingerprint };
 }
 
 /** The link fingerprint of a pending invite, to show its link again. */
 export function inviteFingerprint(invite: PendingInvite): string {
-  return keyFingerprint(invite.pub);
+  return invite.fp ?? keyFingerprint(invite.pub);
 }
 
 /**
@@ -247,9 +280,19 @@ export async function revokeInvite(session: FriendsSession, state: BookState, se
 }
 
 /**
- * Who sent an invite, before accepting it. Refused when the box's public key
- * does not match the link's fingerprint (someone else wrote it), or when the
- * invite is 7 days old or more.
+ * Whether the invite box holds the public keys the link vouches for. A link
+ * with ML-KEM needs both; the box cannot leave the ML-KEM one out.
+ */
+function matchesLink(message: InviteMessage, fingerprint: string): boolean {
+  if (!isHybridFingerprint(fingerprint)) return keyFingerprint(message.pub) === fingerprint;
+  return message.kem !== undefined && hybridFingerprint(message.pub, message.kem) === fingerprint;
+}
+
+/**
+ * Who sent an invite, before accepting it. Refused when the box's public keys
+ * do not match the link's fingerprint (someone else wrote it), or when the
+ * invite is 7 days old or more. With a `v1` link the ML-KEM key is left out of
+ * the answer: the link does not vouch for it.
  */
 export async function readInvite(
   session: FriendsSession,
@@ -263,9 +306,10 @@ export async function readInvite(
   const sealed = (await session.api.readBoxes([location.id], session.account))[location.id];
   if (!sealed) throw new InviteNotFoundError();
   const message = parseInviteMessage(await openBox(location.key, sealed).catch(() => null));
-  if (!message || keyFingerprint(message.pub) !== link.fingerprint) throw new InviteNotFoundError();
+  if (!message || !matchesLink(message, link.fingerprint)) throw new InviteNotFoundError();
   if (daysBetween(message.at, today) >= BOX_TTL_DAYS.invite) throw new InviteNotFoundError();
   if (state && message.selfId === state.book.selfId) throw new OwnInviteError();
+  if (!isHybridFingerprint(link.fingerprint)) delete message.kem;
   return message;
 }
 
@@ -280,25 +324,63 @@ async function writeHandshake(
   // inviter judges the answer by it (in time if within the invite's 7 days).
   const today = friend.since;
   const address = handshakeAddress(secretBytes(friend.handshake.secret), secretBytes(friend.key));
-  const message: HandshakeMessage = {
-    t: "handshake",
-    v: MESSAGE_VERSION,
-    selfId: book.selfId,
-    name: book.name,
-    at: today,
-    pub: friend.handshake.pub,
-  };
+  const { pub, kem } = friend.handshake;
+  const base = { v: MESSAGE_VERSION, selfId: book.selfId, name: book.name, at: today, pub };
+  const message: HandshakeMessage = kem ? { t: "handshake-pq", ...base, kem } : { t: "handshake", ...base };
   return session.api.putBox(
     { id: address.id, token: address.token, kind: "handshake", ...(await sealBox(address.key, message)) },
     session.account,
   );
 }
 
+/** The joiner's K for an invite, and what its handshake box must carry for the inviter to reach the same one. */
+async function answerInvite(
+  secret: Uint8Array,
+  invite: InviteMessage,
+): Promise<{ key: string; handshake: NonNullable<Friend["handshake"]> }> {
+  const keys = await newExchangeKeys();
+  const ecdh = await exchangeSecret(keys.privateKey, invite.pub);
+  const handshake = { secret: toBase64Url(secret), pub: keys.publicKey };
+  if (!invite.kem) return { key: toBase64Url(pairKey(secret, ecdh)), handshake };
+  const { ciphertext, shared } = (await loadKem()).encapsulate(invite.kem);
+  const pair = hybridPairKey(secret, ecdh, shared, {
+    invitePub: invite.pub,
+    inviteKem: invite.kem,
+    joinerPub: keys.publicKey,
+    kemCiphertext: ciphertext,
+  });
+  return { key: toBase64Url(pair), handshake: { ...handshake, kem: ciphertext } };
+}
+
 /**
- * Accepts an invite: makes this device's exchange key, derives K from S and
- * the ECDH secret with the inviter's public key, saves the friend (waiting,
- * with K, S and our public key) first, then writes the handshake box. The
- * private half is used once and dropped: K is all the friendship needs.
+ * The inviter's K for an answer, or null when the answer cannot be used: its
+ * public key is not one, or it leaves out the ML-KEM half of an invite that has it.
+ */
+async function completeInvite(
+  session: FriendsSession,
+  invite: PendingInvite,
+  message: HandshakeMessage,
+): Promise<string | null> {
+  const secret = secretBytes(invite.secret);
+  const ecdh = await exchangeSecret(invite.key, message.pub).catch(() => null);
+  if (!ecdh) return null;
+  if (!message.kem) return invite.fp ? null : toBase64Url(pairKey(secret, ecdh));
+  const kem = await loadKem();
+  const keys = kem.inviteKemKeys(session.kemKey, secret);
+  const pair = hybridPairKey(secret, ecdh, kem.decapsulate(message.kem, keys.secretKey), {
+    invitePub: invite.pub,
+    inviteKem: keys.publicKey,
+    joinerPub: message.pub,
+    kemCiphertext: message.kem,
+  });
+  return toBase64Url(pair);
+}
+
+/**
+ * Accepts an invite: makes this device's half of the exchange, derives K,
+ * saves the friend (waiting, with K, S and what the handshake box carries)
+ * first, then writes the handshake box. The private half is used once and
+ * dropped: K is all the friendship needs.
  * Accepting the same invite again resumes with the saved entry, so a retry
  * after a lost answer is never "already used".
  */
@@ -316,16 +398,11 @@ export async function acceptInvite(
   let next = state;
   let entry = state.book.friends.find((friend) => friend.handshake?.secret === encoded);
   if (!entry) {
-    const keys = await newExchangeKeys();
-    let shared: Uint8Array;
-    try {
-      shared = await exchangeSecret(keys.privateKey, invite.pub);
-    } catch (error) {
-      // A public key that is not on the curve: the invite cannot be used.
+    const { key, handshake } = await answerInvite(secret, invite).catch((error) => {
+      // A public key that is not one (not on the curve): the invite cannot be used.
       if (error instanceof BadExchangeKeyError) throw new InviteNotFoundError();
       throw error;
-    }
-    const key = toBase64Url(pairKey(secret, shared));
+    });
     next = await updateBook(session, state, (book) =>
       addFriend(book, {
         selfId: invite.selfId,
@@ -334,7 +411,7 @@ export async function acceptInvite(
         role: "joiner",
         state: "waiting",
         since: today,
-        handshake: { secret: encoded, pub: keys.publicKey },
+        handshake,
       }),
     );
     entry = next.book.friends.find((friend) => friend.key === key);
@@ -385,7 +462,7 @@ export async function refreshFriends(
   if (!state) throw new FriendsOffError();
   const invites = state.book.invites.map((invite) => {
     const secret = secretBytes(invite.secret);
-    return { invite, secret, handshake: handshakeLocation(secret), box: inviteBoxOf(invite) };
+    return { invite, handshake: handshakeLocation(secret), box: inviteBoxOf(invite) };
   });
   const friends = state.book.friends.map((friend) => {
     const pair = secretBytes(friend.key);
@@ -410,9 +487,8 @@ export async function refreshFriends(
     // The answer counts by when the joiner wrote it, not when this device sees
     // it: an inviter who opens Ciclo on day 9 still completes a day-2 answer.
     const message = await openOrNull(item.handshake.key, boxes[item.handshake.id], parseHandshakeMessage);
-    const shared = message ? await exchangeSecret(item.invite.key, message.pub).catch(() => null) : null;
-    if (message && shared) {
-      const pair = toBase64Url(pairKey(item.secret, shared));
+    const pair = message ? await completeInvite(session, item.invite, message) : null;
+    if (message && pair) {
       // One day of slack for time zones between the two devices.
       if (daysBetween(item.invite.createdAt, message.at) <= BOX_TTL_DAYS.invite) {
         answered.push({ secret: item.invite.secret, pair, message });
