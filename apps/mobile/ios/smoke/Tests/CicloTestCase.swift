@@ -85,12 +85,24 @@ class CicloTestCase: XCTestCase {
             return XCTFail("not on the screen: \(element)", file: file, line: line)
         }
         if let name { picture(name) }
-        if element.isHittable {
-            element.tap()
+        closeKeyboard(over: element)
+        let middle = CGPoint(x: element.frame.midX, y: element.frame.midY)
+        if element.isHittable || !app.frame.contains(middle) {
+            element.tap() // Scrolls to it first when it is further down the page.
         } else {
-            // WebKit can answer for the page that scrolled under the tab bar. A finger cannot be wrong.
+            // On the screen, but WebKit answers for the page that scrolled under the tab bar.
+            // A finger cannot be wrong.
             element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         }
+    }
+
+    /// "Done", when the keyboard covers what comes next.
+    private func closeKeyboard(over element: XCUIElement) {
+        let keyboard = app.keyboards.firstMatch
+        guard keyboard.exists, element.frame.maxY > keyboard.frame.minY - 60 else { return }
+        let done = app.buttons["Done"].firstMatch
+        if done.exists { done.tap() }
+        settle()
     }
 
     /// Taps something in a page that scrolls under the tab bar, once it is clear of the bar.

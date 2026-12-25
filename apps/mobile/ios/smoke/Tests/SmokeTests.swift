@@ -31,9 +31,6 @@ final class SmokeTests: CicloTestCase {
         settle()
         picture("12-note-keyboard")
         page.textViews.firstMatch.typeText("Smoke test")
-        let done = app.buttons["Done"].firstMatch
-        if done.waitForExistence(timeout: 5) { done.tap() }
-        settle()
         tap(button("Save entry"))
         settle()
 
