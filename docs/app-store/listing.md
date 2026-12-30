@@ -166,5 +166,5 @@ Whether that needs a French declaration or a yearly report in the US is a legal 
 ## Screenshots
 
 - iPhone 6.9" (1320 × 2868 or 1290 × 2796) is the required size; App Store Connect scales it down for smaller iPhones.
-- iPad 13" (2064 × 2752) is required too while the app supports iPad (see the decision in [ios.md](../ios.md)).
+- No iPad screenshots: the app is iPhone only (see [ios.md](../ios.md)).
 - Take them on a simulator with a made-up diary, never a real one.

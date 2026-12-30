@@ -172,3 +172,8 @@ jobs:
           xcodebuild -project App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/release" \
             CODE_SIGNING_ALLOWED=NO build
+      - name: The release is iPhone only (docs/ios.md)
+        run: |
+          family="$(plutil -extract UIDeviceFamily json -o - "$RUNNER_TEMP/release/Build/Products/Release-iphoneos/App.app/Info.plist")"
+          echo "UIDeviceFamily: $family"
+          test "$family" = "[1]"
