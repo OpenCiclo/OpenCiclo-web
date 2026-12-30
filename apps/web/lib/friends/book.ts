@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // The friend book: everything one account knows about its friendships, sealed
 // with the wallet's `friendsKey` (lib/crypto/wallet.ts) and stored by the host

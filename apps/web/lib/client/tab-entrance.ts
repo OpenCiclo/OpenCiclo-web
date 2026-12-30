@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // How the next screen arrives after a tap on the tab bar: from the right
 // ("next", a tab further along) or from the left ("prev"). The tab bar sets

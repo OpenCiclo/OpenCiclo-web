@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 import { MARKETING_LINKS } from "@/lib/marketing/links";
 import type { LocaleModule } from "@/lib/locales/registry";
@@ -52,6 +52,7 @@ const locale: LocaleModule = {
     helpDocs: "Pomoc",
     licensesTitle: "Licencje open source",
     aboutTitle: "Informacje",
+    sourceCode: "Kod źródłowy",
     appVersion: "Wersja {version}",
     sheetLoading: "Wczytywanie…",
     sheetLoadFailed: "Nie udało się wczytać.",
@@ -1099,7 +1100,7 @@ const locale: LocaleModule = {
         {
           icon: "github",
           title: "Otwarty kod",
-          body: "Cały kod i model prognoz można audytować na licencji Apache 2.0.",
+          body: "Cały kod można audytować: aplikacje na licencji AGPL-3.0, bibliotekę prognoz na licencji Apache 2.0.",
         },
         {
           icon: "cpu",
@@ -1194,7 +1195,7 @@ const locale: LocaleModule = {
         {
           icon: "github",
           title: "GitHub",
-          body: "Kod, model prognoz i dokumentacja techniczna. Licencja Apache 2.0.",
+          body: "Kod, model prognoz i dokumentacja techniczna. Licencje AGPL-3.0 i Apache 2.0.",
           href: MARKETING_LINKS.github,
           external: true,
         },
@@ -1214,7 +1215,7 @@ const locale: LocaleModule = {
     footer: {
       disclaimer:
         "OpenCiclo prognozuje cykle. Prognozy mogą być błędne. Nie jest wyrobem medycznym, diagnozą ani metodą antykoncepcji.",
-      license: "OpenCiclo / Ciclo · Kod na licencji Apache 2.0. Nazwa i logo nie są objęte licencją.",
+      license: "OpenCiclo / Ciclo · Aplikacje na licencji AGPL-3.0, biblioteka na licencji Apache 2.0. Nazwa i logo nie są nimi objęte.",
       links: [
         { label: "Wiedza", href: "/learn" },
         { label: "Dokumentacja", href: "/help" },

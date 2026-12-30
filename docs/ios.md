@@ -2,7 +2,7 @@
 
 OpenCiclo
 Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-Apache License 2.0
+This page: Apache License 2.0. The app's code (`apps/`): GNU AGPL 3.0, see [apps/LICENSE.md](../apps/LICENSE.md)
 
 Ciclo for iOS is the web app packaged as an iOS app, the same way as the Android app. Read [android.md](android.md) first: this page only says what is different.
 

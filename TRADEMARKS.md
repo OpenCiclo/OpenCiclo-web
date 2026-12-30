@@ -1,6 +1,6 @@
 # Trademarks
 
-OpenCiclo is open source under the Apache License 2.0. That license covers the code. It does not cover the project's names or its logo: section 6 of the license grants no right to use the licensor's trademarks. This page says which marks those are and how you may use them.
+OpenCiclo is open source: the apps (`apps/`) under the GNU AGPL 3.0, everything else under the Apache License 2.0. Those licenses cover the code. They do not cover the project's names or its logo: section 6 of the Apache License and the terms in [apps/LICENSE.md](apps/LICENSE.md) grant no right to use our trademarks. This page says which marks those are and how you may use them.
 
 ## The marks
 
@@ -9,9 +9,9 @@ OpenCiclo is open source under the Apache License 2.0. That license covers the c
 
 They belong to Emma Flora Harbison and Luis Rey Sánchez.
 
-## The logo files are not under Apache-2.0
+## The logo files are not open source
 
-The logo artwork is Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez. All rights reserved. These files are excluded from the Apache License:
+The logo artwork is Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez. All rights reserved. These files are excluded from both licenses:
 
 - `apps/web/lib/brand/sea-mark.ts` (the logo's shape and its movement)
 - `apps/web/app/icon.svg` and `apps/web/app/favicon.ico`
@@ -41,12 +41,13 @@ Earlier versions of these files were published under Apache-2.0. That covers the
 
 ## Forks
 
-Forks are welcome under Apache-2.0. Before you share a fork or run it for other people, rebrand it:
+Forks are welcome under the licenses above. Before you share a fork or run it for other people, rebrand it:
 
 1. Replace the logo in `apps/web/lib/brand/sea-mark.ts` with your own and run `npm run icons` in `apps/web`. It rewrites the icon files listed above.
 2. Change the name: `appName` in `apps/web/lib/i18n.ts`, the brand in `apps/web/lib/marketing/copy.ts`, `apps/web/public/manifest.json`, and the metadata in `apps/web/app/layout.tsx` and `apps/web/app/layout.android.tsx`.
 3. Change the Android app ID `com.openciclo.app` and the app's label: `apps/mobile/capacitor.config.ts`, `apps/mobile/android/app/build.gradle` and `apps/mobile/android/app/src/main/res/values/strings.xml`.
-4. Keep the copyright notices and the NOTICE file, as Apache-2.0 requires. "Based on OpenCiclo" is fine.
+4. Point the "Source code" links at your own repository: `github` in `apps/web/lib/marketing/links.ts`. The AGPL asks you to offer the source of the version people use, not ours.
+5. Keep the copyright and license notices and the NOTICE file, as the licenses require. "Based on OpenCiclo" is fine.
 
 ## Asking
 

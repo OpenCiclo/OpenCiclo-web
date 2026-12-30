@@ -3,7 +3,7 @@
 **Ciclo** — web client for OpenCiclo
 Built by Emma Flora Harbison & Luis Rey Sánchez
 Copyright © 2026
-Apache License 2.0
+GNU AGPL 3.0, see [apps/LICENSE.md](../LICENSE.md)
 
 Mobile-first Next.js app. Period dates and daily logs (flow, cervical mucus, symptoms, short day notes ≤200 characters) are encrypted in the browser (AES-256-GCM) before they are stored. Four tabs: **Calendar**, **Patterns**, **Learn**, **Settings**. Note history lives at `/diary` (linked from Patterns), not as a fifth tab. Two sign-in modes: **email + password** (recommended) or **super private** (12-word phrase). Email never decrypts the diary; sign-in on a new device fetches the wrapped kit automatically. Forecasting is a TypeScript port of the Python shrinkage + discrete Laplace path. The host never receives dates, symptoms, or notes in the clear. The anonymous pool still sends cycle lengths only.
 

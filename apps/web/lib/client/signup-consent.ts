@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // The sign-up consent gate (app/onboarding/page.tsx). Health data needs an
 // explicit yes before a diary exists, so none of the ways to create one opens

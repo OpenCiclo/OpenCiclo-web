@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // The public page /delete-account (web only), which Google Play asks for: how
 // to delete an account and its data without reinstalling the app. Spanish and

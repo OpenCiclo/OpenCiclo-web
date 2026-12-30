@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // What the screens show of a pregnancy, worked out without React: the card,
 // the calendar marks, and what the day sheet says about bleeding or a test.

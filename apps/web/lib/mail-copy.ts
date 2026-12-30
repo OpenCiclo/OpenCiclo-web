@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // The text of the 6-digit code email (lib/server/mailbox-email.ts lays it out).
 // Spanish and English here; other languages in lib/locales/<tag>.ts.

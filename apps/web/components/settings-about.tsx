@@ -1,10 +1,10 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 "use client";
 
 import { useCallback, useEffect, useState, type MouseEvent } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, ExternalLink } from "lucide-react";
 
 import { appVersionLabel } from "@/lib/app-target";
 import { useCiclo } from "@/lib/client/ciclo-context";
@@ -13,6 +13,7 @@ import { HELP_SECTIONS, findHelpArticle, helpArticlesInSection } from "@/lib/hel
 import { MarkdownDocument } from "@/lib/help/markdown";
 import { contentLocale } from "@/lib/i18n";
 import type { LicenseReport } from "@/lib/licenses/collect";
+import { MARKETING_LINKS } from "@/lib/marketing/links";
 import { privacyPolicy } from "@/lib/privacy/policy";
 import { Card } from "@/components/ui/card";
 import { LegalDocument } from "@/components/legal-document";
@@ -23,8 +24,9 @@ type Doc = "privacy" | "help" | "licenses";
 
 /**
  * Settings' "About" card: the privacy policy, Help and the open-source
- * licenses, each opened in a sheet over Settings (no page change), and the
- * version of the app.
+ * licenses, each opened in a sheet over Settings (no page change), a link to
+ * the source code (AGPL-3.0 section 13: a modified copy served to others must
+ * offer its own), and the version of the app.
  */
 export function SettingsAbout() {
   const { t } = useCiclo();
@@ -49,6 +51,15 @@ export function SettingsAbout() {
           <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         </button>
       ))}
+      <a
+        href={MARKETING_LINKS.github}
+        target="_blank"
+        rel="noreferrer"
+        className="-mx-2 flex items-center justify-between gap-3 rounded-xl px-2 py-2.5 text-left text-sm font-medium transition-colors hover:bg-muted/60 active:bg-muted"
+      >
+        {t.sourceCode}
+        <ExternalLink className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+      </a>
       <p className="mt-2 text-xs text-muted-foreground">{t.appVersion.replace("{version}", appVersionLabel())}</p>
       {open === "privacy" ? <PrivacySheet onClose={close} /> : null}
       {open === "help" ? <HelpSheet onClose={close} /> : null}

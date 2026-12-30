@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // The post-quantum half of a sign-in: ML-DSA-65 (FIPS 204) over the same
 // one-time challenge that Ed25519 signs (lib/crypto/wallet.ts). A sign-in needs

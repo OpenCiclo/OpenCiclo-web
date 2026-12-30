@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // The Maven libraries inside the Android app, for /licenses in the Android build.
 // A reviewed, hand-kept list: Gradle is not part of the web build.

@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // Where the hosted app runs, for the privacy policy. The function region comes
 // from vercel.json, so the policy follows a change of region without anyone

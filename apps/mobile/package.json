@@ -2,6 +2,7 @@
   "name": "ciclo-android",
   "version": "0.1.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "scripts": {
     "build": "npm --prefix ../web run build:android && cap sync android",
     "build:release": "node scripts/build-release.mjs",

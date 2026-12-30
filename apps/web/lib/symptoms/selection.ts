@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 import type { CustomSymptomDefinition, SymptomId, SymptomMap } from "@/lib/diary";
 import { BABY_MOVEMENT_ID, PREGNANCY_LEAD_IDS, type SymptomMeta } from "@/lib/symptoms/catalog";

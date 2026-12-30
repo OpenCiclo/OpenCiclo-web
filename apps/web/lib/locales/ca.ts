@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 import { MARKETING_LINKS } from "@/lib/marketing/links";
 import type { LocaleModule } from "@/lib/locales/registry";
@@ -52,6 +52,7 @@ const locale: LocaleModule = {
     helpDocs: "Documentació",
     licensesTitle: "Llicències de codi obert",
     aboutTitle: "Quant a",
+    sourceCode: "Codi font",
     appVersion: "Versió {version}",
     sheetLoading: "S'està carregant…",
     sheetLoadFailed: "No s'ha pogut carregar.",
@@ -1103,7 +1104,7 @@ const locale: LocaleModule = {
         {
           icon: "github",
           title: "Codi obert",
-          body: "Tot el codi i el model de previsió es poden auditar sota la llicència Apache 2.0.",
+          body: "Tot el codi es pot auditar: les apps amb llicència AGPL-3.0 i la biblioteca de previsió amb Apache 2.0.",
         },
         {
           icon: "cpu",
@@ -1198,7 +1199,7 @@ const locale: LocaleModule = {
         {
           icon: "github",
           title: "GitHub",
-          body: "Codi, model de previsió i documentació d'enginyeria. Llicència Apache 2.0.",
+          body: "Codi, model de previsió i documentació d'enginyeria. Llicències AGPL-3.0 i Apache 2.0.",
           href: MARKETING_LINKS.github,
           external: true,
         },
@@ -1218,7 +1219,7 @@ const locale: LocaleModule = {
     footer: {
       disclaimer:
         "OpenCiclo ofereix previsions del cicle. Les previsions poden fallar. No és un dispositiu mèdic, ni un diagnòstic, ni un mètode anticonceptiu.",
-      license: "OpenCiclo / Ciclo · Codi amb llicència Apache 2.0. El nom i el logotip no formen part de la llicència.",
+      license: "OpenCiclo / Ciclo · Apps amb llicència AGPL-3.0, biblioteca amb Apache 2.0. El nom i el logotip no en formen part.",
       links: [
         { label: "Aprendre", href: "/learn" },
         { label: "Documentació", href: "/help" },

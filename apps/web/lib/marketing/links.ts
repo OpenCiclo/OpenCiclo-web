@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // The landing's links, in their own file so the locale files (lib/locales/<tag>.ts)
 // can use them without pulling in the Spanish and English landing copy.

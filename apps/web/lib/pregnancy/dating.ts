@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // Pregnancy dates: the due date from what she knows, and the gestational age,
 // trimester and term on any day. Pure. Mirrors openciclo/pregnancy.py (parity

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: AGPL-3.0-only
 #
 # Runs the app on an iPhone simulator (docs/ios.md, "The simulator test").
 #   scripts/smoke.sh <App.app> <output folder> [SmokeTests | HostedTests]

@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // The languages of the UI, as BCP 47 tags (they go straight to Intl and `lang`).
 // Spanish and English live in this file and ship with every page; the others
@@ -101,6 +101,7 @@ const es = {
   helpDocs: "Documentación",
   licensesTitle: "Licencias de código abierto",
   aboutTitle: "Acerca de",
+  sourceCode: "Código fuente",
   appVersion: "Versión {version}",
   sheetLoading: "Cargando…",
   sheetLoadFailed: "No se ha podido cargar.",
@@ -1137,6 +1138,7 @@ const en = {
   helpDocs: "Help",
   licensesTitle: "Open-source licenses",
   aboutTitle: "About",
+  sourceCode: "Source code",
   appVersion: "Version {version}",
   sheetLoading: "Loading…",
   sheetLoadFailed: "Could not load this.",

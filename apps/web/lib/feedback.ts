@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // Feedback from Settings: what the form, the API and the console share.
 // The SQL (drizzle/0009_feedback.sql) holds the same kinds and limit.
