@@ -1,0 +1,145 @@
+# Services of iOS that the simulator of the CI starts without (smoke.sh prepare), one launchd
+# label a line. On its first start iOS sets all of them up at once: on GitHub's Macs (3 cores)
+# that alone takes minutes and slows down the tests that follow. Ciclo uses none of them.
+#
+# Not here because the test needs them: the Files app and its search (searchd), the keyboard,
+# Face ID, the Keychain, the share sheet (sharingd), WebKit itself, and gamed, which XCTest
+# asks for when it launches an app. A label that an iOS version does not know does nothing.
+
+# Widgets, wallpapers and Live Activities
+com.apple.chronod
+com.apple.liveactivitiesd
+com.apple.PosterBoard
+
+# Siri, Apple Intelligence and suggestions
+com.apple.assistant_cdmd
+com.apple.assistant_service
+com.apple.corespeechd
+com.apple.generativeexperiencesd
+com.apple.intelligencecontextd
+com.apple.intelligenceflowd
+com.apple.intelligenceplatformd
+com.apple.intelligencetasksd
+com.apple.knowledgeconstructiond
+com.apple.linkd
+com.apple.mlhostd
+com.apple.mlruntimed
+com.apple.modelcatalogd
+com.apple.modelmanagerd
+com.apple.parsec-fbf
+com.apple.parsecd
+com.apple.proactiveeventtrackerd
+com.apple.siri.acousticsignature
+com.apple.siri.context.service
+com.apple.siriactionsd
+com.apple.siriinferenced
+com.apple.siriknowledged
+com.apple.sirittsd
+com.apple.speechmodeltrainingd
+com.apple.spotlightknowledged
+com.apple.spotlightknowledged.updater
+com.apple.suggestd
+com.apple.voicebankingd
+com.apple.voiced
+
+# iCloud, push messages and accounts: this simulator is never signed in
+com.apple.amsengagementd
+com.apple.apsd
+com.apple.bird
+com.apple.ckdiscretionaryd
+com.apple.cloudd
+com.apple.cloudphotod
+com.apple.cloudsettingssyncagent
+com.apple.familycircled
+com.apple.familynotification
+com.apple.followupd
+com.apple.icloudmailagent
+com.apple.icloudsubscriptionoptimizerd
+com.apple.syncdefaultsd
+
+# Mail, calendar, messages, calls and other devices
+com.apple.calaccessd
+com.apple.carkitd
+com.apple.companiond
+com.apple.contacts.postersyncd
+com.apple.dataaccess.dataaccessd
+com.apple.email.maild
+com.apple.exchangesyncd
+com.apple.facetimemessagestored
+com.apple.identityservicesd
+com.apple.ids_simd
+com.apple.imautomatichistorydeletionagent
+com.apple.imcore.imtransferagent
+com.apple.imdpersistence.IMDPersistenceAgent
+com.apple.peopled
+com.apple.rapportd
+com.apple.remindd
+com.apple.StatusKitAgent
+com.apple.tvremoted
+com.apple.wcd
+
+# Safari's own data (not WebKit)
+com.apple.Safari.History
+com.apple.Safari.passwordbreachd
+com.apple.Safari.SafeBrowsing.Service
+com.apple.SafariBookmarksSyncAgent
+com.apple.safarifetcherd
+com.apple.WebBookmarks.webbookmarksd
+com.apple.webkit.adattributiond
+com.apple.webkit.webpushd
+
+# Health, home, photos, music, news, maps, wallet and stores
+com.apple.activityawardsd
+com.apple.activitysharingd
+com.apple.finhealthd
+com.apple.financed
+com.apple.findmy.findmylocated
+com.apple.fitcore
+com.apple.fitcore.session
+com.apple.fitnesscoachingd
+com.apple.fitnessintelligenced
+com.apple.gamesaved
+com.apple.healthappd
+com.apple.healthcontentd
+com.apple.healthd
+com.apple.healtheventsd
+com.apple.healthrecordsd
+com.apple.homed
+com.apple.homeeventsd
+com.apple.itunescloudd
+com.apple.jetpackassetd
+com.apple.maps.destinationd
+com.apple.Maps.geocorrectiond
+com.apple.Maps.mapspushd
+com.apple.Maps.mapssyncd
+com.apple.mediaanalysisd
+com.apple.mediaanalysisd.service
+com.apple.mediastream.mstreamd
+com.apple.musicd
+com.apple.navd
+com.apple.newsd
+com.apple.passd
+com.apple.photoanalysisd
+com.apple.photosface
+com.apple.tipsd
+com.apple.videosubscriptionsd
+com.apple.weatherd
+
+# Analytics, advertising and device management
+com.apple.ap.adprivacyd
+com.apple.ap.promotedcontentd
+com.apple.askpermissiond
+com.apple.asktod
+com.apple.ClipServices.clipserviced
+com.apple.diagnosticextensionsd
+com.apple.FamilyControlsAgent
+com.apple.feedbackd
+com.apple.geoanalyticsd
+com.apple.managedassetsd
+com.apple.RemoteManagementAgent
+com.apple.remotemanagementd
+com.apple.rtcreportingd
+com.apple.ScreenTimeAgent
+com.apple.ScreenTimeSettingsAgent
+com.apple.triald
+com.apple.UsageTrackingAgent

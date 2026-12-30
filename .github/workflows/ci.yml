@@ -133,7 +133,8 @@ jobs:
   # Compiles the iOS app for the simulator, unsigned (docs/ios.md). The Swift code
   # and the Xcode project can only be checked on macOS.
   ios:
-    runs-on: macos-15
+    # Its Xcode is a 26, like the one that builds for the App Store.
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -133,16 +133,18 @@ CI does the same. To run the app and not only compile it, sign it ad hoc: `CODE_
 
 ### The simulator test
 
-The workflow `ios-simulator.yml` installs the app on an iPhone simulator and uses it like a person (`apps/mobile/ios/smoke/`, an Xcode UI test with a project of its own, so the app's project stays as it is). It takes about fifteen minutes, so it runs only when the iOS project, the native storage, the sign-in or the cryptography change. **Run it by hand before every iOS release** (Actions → iOS simulator → Run workflow).
+The workflow `ios-simulator.yml` installs the app on an iPhone simulator and uses it like a person (`apps/mobile/ios/smoke/`, an Xcode UI test with a project of its own, so the app's project stays as it is). It takes about ten minutes, so it runs only when the iOS project, the native storage, the sign-in or the cryptography change. **Run it by hand before every iOS release** (Actions → iOS simulator → Run workflow).
 
 `SmokeTests` creates an "Only on this device" diary, logs a day, kills and reopens the app, writes a note, exports to Files, switches the appearance, turns the phone and locks the app with a simulated Face ID. Then it looks at the simulator's disk: the exported file is whole, nothing is left in the temporary folder, and the app's folders are out of backups.
 
 `HostedTests` creates a 12-word account, logs a day, signs out, signs in again with the words, finds the day and deletes the account, against a server and a database that live in the job. At the end the database must have no account left, and the deleted one must have had a post-quantum key. The script refuses to run it with an app exported for any other host.
 
+In the CI both run one after the other on the same simulator (`all`), which starts without the services of iOS that Ciclo does not use (`scripts/quiet-services.txt`: Siri, iCloud, photos, news…): with them, GitHub's Macs spend minutes on the first start and the tests are slower. If Ciclo starts to use one of them, take it off that list.
+
 Pictures of every screen are in the run's `ios-simulator` artifact (kept 14 days). On a Mac:
 
 ```sh
-apps/mobile/ios/scripts/smoke.sh <path to App.app> <output folder> [SmokeTests | HostedTests]
+apps/mobile/ios/scripts/smoke.sh <path to App.app> <output folder> [SmokeTests | HostedTests | all]
 ```
 
 When a label it taps changes in `lib/i18n.ts`, change it in `apps/mobile/ios/smoke/Tests/` too.
