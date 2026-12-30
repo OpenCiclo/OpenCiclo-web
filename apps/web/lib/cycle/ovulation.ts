@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // Estimated ovulation windows (`lib/forecast/ovulation.ts`), two ways from the same
 // luteal model (their most likely days are at most a day or so apart):

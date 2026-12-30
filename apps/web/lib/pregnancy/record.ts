@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // A pregnancy as the encrypted diary stores it (diary format v7), and the one
 // rule that changes which logged bleeding counts as a period start. The record

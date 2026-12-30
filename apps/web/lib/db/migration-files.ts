@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // Test helper: reads drizzle/*.sql and parses the small DDL subset those files
 // use. Anything outside that subset throws, so a new migration either fits the

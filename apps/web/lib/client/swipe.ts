@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // Touch swipes on screen content: the calendar card turns the month, and a
 // bottom sheet closes when dragged down by its handle. Thresholds and

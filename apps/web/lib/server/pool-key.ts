@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 import { bytesToHex, utf8ToBytes } from "@/lib/crypto/bytes";
 import { sha256 } from "@noble/hashes/sha2.js";

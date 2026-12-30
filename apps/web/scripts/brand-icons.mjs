@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // Writes every file copy of the brand mark from lib/brand/sea-mark.ts:
 // app/icon.svg, app/favicon.ico and, when apps/mobile exists, the Android

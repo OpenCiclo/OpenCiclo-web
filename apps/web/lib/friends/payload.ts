@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // The messages two friends' devices exchange, sealed in boxes (lib/friends/crypto.ts),
 // and how a card reads a friend's status. Pure: no React, no network.

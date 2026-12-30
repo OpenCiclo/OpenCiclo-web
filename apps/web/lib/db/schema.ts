@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // The SQL files in drizzle/ are the source of truth. This file mirrors them so
 // queries are typed against the real database: tables, columns, unique

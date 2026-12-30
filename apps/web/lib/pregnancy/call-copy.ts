@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // "When to call", in Spanish and English (like the rest of the pregnancy
 // guide: other languages read one of them through `contentLocale`). Approved

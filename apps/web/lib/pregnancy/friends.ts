@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // What a friend's status is built from when the diary holds a pregnancy (PLAN
 // 4.8). A pregnancy is private unless she chose to share it (`sharedPregnancy`,

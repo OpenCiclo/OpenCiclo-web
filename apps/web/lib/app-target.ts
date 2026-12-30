@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // These values are inlined at build time. The web build leaves them unset. The
 // app builds (`npm run build:android`, `npm run build:ios`, see next.config.ts)

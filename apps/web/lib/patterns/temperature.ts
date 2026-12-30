@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // What Patterns' temperature card draws, worked out without React: the
 // readings of each cycle by cycle day, and plain numbers about them. It only

@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // Every change pregnancy mode makes to the diary, pure. Each returns the next
 // diary with its period starts worked out again (`withPregnancies`).

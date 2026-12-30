@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 import { FALLBACK_LOCALE, PICK_LOCALE_ES5 } from "@/lib/client/initial-locale";
 import { LOCALE_KEY } from "@/lib/client/storage-migrate";

@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // Springs for the tab bar selection as it moves to the tab tapped. Positions
 // are in tab widths: 0 is the first tab, 1 the second, and so on.

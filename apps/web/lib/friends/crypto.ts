@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // Keys and addresses for Friends. HKDF-SHA-256, AES-256-GCM (lib/crypto/aes.ts),
 // an ECDH P-256 exchange (WebCrypto) and ML-KEM-768 (lib/friends/kem.ts), no

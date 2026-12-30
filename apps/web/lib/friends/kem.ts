@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // The post-quantum half of a friend invite: ML-KEM-768 (FIPS 203), next to the
 // ECDH P-256 exchange (lib/friends/crypto.ts). The pair key needs both secrets,

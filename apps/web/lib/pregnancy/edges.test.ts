@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // The edges of pregnancy mode found by the review of 2026-11-23: screens that
 // walked period starts without asking which intervals are cycles, a dating the

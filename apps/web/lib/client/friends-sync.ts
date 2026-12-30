@@ -1,5 +1,5 @@
 // Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // Friends on the device: the invite handshake, reading friends' statuses and
 // publishing this person's own, on top of a FriendsApi (lib/client/friends-api.ts).
