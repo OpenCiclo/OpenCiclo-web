@@ -17,6 +17,22 @@
         "image": "latest"
       },
       "node": "24.11.0"
+    },
+    "ios-testflight": {
+      "distribution": "store",
+      "env": {
+        "CICLO_API_BASE": "https://www.openciclo.com"
+      },
+      "ios": {
+        "config": "ios-testflight.yml",
+        "scheme": "App",
+        "buildConfiguration": "Release",
+        "image": "macos-tahoe-26.5-xcode-26.6"
+      },
+      "node": "24.11.0"
     }
+  },
+  "submit": {
+    "ios-testflight": {}
   }
 }

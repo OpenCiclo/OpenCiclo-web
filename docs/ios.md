@@ -103,12 +103,43 @@ EAS_BUILD_SKIP_LOCKFILE_CHECK=1 npx eas-cli@latest build --platform ios --profil
 ```
 
 - `ios-simulator` exports the web app, runs `cap sync ios`, and compiles for the simulator, unsigned. It needs no Apple account. Use it to see compiler errors without a Mac. The `.app` it uploads runs only on a Mac's simulator, not on an iPhone.
-- A build for a real iPhone needs signing, and EAS can only sign with a paid Apple Developer Program account. There is no profile for it yet.
+- `ios-testflight` is the signed release for a real iPhone: [next section](#a-signed-build-for-testflight).
 - Run EAS commands from `apps/mobile/eas`. The whole repository is uploaded (the job needs `apps/web`), from the last commit only (`requireCommit`): the working tree must be clean, untracked files included. A second checkout (`git worktree add`) is an easy way to get one.
 - The EAS CLI only finds `ios/*.xcodeproj`, and Capacitor keeps the project in `ios/App`. So `apps/mobile/eas/ios/App.xcodeproj` is a copy of the project file and the scheme, there for the CLI's checks only; the job builds the real project. `scripts/sync-ios-version.mjs` keeps the copy identical (`--check` in CI).
 - `.gitattributes` keeps LF line endings in what the Mac reads. A build started from Windows without it fails: Xcode cannot find the release guard script.
 - The free EAS plan has a monthly limit of iOS builds.
 - Do not run `create-expo-app` or `expo prebuild` here: they would create a React Native app next to this one.
+
+### A signed build for TestFlight
+
+TestFlight puts the app on an iPhone without a Mac and without a cable. It needs the paid Apple Developer Program, and the app created in App Store Connect with bundle id `com.openciclo.app`.
+
+**1. Build.** From a clean checkout of the commit to ship:
+
+```sh
+cd apps/mobile/eas
+npx eas-cli@latest login
+EAS_BUILD_SKIP_LOCKFILE_CHECK=1 npx eas-cli@latest build --platform ios --profile ios-testflight
+```
+
+The first time, it asks to sign in to the Apple account and offers to create the distribution certificate and the provisioning profile: accept. Expo keeps both for the next builds; nothing of them goes in the repository. The person who owns the account does this step, codes included.
+
+**2. Send it to Apple.**
+
+```sh
+npx eas-cli@latest submit --platform ios --latest --profile ios-testflight
+```
+
+The first time, it offers to create an App Store Connect API key, which Expo also keeps.
+
+**3. Install it.** Apple takes some minutes to process the build. Then, in App Store Connect → the app → TestFlight: answer the encryption question (the facts are in [app-store/listing.md](app-store/listing.md)), create an internal group, and add the tester. Internal testers are users of the App Store Connect account and need no review by Apple. On the iPhone (iOS 16.4 or later), install Apple's TestFlight app and accept the invitation.
+
+What to know:
+
+- The app talks to production, with real users: test with "Only on this device", or with an account made for the test and deleted after it.
+- App Store Connect refuses a build number it has seen. Before the next upload raise `versionCode` in `apps/mobile/version.json`, run `node scripts/sync-ios-version.mjs` in `apps/mobile`, and commit. Android uses the same number.
+- `.eas/build/ios-testflight.yml` archives the real project. EAS only knows how to sign `apps/mobile/eas/ios/App.xcodeproj`, so the job copies the signed settings over the real project file, in its own checkout.
+- The Xcode version is fixed in `eas.json` (26.6), so that a new EAS image never changes a release by surprise. Apple asks for Xcode 26 or later now, and for the iOS 27 SDK from April 2027: move to an Xcode 27 image before that, and run the simulator test with it.
 
 ## First session on a Mac
 
@@ -186,5 +217,5 @@ The simulator test covers parts of 2, 3, 4, 6, 8 and 10. The rest, and everythin
 3. In one pull request: `APP_STORE_URL` with that address (`apps/web/lib/app-target.ts`) and today's date in `PRIVACY_POLICY_UPDATED` (`apps/web/lib/privacy/policy.ts`). Merged, the website's policy, `/delete-account` and Help cover the iPhone app. Do it before the review: Apple reads them.
 4. The decisions above: privacy answers and `PrivacyInfo.xcprivacy`, export compliance.
 5. The whole [checklist on a real iPhone](#2-check-on-the-simulator-then-on-the-iphone).
-6. Archive in Xcode from an export made with `CICLO_API_BASE=https://www.openciclo.com npm run build:ios` at a clean `HEAD`, then upload to TestFlight. Every upload needs a higher `versionCode` in `apps/mobile/version.json`.
+6. A [signed build with EAS](#a-signed-build-for-testflight), or on a Mac: archive in Xcode from an export made with `CICLO_API_BASE=https://www.openciclo.com npm run build:ios` at a clean `HEAD`, then upload to TestFlight. Every upload needs a higher `versionCode` in `apps/mobile/version.json`.
 7. Texts, screenshots and notes for the reviewer: [app-store/listing.md](app-store/listing.md).
