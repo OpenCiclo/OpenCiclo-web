@@ -199,7 +199,7 @@ export const esMarketing: MarketingCopy = {
       {
         icon: "github",
         title: "Código abierto",
-        body: "Todo el código y el modelo de pronóstico son auditables bajo licencia Apache 2.0.",
+        body: "Todo el código se puede auditar: las apps con licencia AGPL-3.0 y la librería de pronóstico con Apache 2.0.",
       },
       {
         icon: "cpu",
@@ -294,7 +294,7 @@ export const esMarketing: MarketingCopy = {
       {
         icon: "github",
         title: "GitHub",
-        body: "Código, modelo de pronóstico y documentación de ingeniería. Licencia Apache 2.0.",
+        body: "Código, modelo de pronóstico y documentación de ingeniería. Licencias AGPL-3.0 y Apache 2.0.",
         href: MARKETING_LINKS.github,
         external: true,
       },
@@ -314,7 +314,7 @@ export const esMarketing: MarketingCopy = {
   footer: {
     disclaimer:
       "OpenCiclo ofrece pronósticos de ciclo. Los pronósticos pueden fallar. No es un dispositivo médico, un diagnóstico ni un método anticonceptivo.",
-    license: "OpenCiclo / Ciclo · Código con licencia Apache 2.0. El nombre y el logo no entran en la licencia.",
+    license: "OpenCiclo / Ciclo · Apps con licencia AGPL-3.0, librería con Apache 2.0. El nombre y el logo no entran en ellas.",
     links: [
       { label: "Aprender", href: "/learn" },
       { label: "Documentación", href: "/help" },
@@ -423,7 +423,7 @@ export const enMarketing: MarketingCopy = {
       {
         icon: "github",
         title: "Open source",
-        body: "All the code and the forecast model are auditable under the Apache 2.0 license.",
+        body: "All the code can be audited: the apps under AGPL-3.0, the forecast library under Apache 2.0.",
       },
       {
         icon: "cpu",
@@ -518,7 +518,7 @@ export const enMarketing: MarketingCopy = {
       {
         icon: "github",
         title: "GitHub",
-        body: "Code, forecast model, and engineering docs. Apache 2.0 licensed.",
+        body: "Code, forecast model, and engineering docs. AGPL-3.0 and Apache 2.0 licensed.",
         href: MARKETING_LINKS.github,
         external: true,
       },
@@ -538,7 +538,7 @@ export const enMarketing: MarketingCopy = {
   footer: {
     disclaimer:
       "OpenCiclo provides cycle forecasts. Forecasts can be wrong. It is not a medical device, a diagnosis, or a contraceptive method.",
-    license: "OpenCiclo / Ciclo · Code under the Apache License 2.0. The name and the logo are not part of the license.",
+    license: "OpenCiclo / Ciclo · Apps under AGPL-3.0, library under Apache 2.0. The name and the logo are not part of either license.",
     links: [
       { label: "Learn", href: "/learn" },
       { label: "Documentation", href: "/help" },

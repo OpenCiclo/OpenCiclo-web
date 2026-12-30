@@ -2,7 +2,7 @@
 
 OpenCiclo
 Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-Apache License 2.0
+Python library and this page: Apache License 2.0. Apps (`apps/`): GNU AGPL 3.0, see [apps/LICENSE.md](apps/LICENSE.md)
 
 OpenCiclo is two pieces. A **Python library** forecasts the next period from dates you already have. It never needs the internet. An optional **web app** (Ciclo) stores an encrypted diary and runs the same forecast in the browser. Vercel, Docker, or any host of the app sees ciphertext, not period dates.
 

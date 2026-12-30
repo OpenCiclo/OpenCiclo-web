@@ -37,7 +37,7 @@ Short description (77):
 Diario menstrual cifrado en tu móvil, con pronósticos honestos. Sin anuncios.
 ```
 
-Full description (2105):
+Full description (2126):
 
 ```text
 Ciclo es un diario del periodo con pronósticos del ciclo, hecho por el proyecto de código abierto OpenCiclo. Tu diario se cifra en tu móvil antes de guardarse: ni siquiera nosotras podemos leerlo.
@@ -57,7 +57,7 @@ PRIVACIDAD DE VERDAD
 • Los pronósticos se calculan en tu móvil. Tus fechas no se envían a ningún sitio para hacer predicciones.
 • Sin anuncios, sin analítica, sin rastreadores. No vendemos tus datos.
 • Puedes borrar tu cuenta y todos tus datos desde Ajustes cuando quieras.
-• El código y el modelo de pronóstico son abiertos (licencia Apache 2.0).
+• El código es abierto: la app con licencia AGPL-3.0 y el modelo de pronóstico con Apache 2.0.
 
 IMPORTANTE
 Ciclo no es un dispositivo médico. No diagnostica, no trata y no previene ninguna enfermedad. No es un método anticonceptivo: no lo uses para evitar un embarazo. Tampoco es un test de ovulación ni de embarazo. Los pronósticos, las fases y la ovulación estimada son estimaciones y pueden fallar. Ante cualquier duda sobre tu salud, consulta a un profesional sanitario.
@@ -80,7 +80,7 @@ Short description (76):
 Period diary encrypted on your phone. Honest forecasts. No ads, no tracking.
 ```
 
-Full description (1941):
+Full description (1957):
 
 ```text
 Ciclo is a period diary with cycle forecasts, made by the open-source OpenCiclo project. Your diary is encrypted on your phone before it is saved: not even we can read it.
@@ -100,7 +100,7 @@ REAL PRIVACY
 • Forecasts are calculated on your phone. Your dates are not sent anywhere to be predicted.
 • No ads, no analytics, no trackers. We do not sell your data.
 • Delete your account and all your data from Settings at any time.
-• The code and the forecast model are open source (Apache 2.0 license).
+• The code is open source: the app under AGPL-3.0, the forecast model under Apache 2.0.
 
 IMPORTANT
 Ciclo is not a medical device. It does not diagnose, treat or prevent any condition. It is not a contraceptive method: do not use it to avoid pregnancy. It is not an ovulation or pregnancy test either. Forecasts, phases and the estimated ovulation are estimates and can be wrong. For any question about your health, consult a doctor or another health professional.

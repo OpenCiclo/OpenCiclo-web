@@ -52,6 +52,7 @@ const locale: LocaleModule = {
     helpDocs: "Dokumentazioa",
     licensesTitle: "Kode irekiko lizentziak",
     aboutTitle: "Honi buruz",
+    sourceCode: "Iturburu-kodea",
     appVersion: "{version} bertsioa",
     sheetLoading: "Kargatzen…",
     sheetLoadFailed: "Ezin izan da kargatu.",
@@ -1106,7 +1107,7 @@ const locale: LocaleModule = {
         {
           icon: "github",
           title: "Kode irekia",
-          body: "Kode guztia eta aurreikuspen-eredua ikuskagarriak dira Apache 2.0 lizentziapean.",
+          body: "Kode guztia ikuskagarria da: aplikazioak AGPL-3.0 lizentziapean, eta aurreikuspen-liburutegia Apache 2.0 lizentziapean.",
         },
         {
           icon: "cpu",
@@ -1201,7 +1202,7 @@ const locale: LocaleModule = {
         {
           icon: "github",
           title: "GitHub",
-          body: "Kodea, aurreikuspen-eredua eta ingeniaritza-dokumentazioa. Apache 2.0 lizentzia.",
+          body: "Kodea, aurreikuspen-eredua eta ingeniaritza-dokumentazioa. AGPL-3.0 eta Apache 2.0 lizentziak.",
           href: MARKETING_LINKS.github,
           external: true,
         },
@@ -1221,7 +1222,7 @@ const locale: LocaleModule = {
     footer: {
       disclaimer:
         "OpenCiclok zikloen aurreikuspenak ematen ditu. Aurreikuspenak oker egon daitezke. Ez da gailu medikoa, ez diagnostikoa, ez metodo antisorgailua.",
-      license: "OpenCiclo / Ciclo · Kodea Apache 2.0 lizentziapean. Izena eta logoa ez daude lizentzian sartuta.",
+      license: "OpenCiclo / Ciclo · Aplikazioak AGPL-3.0 lizentziapean, liburutegia Apache 2.0 lizentziapean. Izena eta logoa ez daude lizentzietan sartuta.",
       links: [
         { label: "Ikasi", href: "/learn" },
         { label: "Dokumentazioa", href: "/help" },

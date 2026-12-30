@@ -4,7 +4,7 @@
 
 OpenCiclo  
 Copyright © 2026  
-Apache License 2.0
+Python library: Apache License 2.0. Apps (`apps/`): GNU AGPL 3.0. See [License](#license).
 
 Ciclo provides cycle forecasts. Forecasts can be wrong. Ciclo is not a medical device, diagnosis system, or contraceptive method.
 
@@ -157,11 +157,18 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Pull requests that change forecasting be
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+All the code is open source, under two licenses:
 
-Commercial use, modification, self-hosting, and integration into other projects are permitted under that license. Preserve Apache-2.0 notices.
+| Part | License |
+| --- | --- |
+| Everything in `apps/`: the Ciclo web app, its server, the Android and iOS apps | [GNU AGPL 3.0](LICENSE-AGPL), version 3 only, with a permission for app stores ([apps/LICENSE.md](apps/LICENSE.md)) |
+| Everything else: the Python library `openciclo`, its model, tests, benchmarks and docs | [Apache License 2.0](LICENSE) |
 
-The license does not cover the names OpenCiclo and Ciclo or the round-sea logo. The logo files are not under Apache-2.0. A fork must use its own name and logo before it is shared or run for other people. See [TRADEMARKS.md](TRADEMARKS.md).
+Both allow commercial use, modification and self-hosting. The difference is what you owe back. If you distribute a modified Ciclo app, or run one as a service for other people, the AGPL asks you to offer those people its source code under the same license. A diary holds health data, so anyone using a modified copy should be able to check what it does. The library asks only that you keep its notices, so research and other projects can build on it freely.
+
+Versions of `apps/` from before this change were published under Apache-2.0 and stay available under it.
+
+Neither license covers the names OpenCiclo and Ciclo or the round-sea logo. The logo files are all rights reserved. A fork must use its own name and logo before it is shared or run for other people. See [TRADEMARKS.md](TRADEMARKS.md).
 
 ## Limitations
 

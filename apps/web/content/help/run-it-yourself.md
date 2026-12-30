@@ -72,6 +72,10 @@ docker compose up --build
 
 That **wipes local Postgres**. Export diaries first if you care about them.
 
+### If you change the code
+
+The app is under the GNU AGPL 3.0. Running it for yourself, changed or not, asks nothing of you. If you change it and other people use your copy, offer them its source code: point the "Source code" links at your own repository (`github` in `apps/web/lib/marketing/links.ts`). A public copy also needs its own name and logo. See `apps/LICENSE.md` and `TRADEMARKS.md` in the repository.
+
 ## Tests
 
 ```bash

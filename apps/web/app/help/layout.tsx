@@ -3,6 +3,8 @@
 
 import Link from "next/link";
 
+import { MARKETING_LINKS } from "@/lib/marketing/links";
+
 export default function HelpLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -25,7 +27,11 @@ export default function HelpLayout({ children }: { children: React.ReactNode }) 
       <footer className="border-t border-border">
         <p className="mx-auto max-w-3xl px-5 py-6 text-xs leading-relaxed text-muted-foreground">
           Ciclo provides cycle forecasts. Forecasts can be wrong. It is not a medical device, a diagnosis, or a
-          contraceptive method. OpenCiclo / Ciclo · Apache License 2.0.
+          contraceptive method. OpenCiclo / Ciclo ·{" "}
+          <a href={MARKETING_LINKS.github} className="underline">
+            Source code
+          </a>{" "}
+          under AGPL-3.0.
         </p>
       </footer>
     </div>

@@ -409,7 +409,7 @@ const locale: LocaleModule = {
         {
           icon: "github",
           title: "Codi obert",
-          body: "Tot el codi i el model de previsió es poden auditar sota la llicència Apache 2.0.",
+          body: "Tot el codi es pot auditar: les apps amb llicència AGPL-3.0 i la biblioteca de previsió amb Apache 2.0.",
         },
         {
           icon: "cpu",

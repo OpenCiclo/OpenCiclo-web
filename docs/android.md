@@ -2,7 +2,7 @@
 
 OpenCiclo
 Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
-Apache License 2.0
+This page: Apache License 2.0. The app's code (`apps/`): GNU AGPL 3.0, see [apps/LICENSE.md](../apps/LICENSE.md)
 
 Ciclo for Android is the web app packaged as an Android app. It is in development and not on Google Play yet.
 

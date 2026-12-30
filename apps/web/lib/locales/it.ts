@@ -52,6 +52,7 @@ const locale: LocaleModule = {
     helpDocs: "Guida",
     licensesTitle: "Licenze open source",
     aboutTitle: "Informazioni",
+    sourceCode: "Codice sorgente",
     appVersion: "Versione {version}",
     sheetLoading: "Caricamento…",
     sheetLoadFailed: "Impossibile caricare.",
@@ -1109,7 +1110,7 @@ const locale: LocaleModule = {
         {
           icon: "github",
           title: "Open source",
-          body: "Tutto il codice e il modello di previsione sono verificabili con licenza Apache 2.0.",
+          body: "Tutto il codice è verificabile: le app con licenza AGPL-3.0, la libreria di previsione con Apache 2.0.",
         },
         {
           icon: "cpu",
@@ -1204,7 +1205,7 @@ const locale: LocaleModule = {
         {
           icon: "github",
           title: "GitHub",
-          body: "Codice, modello di previsione e documentazione tecnica. Licenza Apache 2.0.",
+          body: "Codice, modello di previsione e documentazione tecnica. Licenze AGPL-3.0 e Apache 2.0.",
           href: MARKETING_LINKS.github,
           external: true,
         },
@@ -1224,7 +1225,7 @@ const locale: LocaleModule = {
     footer: {
       disclaimer:
         "OpenCiclo fornisce previsioni sul ciclo. Le previsioni possono essere sbagliate. Non è un dispositivo medico, né una diagnosi, né un metodo contraccettivo.",
-      license: "OpenCiclo / Ciclo · Codice con licenza Apache 2.0. Il nome e il logo non fanno parte della licenza.",
+      license: "OpenCiclo / Ciclo · App con licenza AGPL-3.0, libreria con Apache 2.0. Il nome e il logo non ne fanno parte.",
       links: [
         { label: "Impara", href: "/learn" },
         { label: "Documentazione", href: "/help" },

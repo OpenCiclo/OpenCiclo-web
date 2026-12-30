@@ -1,6 +1,6 @@
 # Contributing to OpenCiclo
 
-Built by Emma Flora Harbison & Luis Rey Sánchez. Copyright © 2026. Apache License 2.0.
+Built by Emma Flora Harbison & Luis Rey Sánchez. Copyright © 2026. Python library: Apache License 2.0. Apps (`apps/`): GNU AGPL 3.0.
 
 Thank you for considering a contribution. OpenCiclo is a scientific project first: evidence over novelty, privacy over convenience, and reproducible evaluation over marketing claims.
 
@@ -91,6 +91,15 @@ A more complex model is adopted only if it demonstrably improves out-of-sample f
 - Do not log period dates or other health fields.
 - Do not add analytics SDKs.
 - Sync consent, research consent, and telemetry consent stay independent.
+
+## License of your contribution
+
+You keep the copyright of what you write. By opening a pull request you agree to license it the way the files it touches are licensed:
+
+- in `apps/`: GNU AGPL 3.0 (`AGPL-3.0-only`), including the additional permission for app stores in [apps/LICENSE.md](apps/LICENSE.md), which lets the apps be published on the App Store and Google Play;
+- anywhere else: Apache License 2.0.
+
+Start a new source file in `apps/` with the copyright line and `SPDX-License-Identifier: AGPL-3.0-only`. Do not copy code from `apps/` into the Python library: that would move it to another license. Code from other projects must have a license that fits where it goes, and keep its notice.
 
 ## Pull requests
 
