@@ -199,6 +199,16 @@ export const recoveryTokens = pgTable("recovery_tokens", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+// Code emails that failed, a total per UTC day (0012). Never an address, a hash of one, or an account.
+export const mailFailureDays = pgTable(
+  "mail_failure_days",
+  {
+    day: date("day").primaryKey(),
+    failures: integer("failures").notNull(),
+  },
+  (table) => [check("mail_failure_days_failures_check", sql`${table.failures} > 0`)],
+);
+
 // Feedback from Settings (0009). Anonymous: no account, no pubkey, no IP.
 export const feedback = pgTable(
   "feedback",

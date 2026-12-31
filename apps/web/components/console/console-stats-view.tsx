@@ -30,6 +30,8 @@ export function ConsoleStatsView({ stats }: { stats: ConsoleStats }) {
     { label: copy.researchNew30d, value: stats.researchNew30d },
     { label: copy.feedback7d, value: stats.feedback7d ?? "—" },
     { label: copy.feedback30d, value: stats.feedback30d ?? "—" },
+    { label: copy.mailFailures7d, value: stats.mailFailures7d ?? "—" },
+    { label: copy.mailFailures30d, value: stats.mailFailures30d ?? "—" },
     { label: copy.learnPublishedDb, value: stats.learnPublishedDb },
     { label: copy.learnDraftsDb, value: stats.learnDraftsDb },
     { label: copy.learnPublic, value: stats.learnPublic },
@@ -51,6 +53,14 @@ export function ConsoleStatsView({ stats }: { stats: ConsoleStats }) {
       </div>
       <DayChart title={copy.signups28d} rows={stats.accountsByDay} />
       <DayChart title={copy.active28d} rows={stats.activeByDay} />
+      {stats.mailFailuresByDay ? (
+        <DayChart title={copy.mailFailures28d} rows={stats.mailFailuresByDay} />
+      ) : (
+        <div>
+          <h2 className="text-sm font-semibold">{copy.mailFailures28d}</h2>
+          <p className="mt-3 text-sm text-muted-foreground">{copy.mailFailuresMissingTable}</p>
+        </div>
+      )}
     </div>
   );
 }

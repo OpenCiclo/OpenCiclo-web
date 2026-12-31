@@ -188,6 +188,7 @@ describe("privacy policy", () => {
       friend_books: "Friends (sealed friend list, per account)",
       friend_boxes: "Friends (sealed messages between friends, no account)",
       feedback: "feedback (plain text, optional email, no account)",
+      mail_failure_days: "not personal data (a total per day of code emails that failed)",
     };
     const tables = Object.values(schema)
       .filter((value) => is(value, PgTable))

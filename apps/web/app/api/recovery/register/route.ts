@@ -19,6 +19,7 @@ import {
 import { findRegisterAction, startPendingMailbox } from "@/lib/server/mailbox-store";
 import { GLOBAL_KEY, limitKey, sourceKey, takeRateLimits, tooManyRequests } from "@/lib/server/rate-limit";
 import { mailTransportConfigured, sendMailboxCode } from "@/lib/server/mail";
+import { countMailFailure } from "@/lib/server/mail-failures";
 import { rejectOutdatedClient } from "@/lib/server/client-version";
 
 export const POST = apiRoute(async (request: Request) => {
@@ -87,12 +88,16 @@ export const POST = apiRoute(async (request: Request) => {
     // Send after the response: waiting for the mail provider would make a new
     // email slower to answer than a taken one. If sending fails, the person can
     // ask for a new code or use the phrase. Never log the address or the code.
+    // The console shows how many failed each day (a total, nothing about whom).
     const locale = parseMailLocale(body.locale);
     after(async () => {
       try {
         await sendMailboxCode(email, code, locale);
       } catch (cause) {
         console.error(`Mailbox code email failed to send: ${describeError(cause)}`);
+        await countMailFailure(db).catch((error) => {
+          console.error(`MAIL_FAILURE_COUNT_FAILED ${describeError(error)}`);
+        });
       }
     });
   }

@@ -78,6 +78,14 @@ describe.skipIf(!databaseUrl)("console stats against Postgres", () => {
             { cycleLengths: [30], createdAt: new Date("2030-01-01T00:00:00Z") },
           ]);
 
+          await tx.insert(schema.mailFailureDays).values([
+            { day: "2030-06-15", failures: 2 },
+            { day: "2030-06-09", failures: 1 },
+            { day: "2030-06-08", failures: 4 },
+            { day: "2030-05-17", failures: 8 },
+            { day: "2030-05-16", failures: 16 },
+          ]);
+
           const after = await loadConsoleStats({ db: statsDb, now: NOW, adminIds: [admin] });
 
           expect(after.accountsTotal - before.accountsTotal).toBe(3);
@@ -107,6 +115,14 @@ describe.skipIf(!databaseUrl)("console stats against Postgres", () => {
           expect(dayCount(after.activeByDay, "2030-06-15") - dayCount(before.activeByDay, "2030-06-15")).toBe(1);
           expect(dayCount(after.activeByDay, "2030-06-10") - dayCount(before.activeByDay, "2030-06-10")).toBe(1);
           expect(dayCount(after.activeByDay, "2030-05-20") - dayCount(before.activeByDay, "2030-05-20")).toBe(1);
+
+          // Code emails that failed: 7 and 30 UTC days, today included, and one bar per day.
+          expect(before.mailFailures30d).toBe(0);
+          expect(after.mailFailures7d).toBe(3);
+          expect(after.mailFailures30d).toBe(15);
+          expect(after.mailFailuresByDay).toHaveLength(28);
+          expect(dayCount(after.mailFailuresByDay ?? [], "2030-06-15")).toBe(2);
+          expect(dayCount(after.mailFailuresByDay ?? [], "2030-06-14")).toBe(0);
           throw new Rollback();
         })
         .catch((error) => {

@@ -10,6 +10,7 @@ import { accountActivityDays, accounts, recoveryMailboxes, researchContributions
 import { getDb } from "@/lib/db";
 import { consoleAdminAccountIds } from "@/lib/server/account-activity";
 import { feedbackCounts } from "@/lib/server/feedback";
+import { mailFailuresSince } from "@/lib/server/mail-failures";
 
 export type ConsoleDayCount = {
   day: string;
@@ -37,6 +38,10 @@ export type ConsoleStats = {
   /** Null while the feedback table (0009) is missing. */
   feedback7d: number | null;
   feedback30d: number | null;
+  /** Code emails that could not be sent. Null while their table (0012) is missing. */
+  mailFailures7d: number | null;
+  mailFailures30d: number | null;
+  mailFailuresByDay: ConsoleDayCount[] | null;
   learnPublishedDb: number;
   learnDraftsDb: number;
   learnPublic: number;
@@ -75,6 +80,17 @@ function countWhere(condition: SQL | undefined): SQL<number> {
 }
 
 const toNumber = (value: unknown): number => Number(value ?? 0);
+
+/** The table already holds one total per day, so its last 30 rows are summed here. */
+async function loadMailFailures(db: Db, spanDays: number, now: Date) {
+  const rows = await mailFailuresSince(db, utcDay(daysBefore(now, 29)));
+  const sumFrom = (day: string) => rows.reduce((sum, row) => (row.day >= day ? sum + row.count : sum), 0);
+  return {
+    last7d: sumFrom(utcDay(daysBefore(now, 6))),
+    last30d: sumFrom(utcDay(daysBefore(now, 29))),
+    byDay: fillDayCounts(rows, spanDays, now),
+  };
+}
 
 async function loadActivity(
   db: Db,
@@ -153,7 +169,16 @@ export async function loadConsoleStats(
   const hosted = ne(accounts.ciphertext, "");
   const signupDay = sql<string>`to_char(${accounts.createdAt} at time zone 'UTC', 'YYYY-MM-DD')`;
 
-  const [accountRows, signupsByDay, emailRows, researchRows, dbLearn, activity, feedbackRows] = await Promise.all([
+  const [
+    accountRows,
+    signupsByDay,
+    emailRows,
+    researchRows,
+    dbLearn,
+    activity,
+    feedbackRows,
+    mailFailures,
+  ] = await Promise.all([
     db
       .select({
         total: sql<number>`count(*)::int`,
@@ -182,6 +207,8 @@ export async function loadConsoleStats(
     loadActivity(db, CHART_DAYS, now, options.adminIds),
     // Before 0009 is applied the table is missing: the overview still loads.
     feedbackCounts(db, now).catch(() => null),
+    // The same for 0012.
+    loadMailFailures(db, CHART_DAYS, now).catch(() => null),
   ]);
 
   const totals = accountRows[0];
@@ -214,6 +241,9 @@ export async function loadConsoleStats(
     researchNew30d: toNumber(researchRows[0]?.new30),
     feedback7d: feedbackRows?.last7d ?? null,
     feedback30d: feedbackRows?.last30d ?? null,
+    mailFailures7d: mailFailures?.last7d ?? null,
+    mailFailures30d: mailFailures?.last30d ?? null,
+    mailFailuresByDay: mailFailures?.byDay ?? null,
     learnPublishedDb,
     learnDraftsDb,
     learnPublic: mergeLearnCatalog(LEARN_ARTICLES, dbLearn).length,
