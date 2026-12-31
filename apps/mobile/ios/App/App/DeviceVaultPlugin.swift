@@ -555,6 +555,8 @@ public class DeviceVaultPlugin: CAPPlugin, CAPBridgedPlugin {
         _ call: CAPPluginCall, file: String, keys: [String], base: String, mode: UInt8, plain: Data, failure: String
     ) {
         let alias = base + "-" + UUID().uuidString.lowercased()
+        // The key to delete at the end, if it is one that cannot be listed (deleteKeys).
+        let old = (try? readOrNil(file)).flatMap(SealedPhrase.parse)?.alias
         let key = SymmetricKey(size: .bits256)
         guard addKey(alias, key: key, requireAuth: mode == Self.modeAuth) else {
             deleteKey(alias)
@@ -599,7 +601,7 @@ public class DeviceVaultPlugin: CAPPlugin, CAPBridgedPlugin {
                 return
             }
         }
-        deleteKeys(of: keys, except: alias)
+        deleteKeys(of: keys, except: alias, old: old)
         call.resolve()
     }
 
@@ -752,12 +754,31 @@ public class DeviceVaultPlugin: CAPPlugin, CAPBridgedPlugin {
 
     /// Deletes every key made from one of `bases` but `keep` (nil: all of them). Never fails:
     /// a leftover key opens nothing without its file.
-    private func deleteKeys(of bases: [String], except keep: String?) {
+    ///
+    /// Never asks for Face ID either, whatever is locked. The Keychain opens an item behind the
+    /// passcode just to list it, even when only its name is wanted, so listing one asks: with the
+    /// app lock on, that was a second Face ID right after the one that opened the diary. The list
+    /// skips those items, and they go without being listed, because deleting asks nothing:
+    /// `old`, the alias the replaced file named, and all of them once none is to be kept.
+    private func deleteKeys(of bases: [String], except keep: String?, old: String? = nil) {
+        if let old, old != keep, bases.contains(where: { Self.isAlias(old, of: $0) }) {
+            deleteKey(old)
+        }
+        if bases.contains(Self.keyAuth), !(keep.map { Self.isAlias($0, of: Self.keyAuth) } ?? false) {
+            // Only a key behind the passcode has this accessibility (addKey).
+            let locked: [String: Any] = [
+                kSecClass as String: kSecClassGenericPassword,
+                kSecAttrService as String: Self.keychainService,
+                kSecAttrAccessible as String: kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly
+            ]
+            SecItemDelete(locked as CFDictionary)
+        }
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: Self.keychainService,
             kSecReturnAttributes as String: true,
-            kSecMatchLimit as String: kSecMatchLimitAll
+            kSecMatchLimit as String: kSecMatchLimitAll,
+            kSecUseAuthenticationUI as String: kSecUseAuthenticationUISkip
         ]
         var result: CFTypeRef?
         guard SecItemCopyMatching(query as CFDictionary, &result) == errSecSuccess,

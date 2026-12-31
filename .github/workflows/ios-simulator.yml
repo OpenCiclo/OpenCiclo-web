@@ -19,6 +19,7 @@ on:
       - "apps/web/lib/client/http.ts"
       - "apps/web/lib/client/device-*.ts"
       - "apps/web/lib/client/phrase-store.ts"
+      - "apps/web/lib/client/use-month-swipe.ts"
       - "apps/web/lib/crypto/**"
       - "apps/web/lib/server/session.ts"
 
