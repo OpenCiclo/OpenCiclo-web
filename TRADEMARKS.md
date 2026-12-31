@@ -5,7 +5,7 @@ OpenCiclo is open source: the apps (`apps/`) under the GNU AGPL 3.0, everything 
 ## The marks
 
 - The names **OpenCiclo** and **Ciclo**, as the name of this project, its apps and its website.
-- The **round-sea logo**: a disc with a sea inside whose rim is bent by a few long waves, still or moving (the loading screen), in any color or size.
+- The **round-sea logo**: a disc with a sea inside whose rim is bent by a few long waves, still or moving (the loading screen, the first screens), in any color or size.
 
 They belong to Emma Flora Harbison and Luis Rey Sánchez.
 

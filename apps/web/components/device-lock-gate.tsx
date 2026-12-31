@@ -4,6 +4,9 @@ import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 import { BrandMark } from "@/components/brand-mark";
+import { Aurora } from "@/components/entry/aurora";
+import { useEntryChrome } from "@/components/entry/entry-shell";
+import { LivingMark } from "@/components/entry/living-mark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCiclo } from "@/lib/client/ciclo-context";
@@ -55,24 +58,11 @@ export function DeviceLockGate() {
   // know where to go: nothing is reachable until a retry works.
   if (deviceStatusFailed) {
     return (
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="device-lock-title"
-        data-device-lock=""
-        className="fixed inset-0 z-[70] flex flex-col justify-center bg-background px-6"
-      >
-        <div className="mx-auto flex w-full max-w-md flex-col gap-6">
-          <h1 id="device-lock-title" className="flex items-center gap-2 font-serif text-2xl tracking-tight">
-            <BrandMark />
-            {t.deviceStatusFailedTitle}
-          </h1>
-          <p className="text-sm leading-6 text-muted-foreground">{t.deviceStatusFailedBody}</p>
-          <Button disabled={busy} onClick={() => void retry()}>
-            {t.restoreRetry}
-          </Button>
-        </div>
-      </div>
+      <LockScreen title={t.deviceStatusFailedTitle} body={t.deviceStatusFailedBody}>
+        <Button size="lg" disabled={busy} onClick={() => void retry()}>
+          {t.restoreRetry}
+        </Button>
+      </LockScreen>
     );
   }
 
@@ -91,36 +81,49 @@ export function DeviceLockGate() {
   const screen = lockScreen(deviceLockReason, t);
 
   return (
+    <LockScreen title={t.deviceLockedTitle} body={screen.body}>
+      <div className="flex flex-col gap-3">
+        {screen.unlock ? (
+          <Button size="lg" disabled={busy} onClick={() => void retry()}>
+            {screen.unlock}
+          </Button>
+        ) : null}
+        {screen.phrase ? (
+          <Button
+            size="lg"
+            variant={screen.unlock ? "secondary" : "default"}
+            className={screen.unlock ? "bg-(--glass) hover:bg-(--glass)/80" : undefined}
+            disabled={busy}
+            onClick={() => router.push("/unlock")}
+          >
+            {t.deviceUsePhrase}
+          </Button>
+        ) : null}
+      </div>
+      {screen.remove ? <DeleteLockedDiary disabled={busy} /> : null}
+    </LockScreen>
+  );
+}
+
+// The entry screens' light and logo, over the whole app.
+function LockScreen({ title, body, children }: { title: string; body: string; children: React.ReactNode }) {
+  useEntryChrome();
+  return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="device-lock-title"
       data-device-lock=""
-      className="fixed inset-0 z-[70] flex flex-col justify-center overflow-y-auto bg-background px-6 pt-[calc(2rem+var(--safe-top))] pb-8"
+      className="entry-theme fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-background px-6 pt-[calc(2rem+var(--safe-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] text-foreground"
     >
-      <div className="mx-auto flex w-full max-w-md flex-col gap-6">
-        <h1 id="device-lock-title" className="flex items-center gap-2 font-serif text-2xl tracking-tight">
-          <BrandMark />
-          {t.deviceLockedTitle}
+      <Aurora />
+      <div className="relative m-auto flex w-full max-w-md flex-col gap-6">
+        <LivingMark className="mx-auto mb-6 size-28" />
+        <h1 id="device-lock-title" className="text-center font-serif text-[2rem] leading-tight text-balance hyphens-auto">
+          {title}
         </h1>
-        <p className="text-sm leading-6 text-muted-foreground">{screen.body}</p>
-        <div className="flex flex-col gap-3">
-          {screen.unlock ? (
-            <Button disabled={busy} onClick={() => void retry()}>
-              {screen.unlock}
-            </Button>
-          ) : null}
-          {screen.phrase ? (
-            <Button
-              variant={screen.unlock ? "secondary" : "default"}
-              disabled={busy}
-              onClick={() => router.push("/unlock")}
-            >
-              {t.deviceUsePhrase}
-            </Button>
-          ) : null}
-        </div>
-        {screen.remove ? <DeleteLockedDiary disabled={busy} /> : null}
+        <p className="text-center text-[0.9375rem] leading-normal text-pretty text-muted-foreground">{body}</p>
+        {children}
       </div>
     </div>
   );
@@ -141,7 +144,7 @@ function DeleteLockedDiary({ disabled }: { disabled: boolean }) {
     return (
       <button
         type="button"
-        className="text-left text-sm text-destructive underline"
+        className="self-center py-1.5 text-sm font-semibold text-destructive underline underline-offset-[3px]"
         disabled={disabled}
         onClick={() => setOpen(true)}
       >
@@ -152,7 +155,7 @@ function DeleteLockedDiary({ disabled }: { disabled: boolean }) {
 
   return (
     <form
-      className="flex flex-col gap-3 rounded-2xl border border-destructive/30 p-4"
+      className="flex flex-col gap-3 rounded-2xl border border-destructive/40 bg-card p-4"
       onSubmit={async (event) => {
         event.preventDefault();
         if (!matches) return;
@@ -192,7 +195,7 @@ function DeleteLockedDiary({ disabled }: { disabled: boolean }) {
         >
           {t.cancel}
         </Button>
-        <Button type="submit" variant="destructive" className="flex-1" disabled={busy || disabled || !matches}>
+        <Button type="submit" variant="destructive" className="flex-1 text-background" disabled={busy || disabled || !matches}>
           {t.deleteDeviceDiary}
         </Button>
       </div>

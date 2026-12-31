@@ -124,6 +124,8 @@ public class DeviceVaultPlugin extends Plugin {
     private volatile String exportToSave;
     /** The appearance chosen in the app: "light", "dark" or "system". Null until the page says it. */
     private String appearance;
+    private String pageLight = PAGE_LIGHT;
+    private String pageDark = PAGE_DARK;
 
     private interface CipherAction {
         void run(Cipher cipher) throws GeneralSecurityException, IOException;
@@ -720,8 +722,12 @@ public class DeviceVaultPlugin extends Plugin {
     @PluginMethod
     public void setAppearance(PluginCall call) {
         String scheme = call.getString("scheme", "system");
+        String light = call.getString("light", PAGE_LIGHT);
+        String dark = call.getString("dark", PAGE_DARK);
         getActivity().runOnUiThread(() -> {
             appearance = scheme;
+            pageLight = light;
+            pageDark = dark;
             applyAppearance();
             call.resolve();
         });
@@ -741,7 +747,7 @@ public class DeviceVaultPlugin extends Plugin {
         int night = getContext().getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
         boolean dark = "dark".equals(appearance) || (!"light".equals(appearance) && night == Configuration.UI_MODE_NIGHT_YES);
         Window window = getActivity().getWindow();
-        int background = Color.parseColor(dark ? PAGE_DARK : PAGE_LIGHT);
+        int background = Color.parseColor(dark ? pageDark : pageLight);
         WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(window, window.getDecorView());
         bars.setAppearanceLightStatusBars(!dark);
         bars.setAppearanceLightNavigationBars(!dark);

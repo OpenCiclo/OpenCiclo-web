@@ -35,6 +35,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-field: var(--field);
   --color-bleed: var(--bleed);
   --color-bleed-foreground: var(--bleed-foreground);
   --color-fertile: var(--fertile);
@@ -115,6 +116,10 @@
   --moon-ink: oklch(0.5 0.1 80);
   --glass: rgba(255, 255, 255, 0.6);
   --glass-edge: rgba(30, 30, 40, 0.1);
+  /* Fields and outlined buttons. */
+  --field: var(--background);
+  /* The page colour of the entry screens (.entry-theme), also behind the page and the phone's bars. */
+  --entry-background: #fdf1ee;
 }
 
 .dark {
@@ -165,6 +170,7 @@
   --moon-ink: oklch(0.93 0.045 92);
   --glass: rgba(255, 255, 255, 0.08);
   --glass-edge: rgba(255, 255, 255, 0.16);
+  --entry-background: #15121c;
 }
 
 /* Neutral, clean marketing theme — scoped to /site and /contact only.
@@ -213,6 +219,90 @@
   --border: oklch(0.34 0.008 260);
   --input: oklch(0.34 0.008 260);
   --ring: oklch(0.74 0.01 260);
+}
+
+/*
+ * The entry screens (components/entry/): first screen, sign-up, sign-in and lock.
+ * Ink on a drifting light in the four phase colours (lib/client/aurora.ts), with
+ * glass sheets for forms. The colours that lie on the light are see-through, so
+ * nothing outside these screens may use them: dialogs opened from here go to
+ * <body> and keep the app's own.
+ */
+.entry-theme {
+  --background: var(--entry-background);
+  --foreground: #2b2027;
+  --card: rgb(255 255 255 / 0.66);
+  --card-foreground: #2b2027;
+  --primary: #2b2027;
+  --primary-foreground: #ffffff;
+  --secondary: rgb(43 32 39 / 0.07);
+  --secondary-foreground: #2b2027;
+  --muted: rgb(255 255 255 / 0.62);
+  --muted-foreground: #483b44;
+  --accent: rgb(43 32 39 / 0.07);
+  --accent-foreground: #2b2027;
+  --destructive: #a3163a;
+  --border: rgb(43 32 39 / 0.24);
+  --input: rgb(43 32 39 / 0.24);
+  --ring: #a03a58;
+  --field: rgb(255 255 255 / 0.86);
+  --glass: rgb(255 255 255 / 0.62);
+  --glass-edge: rgb(31 33 36 / 0.09);
+  /* The switch between ways to sign in, and its chosen half. */
+  --switch: rgb(255 255 255 / 0.5);
+  --switch-on: #ffffff;
+  /* The logo and the light behind it. */
+  --mark-disc: #ffffff;
+  --mark-sea: #c9566f;
+  --mark-glow: 0.85;
+}
+
+.dark .entry-theme {
+  --foreground: #f6f1f4;
+  --card: rgb(22 18 28 / 0.62);
+  --card-foreground: #f6f1f4;
+  --primary: #f6f1f4;
+  --primary-foreground: #1d1722;
+  --secondary: rgb(255 255 255 / 0.1);
+  --secondary-foreground: #f6f1f4;
+  --muted: rgb(22 18 28 / 0.62);
+  --muted-foreground: #e2dae1;
+  --accent: rgb(255 255 255 / 0.1);
+  --accent-foreground: #f6f1f4;
+  --destructive: #ffa3b0;
+  --border: rgb(255 255 255 / 0.22);
+  --input: rgb(255 255 255 / 0.22);
+  --ring: #f3a9ba;
+  --field: rgb(16 13 21 / 0.7);
+  --glass: rgb(255 255 255 / 0.13);
+  --glass-edge: rgb(255 255 255 / 0.11);
+  --switch: rgb(22 18 28 / 0.55);
+  --switch-on: rgb(255 255 255 / 0.18);
+  --mark-disc: #f6f1f4;
+  --mark-sea: #3a2438;
+  --mark-glow: 0.2;
+}
+
+/* What shows past the page (an overscroll, a browser's bars) while an entry screen is up. */
+:root[data-entry] body {
+  background: var(--entry-background);
+}
+
+/* Fields on the entry screens show the focus in the theme's colour: Android's own ring is an orange that is hard to see on white. */
+.entry-theme :where(input):focus-visible {
+  outline: 2px solid var(--ring);
+}
+
+/* The glow the logo breathes in: the fall-off is in the gradient, so there is nothing to blur. */
+.entry-glow {
+  background: radial-gradient(
+    circle closest-side,
+    rgb(255 255 255 / var(--mark-glow)) 0%,
+    rgb(255 255 255 / calc(var(--mark-glow) * 0.86)) 22%,
+    rgb(255 255 255 / calc(var(--mark-glow) * 0.55)) 46%,
+    rgb(255 255 255 / calc(var(--mark-glow) * 0.2)) 72%,
+    rgb(255 255 255 / 0) 100%
+  );
 }
 
 @layer base {
@@ -1001,4 +1091,19 @@ html.boot-splash #boot-splash {
   pointer-events: none;
   /* Set while the keyboard has pushed the page up (components/status-strip.tsx). */
   transform: translateY(var(--strip-shift, 0px));
+}
+
+/*
+ * On the entry screens the light reaches the top of the screen, so the strip only
+ * comes in, with a soft edge, once something is scrolled up there (EntryShell).
+ */
+:root[data-target="ios"][data-entry] body::before {
+  height: calc(var(--safe-top) + 0.75rem);
+  background: linear-gradient(var(--entry-background) calc(100% - 0.75rem), transparent);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+:root[data-target="ios"][data-entry][data-entry-scrolled] body::before {
+  opacity: 1;
 }

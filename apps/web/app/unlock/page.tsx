@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
+import { LockKeyhole } from "lucide-react";
 
 import { PHRASE_USERNAME, getBrowserPassword, storeBrowserPassword } from "@/lib/client/credentials";
 import { HttpError } from "@/lib/client/api";
@@ -20,12 +21,11 @@ import { UpdateRequiredError } from "@/lib/client/http";
 import { useBrowserValue } from "@/lib/client/hooks";
 import { InvalidPhraseError } from "@/lib/crypto/wallet";
 import { unlockDestination } from "@/lib/console/paths";
-import { AppShell } from "@/components/app-shell";
+import { EntryInput, EntryPassword } from "@/components/entry/entry-field";
+import { EntryPanel, EntryStep } from "@/components/entry/entry-shell";
 import { UpdateNotice, updateErrorMessage } from "@/components/update-notice";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { Input, PasswordInput } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
 const PhraseQrScanner = dynamic(
   () => import("@/components/phrase-qr-scanner").then((mod) => mod.PhraseQrScanner),
@@ -133,48 +133,41 @@ export default function UnlockPage() {
   }
 
   const keepLoggedInField = (
-    <label htmlFor="keep-logged-in" className="flex items-start gap-2 text-sm">
+    <label htmlFor="keep-logged-in" className="flex items-start gap-3 py-1 text-[0.9375rem] font-semibold">
       <input
         id="keep-logged-in"
         type="checkbox"
-        className="mt-1"
+        className="mt-px size-5.5 shrink-0"
         checked={keepLoggedIn}
         onChange={(event) => setKeepLoggedIn(event.target.checked)}
       />
       <span>
         {t.keepLoggedIn}
-        <span className="mt-0.5 block text-xs text-muted-foreground">{t.keepLoggedInHint}</span>
+        <span className="mt-0.5 block text-[0.8125rem] font-normal leading-normal text-muted-foreground">{t.keepLoggedInHint}</span>
       </span>
     </label>
   );
 
   return (
-    <AppShell>
-      <button type="button" className="mb-4 text-sm underline" onClick={() => goBack(router)}>
-        {t.back}
-      </button>
-      <UpdateNotice className="mb-4" />
-      <h1 className="text-2xl font-semibold">{t.unlockTitle}</h1>
-      {deviceLocked ? null : <p className="mt-2 text-sm text-muted-foreground">{t.unlockBody}</p>}
-      <Card className="mt-4 border-primary/20 bg-primary/5 p-4 text-sm leading-6 text-muted-foreground">
-        {deviceLocked ? t.deviceUnlockHint : t.noResetHint}
-      </Card>
+    // An on-device diary opens with its phrase: that is all there is to explain.
+    <EntryStep title={t.unlockTitle} body={deviceLocked ? t.deviceUnlockHint : t.unlockBody} onBack={() => goBack(router)}>
+      <UpdateNotice />
       {deviceLocked ? null : (
-        <div className="mt-6 grid grid-cols-2 gap-2">
-          <Button type="button" variant={tab === "email" ? "default" : "outline"} aria-pressed={tab === "email"} onClick={() => setTab("email")}>
+        <div className="grid grid-cols-2 gap-1 rounded-3xl bg-(--switch) p-1">
+          <TabButton selected={tab === "email"} onClick={() => setTab("email")}>
             {t.loginWithEmail}
-          </Button>
-          <Button type="button" variant={tab === "phrase" ? "default" : "outline"} aria-pressed={tab === "phrase"} onClick={() => setTab("phrase")}>
+          </TabButton>
+          <TabButton selected={tab === "phrase"} onClick={() => setTab("phrase")}>
             {t.loginWithPhrase}
-          </Button>
+          </TabButton>
         </div>
       )}
       {tab === "email" ? (
-        <Card className="mt-4">
-          <form className="flex flex-col gap-3" onSubmit={(event) => void submitEmail(event)}>
-            <Label htmlFor="unlock-email">{t.email}</Label>
-            <Input
+        <EntryPanel>
+          <form className="flex flex-col gap-4" onSubmit={(event) => void submitEmail(event)}>
+            <EntryInput
               id="unlock-email"
+              label={t.email}
               name="username"
               type="email"
               autoComplete="username"
@@ -182,28 +175,26 @@ export default function UnlockPage() {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
             />
-            <Label htmlFor="unlock-password">{t.password}</Label>
-            <PasswordInput
+            <EntryPassword
               id="unlock-password"
+              label={t.password}
               name="password"
               autoComplete="current-password"
               required
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              showLabel={t.showPassword}
-              hideLabel={t.hidePassword}
             />
             {keepLoggedInField}
-            <p className="text-xs text-muted-foreground">{t.emailLoginHint}</p>
+            <p className="text-[0.8125rem] leading-normal text-muted-foreground">{t.emailLoginHint}</p>
             {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
-            <Button type="submit" disabled={busy}>
+            <Button type="submit" size="lg" disabled={busy}>
               {t.unlock}
             </Button>
           </form>
-        </Card>
+        </EntryPanel>
       ) : (
-        <Card className="mt-4">
-          <form className="flex flex-col gap-3" onSubmit={(event) => void submitPhrase(event)}>
+        <EntryPanel>
+          <form className="flex flex-col gap-4" onSubmit={(event) => void submitPhrase(event)}>
             <input
               type="text"
               name="username"
@@ -214,25 +205,24 @@ export default function UnlockPage() {
               tabIndex={-1}
               aria-hidden
             />
-            <Label htmlFor="unlock-phrase">{t.phrase}</Label>
-            <PasswordInput
+            <EntryPassword
               id="unlock-phrase"
+              label={t.phrase}
               name="password"
               autoComplete="current-password"
               required
               value={phrase}
               onChange={(event) => setPhrase(event.target.value)}
-              showLabel={t.showPassword}
-              hideLabel={t.hidePassword}
             />
             {deviceLocked ? null : keepLoggedInField}
             {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
-            <Button type="submit" disabled={busy}>
+            <Button type="submit" size="lg" disabled={busy}>
               {t.unlock}
             </Button>
             <Button
               type="button"
               variant="outline"
+              size="lg"
               disabled={busy}
               onClick={() => {
                 setError(null);
@@ -242,7 +232,13 @@ export default function UnlockPage() {
               {t.scanBackupQr}
             </Button>
           </form>
-        </Card>
+        </EntryPanel>
+      )}
+      {deviceLocked ? null : (
+        <p className="flex gap-2.5 px-1 text-[0.8125rem] leading-normal text-pretty text-muted-foreground">
+          <LockKeyhole className="mt-0.5 size-4.5 shrink-0" strokeWidth={1.7} aria-hidden />
+          {t.noResetHint}
+        </p>
       )}
       {scanning ? (
         <PhraseQrScanner
@@ -255,6 +251,30 @@ export default function UnlockPage() {
           }}
         />
       ) : null}
-    </AppShell>
+    </EntryStep>
+  );
+}
+
+function TabButton({
+  selected,
+  onClick,
+  children,
+}: {
+  selected: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onClick}
+      className={cn(
+        "min-h-11.5 rounded-[1.25rem] px-2 py-1 text-sm font-bold leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        selected ? "bg-(--switch-on) shadow-sm" : "hover:bg-(--switch-on)/40",
+      )}
+    >
+      {children}
+    </button>
   );
 }

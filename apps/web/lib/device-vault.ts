@@ -49,8 +49,12 @@ export type DeviceVaultPlugin = {
   clearHostedCopy(): Promise<void>;
   /** Android: hides the app from screenshots and recents. iOS cannot block screenshots; its app-switcher cover is always on. */
   setSecureScreen(options: { enabled: boolean }): Promise<void>;
-  /** Paints the phone's own bars (iOS: the keyboard and the launch cover too) for the appearance chosen in Settings, which may not be the phone's. */
-  setAppearance(options: { scheme: "light" | "dark" | "system" }): Promise<void>;
+  /**
+   * Paints the phone's own bars (iOS: the keyboard and the launch cover too) for the appearance chosen in Settings,
+   * which may not be the phone's. `light` and `dark` are the page's colours, `#rrggbb`, for Android's bars (iOS draws
+   * the page under its own).
+   */
+  setAppearance(options: { scheme: "light" | "dark" | "system"; light?: string; dark?: string }): Promise<void>;
   /**
    * Clears the session cookies (`ciclo_session`, legacy `oddy_session`) for the API host in
    * the cookie jar native HTTP uses: a sign-out that cannot reach the host still ends the

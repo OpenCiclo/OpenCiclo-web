@@ -7,7 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, CalendarDays, Settings, Users } from "lucide-react";
 
-import { hidesAppChrome } from "@/lib/client/app-chrome";
+import { hidesAppChrome, isEntryScreen } from "@/lib/client/app-chrome";
 import { useCiclo } from "@/lib/client/ciclo-context";
 import { useShowsFriendsTab } from "@/lib/client/friends-tab";
 import { type Messages } from "@/lib/i18n";
@@ -34,7 +34,8 @@ function isActive(pathname: string, paths: string[]) {
 /**
  * The desktop web layout's navigation, in place of the phone tab bar: the
  * landing's sticky header, with the tabs as a pill group whose selection is
- * the tab bar's rose bubble. CSS shows it only in the `desktop` layout.
+ * the tab bar's rose bubble. CSS shows it only in the `desktop` layout. On the
+ * entry screens it is part of the page: no bar of its own, and it scrolls away.
  */
 export function DesktopHeader() {
   const { t, wallet } = useCiclo();
@@ -43,7 +44,14 @@ export function DesktopHeader() {
   if (hidesAppChrome(pathname)) return null;
 
   return (
-    <header className="sticky top-0 z-40 hidden h-16 border-b border-border/70 bg-background/85 backdrop-blur-md desktop:block">
+    <header
+      className={cn(
+        "z-40 hidden h-16 desktop:block",
+        isEntryScreen(pathname, Boolean(wallet))
+          ? "entry-theme relative text-foreground"
+          : "sticky top-0 border-b border-border/70 bg-background/85 backdrop-blur-md",
+      )}
+    >
       <div className="mx-auto grid h-full w-full max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-6 px-8">
         <Link href={wallet ? "/app" : "/"} className="flex items-center gap-2 justify-self-start">
           <BrandMark />
