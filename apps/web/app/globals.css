@@ -288,6 +288,11 @@
   background: var(--entry-background);
 }
 
+/* Fields on the entry screens show the focus in the theme's colour: Android's own ring is an orange that is hard to see on white. */
+.entry-theme :where(input):focus-visible {
+  outline: 2px solid var(--ring);
+}
+
 /* The glow the logo breathes in: the fall-off is in the gradient, so there is nothing to blur. */
 .entry-glow {
   background: radial-gradient(
