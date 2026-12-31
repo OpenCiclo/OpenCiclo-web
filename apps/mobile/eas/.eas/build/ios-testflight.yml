@@ -1,0 +1,72 @@
+# EAS Build, custom config (docs/ios.md, "A signed build for TestFlight").
+# The release of Ciclo for a real iPhone, signed for the App Store. Same project and
+# same packages as ios-simulator.yml; EAS adds the certificate and the profile that
+# it keeps for the owner's Apple account. No key or password is in the repository.
+#
+# EAS writes the signing settings (team, profile) into ios/App.xcodeproj, the copy
+# next to this file. The job hands them to the real project in its own checkout and
+# archives that one. The release guard (ios/scripts/verify-build-info.sh) runs as in
+# any Release build: a wrong host, commit or version stops the job.
+build:
+  name: Ciclo iOS (signed, TestFlight)
+  steps:
+    - eas/checkout
+
+    - run:
+        name: Install packages
+        command: |
+          set -e
+          # EAS steps look for ios/ in the job's directory: it must be apps/mobile/eas.
+          test -f ios/App.xcodeproj/project.pbxproj
+          ROOT="$(cd ../../.. && pwd)"
+          test -f "$ROOT/agents.txt"
+          # The release guard compares the export with this commit.
+          git -C "$ROOT" rev-parse HEAD
+          xcodebuild -version
+          cd "$ROOT/apps/web" && npm ci
+          cd "$ROOT/apps/mobile" && npm ci
+
+    - run:
+        name: Export the web app and copy it into the Xcode project
+        command: |
+          set -e
+          cd .. && npm run build:ios
+
+    - eas/configure_ios_credentials
+
+    - run:
+        name: Sign the real Xcode project with the same settings
+        command: |
+          set -e
+          grep -q 'PROVISIONING_PROFILE_SPECIFIER' ios/App.xcodeproj/project.pbxproj
+          cp ios/App.xcodeproj/project.pbxproj ../ios/App/App.xcodeproj/project.pbxproj
+
+    # EAS's own template, plus the path of the project.
+    - eas/generate_gymfile_from_template:
+        inputs:
+          credentials: ${ eas.job.secrets.buildCredentials }
+          template: |
+            project(File.expand_path("../../ios/App/App.xcodeproj"))
+            scheme("<%- SCHEME %>")
+            configuration("<%- BUILD_CONFIGURATION %>")
+            clean(<%- CLEAN %>)
+
+            export_options({
+              method: "<%- EXPORT_METHOD %>",
+              provisioningProfiles: {<% _.forEach(PROFILES, function(profile) { %>
+                "<%- profile.BUNDLE_ID %>" => "<%- profile.UUID %>",<% }); %>
+              }
+            })
+            export_xcargs "OTHER_CODE_SIGN_FLAGS=\"--keychain <%- KEYCHAIN_PATH %>\""
+
+            suppress_xcode_output(true)
+            disable_xcpretty(true)
+            buildlog_path("<%- LOGS_DIRECTORY %>")
+            derived_data_path("<%- DERIVED_DATA_PATH %>")
+            result_bundle(true)
+            result_bundle_path("<%- RESULT_BUNDLE_PATH %>")
+            output_directory("<%- OUTPUT_DIRECTORY %>")
+
+    - eas/run_fastlane
+
+    - eas/find_and_upload_build_artifacts
