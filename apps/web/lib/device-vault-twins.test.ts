@@ -43,6 +43,20 @@ describe("the DeviceVault plugin, on both phones", () => {
     }
   });
 
+  // iOS opens an item behind the passcode just to list it, and asks for Face ID
+  // to do so. The clean-up of old keys runs right after a diary opens, so a list
+  // that did not skip those items asked a second time. The simulator's Keychain
+  // never asks: only a real iPhone, or this, can tell.
+  it("reads the iOS Keychain only in a way that says who may be asked", () => {
+    const calls = swift.split("SecItemCopyMatching(query as CFDictionary").slice(0, -1);
+    expect(calls).toHaveLength(2);
+    const queries = calls.map((before) => before.slice(before.lastIndexOf("private func ")));
+    for (const query of queries) {
+      expect(query).toMatch(/kSecUseAuthenticationContext as String\] = context|kSecUseAuthenticationUISkip/);
+    }
+    expect(queries.find((query) => query.includes("kSecMatchLimitAll"))).toContain("kSecUseAuthenticationUISkip");
+  });
+
   it("answers with the same error codes on both", () => {
     const used = (source: string) => new Set(all(source, /"([A-Z]+(?:_[A-Z]+)+)"/g));
     const codes = [...used(swift)].filter((code) => /^(IO|KEY|AUTH|INVALID)_/.test(code));

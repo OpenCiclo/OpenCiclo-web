@@ -101,6 +101,59 @@ final class SmokeTests: CicloTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
 
+    /// The months turn with a sideways swipe. A finger never moves in a straight line: iOS takes
+    /// the first point it drifts up or down for the start of a scroll, and that must not end it.
+    func test3MonthSwipe() {
+        app.launch()
+        XCTAssertTrue(page.staticTexts[month(0)].waitForExistence(timeout: 20), "this month")
+        settle()
+        // Up and down in points, over a swipe about 240 points wide.
+        for (name, drift) in [("straight", 0.0), ("down", 40.0), ("up", -40.0), ("a little down", 12.0)] {
+            swipeMonth(toNext: true, drift: drift)
+            XCTAssertTrue(page.staticTexts[month(1)].waitForExistence(timeout: 3), "the next month, \(name)")
+            swipeMonth(toNext: false, drift: drift)
+            XCTAssertTrue(page.staticTexts[month(0)].waitForExistence(timeout: 3), "back to this month, \(name)")
+        }
+        // One after the other, faster than the months land.
+        for _ in 0..<3 { swipeMonth(toNext: true, drift: 25) }
+        XCTAssertTrue(page.staticTexts[month(3)].waitForExistence(timeout: 3), "three months on")
+        picture("34-three-months-on")
+        for _ in 0..<3 { swipeMonth(toNext: false, drift: 25) }
+        XCTAssertTrue(page.staticTexts[month(0)].waitForExistence(timeout: 3), "and back")
+
+        // A drag up still scrolls the page, and leaves the month alone.
+        let title = page.staticTexts[month(0)].firstMatch
+        let before = title.frame.minY
+        drag(from: CGVector(dx: 0.5, dy: 0.7), by: CGVector(dx: 20, dy: -160))
+        settle()
+        XCTAssertLessThan(title.frame.minY, before - 10, "the page scrolls")
+        XCTAssertTrue(title.exists, "the same month")
+    }
+
+    /// The calendar's title `ahead` months from now: "December 2026".
+    private func month(_ ahead: Int) -> String {
+        let calendar = Calendar(identifier: .gregorian)
+        let first = calendar.date(from: calendar.dateComponents([.year, .month], from: Date()))!
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "en_US")
+        format.dateFormat = "MMMM yyyy"
+        return format.string(from: calendar.date(byAdding: .month, value: ahead, to: first)!)
+    }
+
+    private func swipeMonth(toNext: Bool, drift: Double) {
+        // Over the weeks, wherever the card is on this iPhone.
+        let row = pressable(NSPredicate(format: "label BEGINSWITH %@", "Next month")).frame.maxY + 150
+        drag(
+            from: CGVector(dx: toNext ? 0.8 : 0.2, dy: row / app.frame.height),
+            by: CGVector(dx: toNext ? -240 : 240, dy: drift)
+        )
+    }
+
+    private func drag(from start: CGVector, by path: CGVector) {
+        let finger = app.coordinate(withNormalizedOffset: start)
+        finger.press(forDuration: 0.03, thenDragTo: finger.withOffset(path), withVelocity: .fast, thenHoldForDuration: 0)
+    }
+
     /// The lock with Face ID: turning it on asks, and so does the next start.
     func test4Lock() {
         app.launch()
