@@ -17,28 +17,31 @@ const locale: LocaleModule = {
     haveAccount: "Xa teño conta",
     recommended: "Recomendado",
     createWithEmail: "Correo e contrasinal",
-    createWithEmailHint:
-      "Entra en calquera dispositivo co mesmo correo e contrasinal. Ao crear a conta confirmas a caixa de correo cun código. O diario cífrase no teu navegador; nós non podemos lelo nin restablecer o teu contrasinal.",
-    createWithEmailHintAndroid:
-      "Entra en calquera dispositivo co mesmo correo e contrasinal. Ao crear a conta confirmas a caixa de correo cun código. O diario cífrase neste móbil; nós non podemos lelo nin restablecer o teu contrasinal.",
+    createWithEmailHint: "En todos os teus dispositivos.",
     superPrivateMode: "Modo superprivado",
-    superPrivateHint:
-      "Sen correo. Gardas 12 palabras. Máxima privacidade. Se as perdes, non hai recuperación — exporta unha copia de seguranza.",
-    chooseModeIntro:
-      "Escolle como queres entrar. En calquera caso, as túas datas cífranse aquí antes de gardárense. Ciclo non pode recuperar o teu contrasinal nin a túa frase.",
-    privacyBanner:
-      "As túas datas cífranse neste dispositivo. Ciclo non pode restablecer o teu contrasinal nin a túa frase. Se os perdes, só te salva unha exportación previa. Así ninguén — nin sequera nós — pode ler o teu diario no servidor.",
+    superPrivateHint: "Sen correo, con 12 palabras.",
     signupConsentTitle: "Antes de comezar",
-    signupConsentHosted:
-      "O teu diario pode conter datos de saúde e da túa vida sexual: períodos, síntomas, saúde mental, actividade sexual, probas de embarazo e de ovulación, datas de embarazo, temperatura, pílulas anticonceptivas e outros medicamentos, e notas. Ciclo cífrao neste dispositivo antes de gardalo. Na nube de Ciclo, o noso servidor só garda a copia cifrada e non pode lela. Con correo, garda ademais unha pegada codificada do teu enderezo, nunca o enderezo.",
-    signupConsentDevice: "Con «Só neste dispositivo», o diario nunca sae deste móbil.",
-    signupConsentAgree:
-      "Acepto que Ciclo garde e trate os meus datos de saúde tal como se explica aquí e na política de privacidade.",
-    signupConsentRequired: "Marca a caixa para escoller como crear o teu diario.",
+    signupConsentData: "Gardas datos de saúde e de vida sexual.",
+    signupConsentShow: "Ver cales",
+    signupConsentHide: "Agochar",
+    signupConsentKinds:
+      "Períodos · Síntomas · Saúde mental · Actividade sexual · Probas de embarazo · Probas de ovulación · Datas de embarazo · Temperatura · Pílula e medicamentos · Notas",
+    signupConsentEncrypted: "Cífranse no teu navegador. Ciclo non pode lelos.",
+    signupConsentEncryptedAndroid: "Cífranse neste móbil. Ciclo non pode lelos.",
+    signupConsentHost: "Na nube de Ciclo só se garda a copia cifrada.",
+    signupConsentEmailPrint: "Con correo, tamén unha pegada codificada do teu enderezo, nunca o enderezo.",
+    signupConsentDevice: "Cífranse neste móbil e non saen del.",
+    signupConsentLosePassword: "Se esqueces o contrasinal, perdes o diario.",
+    signupConsentLosePhrase: "Se perdes as 12 palabras, perdes o diario.",
+    signupConsentLosePhone: "Se perdes o móbil, perdes o diario.",
+    signupConsentAgree: "Ao aceptar, permites que Ciclo trate estes datos de saúde segundo a {policy}.",
+    signupConsentPolicy: "política de privacidade",
+    signupConsentAccept: "Acepto",
     noResetHint:
       "Se esqueces o teu contrasinal ou a túa frase, o diario na nube pérdese. É intencionado: protexe a túa privacidade. Exporta en JSON/CSV mentres poidas.",
-    emailLoginHint:
-      "A primeira vez confirmas a caixa de correo cun código. Despois entras con correo e contrasinal, sen abrir a caixa de correo.",
+    forgotPassword: "Esquecín o contrasinal",
+    forgotPasswordBody:
+      "Ciclo non pode cambialo nin abrir o teu diario. Se aínda tes a sesión aberta noutro dispositivo, exporta alí unha copia.",
     language: "Lingua",
     next: "Continuar",
     back: "Atrás",
@@ -136,16 +139,11 @@ const locale: LocaleModule = {
     moonPhaseWaningCrescent: "Lúa minguante",
     moonPhaseLabel: "{phase}, {percent}% de iluminación",
     onboardingTitle: "A túa frase de 12 palabras",
-    onboardingBody:
-      "Estas 12 palabras son a chave do teu diario. Gárdaas no navegador ou nun lugar seguro. Ciclo non pode recuperalas.",
-    onboardingBodyAndroid:
-      "Estas 12 palabras son a chave do teu diario. Apúntaas ou gárdaas nun lugar seguro. Ciclo non pode recuperalas.",
+    onboardingWords: "As túas 12 palabras",
+    onboardingBody: "Abren o teu diario. Ciclo non pode recuperalas.",
     emailAccountTitle: "Correo e contrasinal",
-    emailAccountBody:
-      "Escolle un correo e un contrasinal (mín. 8 caracteres). Enviarémosche un código de 6 díxitos a ese correo para confirmar que é teu. Non é unha ligazón para restablecer o contrasinal. Ciclo cifra o diario aquí. O contrasinal nunca sae do teu dispositivo sen cifrar.",
     verifyEmailTitle: "Confirma o teu correo",
-    verifyEmailBody:
-      "Enviamos un código de 6 díxitos a {email}. Ábreo unha vez para demostrar que a caixa de correo é túa. Non restablece o contrasinal nin abre o diario.",
+    verifyEmailBody: "Escribe o código que enviamos a {email}.",
     verifyEmailCode: "Código de 6 díxitos",
     resendCode: "Reenviar código",
     changeEmail: "Cambiar correo",
@@ -165,24 +163,19 @@ const locale: LocaleModule = {
     copy: "Copiar",
     download: "Descargar",
     copied: "Copiada",
-    confirmTitle: "Confirma que a gardaches",
-    confirmWord: "Palabra",
+    confirmTitle: "Escribe a palabra {n}",
+    confirmBody: "Para comprobar que as gardaches.",
     unlockTitle: "Entrar",
-    unlockBody: "Correo e contrasinal, ou a túa frase de 12 palabras se escolliches o modo superprivado.",
     phrase: "Frase de 12 palabras",
     unlock: "Entrar",
     password: "Contrasinal",
     confirmPassword: "Confirmar contrasinal",
-    passwordHint: "Mínimo 8 caracteres. O navegador pode gardalo coma calquera outro contrasinal.",
-    passwordHintAndroid:
-      "Mínimo 8 caracteres. O teu xestor de contrasinais pode gardalo coma calquera outro.",
+    passwordHint: "Mínimo 8 caracteres.",
     showPassword: "Amosar contrasinal",
     hidePassword: "Ocultar contrasinal",
     keepLoggedIn: "Manter a sesión iniciada",
-    keepLoggedInHint:
-      "Neste navegador o diario queda aberto ata que peches a sesión. Calquera persoa con acceso a este perfil pode abrilo.",
-    keepLoggedInHintAndroid:
-      "Neste móbil o diario queda aberto ata que peches a sesión. Calquera persoa que use este móbil desbloqueado pode abrilo.",
+    keepLoggedInHint: "Quen use este navegador poderá abrir o diario.",
+    keepLoggedInHintAndroid: "Quen use este móbil poderá abrir o diario.",
     saveInBrowser: "Gardar no navegador",
     savedInBrowser: "O navegador pode pedirche que gardes isto. Se aparece o aviso, acéptao.",
     savePhraseInBrowserHint:
@@ -211,6 +204,7 @@ const locale: LocaleModule = {
       "Só para o modo superprivado ou para unha copia manual. Non fai falta se usas correo e contrasinal.",
     backupQrHint:
       "Este QR é a mesma frase de 12 palabras. Noutro dispositivo, vai a Entrar → Modo superprivado → Escanear QR para abrir a conta sen teclear a frase. Non o amoses nunha pantalla compartida: unha foto abre a conta.",
+    backupQrWarning: "Quen lle faga unha foto poderá abrir o teu diario.",
     backupQrLabel: "Código QR da túa frase de 12 palabras",
     scanBackupQr: "Escanear QR",
     scanningQr: "Apunta ao QR da frase…",
@@ -318,8 +312,6 @@ const locale: LocaleModule = {
     noAccountForPhrase: "Non hai ningunha conta con esa frase. Revisa as 12 palabras ou crea unha conta nova.",
     vaultUnreadable: "Non se puido abrir o diario gardado nesta conta. Non se cambiou nada no servidor.",
     wordMismatch: "Esa palabra non coincide.",
-    welcomeCta: "Comeza no navegador. As datas cífranse antes de saíren do dispositivo.",
-    welcomeCtaAndroid: "Comeza aquí. As datas cífranse antes de saíren deste móbil.",
     restoreFailedTitle: "Non puidemos abrir o teu diario",
     restoreFailedBody:
       "Pode ser a conexión ou o servidor. O teu acceso segue gardado neste dispositivo e os teus datos non se tocaron.",
@@ -361,10 +353,8 @@ const locale: LocaleModule = {
     restoreNoAccountBody:
       "Este dispositivo garda unha frase que xa non ten conta, quizais porque a borraches desde outro dispositivo. Entra con outra frase ou crea unha conta nova.",
     deviceMode: "Só neste dispositivo",
-    deviceModeHint:
-      "Sen conta nin servidor. O diario gárdase cifrado neste móbil e non sae del. Gardas 12 palabras por se a aplicación non pode abrilo por si soa. Se perdes o móbil, só te salva unha exportación.",
-    deviceModeBody:
-      "Estas 12 palabras abren o teu diario se a aplicación non pode facelo por si soa. Ciclo gárdaas cifradas neste móbil, pero apúntaas nun lugar seguro.",
+    deviceModeHint: "O diario non sae deste móbil.",
+    deviceModeBody: "Abren o teu diario se a aplicación non pode facelo por si soa.",
     deviceStorageHint:
       "O teu diario só está neste móbil, cifrado. Non hai copia en ningún servidor. Se perdes o móbil ou desinstalas a aplicación, pérdese, agás que teñas unha exportación. Exporta de cando en vez.",
     storageTitle: "Onde se garda o teu diario",
@@ -436,7 +426,6 @@ const locale: LocaleModule = {
     installAndroidFirefox: "En Firefox, abre o menú e escolle Instalar ou Engadir á pantalla de inicio.",
     installAndroidEdge: "En Edge, abre o menú e escolle Engadir á pantalla de inicio ou Instalar aplicación.",
     installAndroidOther: "Abre o menú do navegador e busca Engadir á pantalla de inicio ou Instalar aplicación.",
-    createWallet: "Xerar frase",
     calendar: "Calendario",
     patterns: "Patróns",
     learn: "Aprender",

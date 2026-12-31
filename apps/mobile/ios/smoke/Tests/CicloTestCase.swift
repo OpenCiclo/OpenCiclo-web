@@ -36,12 +36,9 @@ class CicloTestCase: XCTestCase {
         // The first start of a new simulator can take a minute on a busy machine.
         _ = button("Create account").waitForExistence(timeout: 120)
         tap(button("Create account"), "00-welcome")
-        let consent = page.switches.firstMatch.waitForExistence(timeout: 10) ? page.switches.firstMatch : page.checkBoxes.firstMatch
-        XCTAssertTrue(consent.waitForExistence(timeout: 5), "the consent box")
-        consent.tap()
-        picture("01-consent")
-        tap(button(kind))
-        tap(button("Generate phrase"))
+        tap(button(kind), "01-ways")
+        // What is stored and how it can be lost, before anything is created.
+        tap(button("I agree"), "01-consent")
         let words = try phrase()
         tap(button("Continue"))
         let asked = try XCTUnwrap(askedWord(), "the question about one word")
@@ -186,7 +183,7 @@ class CicloTestCase: XCTestCase {
     private func askedWord() -> Int? {
         for _ in 0..<10 {
             let text = visibleText()
-            if let found = text.range(of: #"Word\s+\d+"#, options: .regularExpression) {
+            if let found = text.range(of: #"word\s+\d+"#, options: .regularExpression) {
                 return Int(text[found].filter(\.isNumber))
             }
             Thread.sleep(forTimeInterval: 1)

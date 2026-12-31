@@ -17,28 +17,31 @@ const locale: LocaleModule = {
     haveAccount: "Ho già un account",
     recommended: "Consigliato",
     createWithEmail: "Email e password",
-    createWithEmailHint:
-      "Accedi da qualsiasi dispositivo con la stessa email e password. Quando crei l'account confermi la casella di posta con un codice. Il diario viene cifrato nel browser; noi non possiamo leggerlo né reimpostare la tua password.",
-    createWithEmailHintAndroid:
-      "Accedi da qualsiasi dispositivo con la stessa email e password. Quando crei l'account confermi la casella di posta con un codice. Il diario viene cifrato su questo telefono; noi non possiamo leggerlo né reimpostare la tua password.",
+    createWithEmailHint: "Su tutti i tuoi dispositivi.",
     superPrivateMode: "Modalità super privata",
-    superPrivateHint:
-      "Niente email. Conservi 12 parole. Massima privacy. Se le perdi, non c'è recupero — esporta una copia di backup.",
-    chooseModeIntro:
-      "Scegli come vuoi accedere. In entrambi i casi le tue date vengono cifrate qui prima di essere salvate. Ciclo non può recuperare la tua password né la tua frase.",
-    privacyBanner:
-      "Le tue date vengono cifrate su questo dispositivo. Ciclo non può reimpostare la tua password né la tua frase. Se le perdi, ti salva solo un'esportazione fatta prima. Così nessuno — nemmeno noi — può leggere il tuo diario sul server.",
+    superPrivateHint: "Senza email, con 12 parole.",
     signupConsentTitle: "Prima di iniziare",
-    signupConsentHosted:
-      "Il tuo diario può contenere dati sulla salute e sulla tua vita sessuale: mestruazioni, sintomi, salute mentale, attività sessuale, test di gravidanza e di ovulazione, date della gravidanza, temperatura, pillola anticoncezionale e altri farmaci, e note. Ciclo lo cifra su questo dispositivo prima di salvarlo. Nel cloud di Ciclo, il nostro server conserva solo la copia cifrata e non può leggerla. Con l'email conserva anche un'impronta codificata del tuo indirizzo, mai l'indirizzo stesso.",
-    signupConsentDevice: "Con «Solo su questo dispositivo», il diario non lascia mai questo telefono.",
-    signupConsentAgree:
-      "Accetto che Ciclo conservi e tratti i miei dati sulla salute come spiegato qui e nell'informativa sulla privacy.",
-    signupConsentRequired: "Spunta la casella per scegliere come creare il tuo diario.",
+    signupConsentData: "Conservi dati sulla salute e sulla vita sessuale.",
+    signupConsentShow: "Vedi quali",
+    signupConsentHide: "Nascondi",
+    signupConsentKinds:
+      "Mestruazioni · Sintomi · Salute mentale · Attività sessuale · Test di gravidanza · Test di ovulazione · Date della gravidanza · Temperatura · Pillola e farmaci · Note",
+    signupConsentEncrypted: "Vengono cifrati nel tuo browser. Ciclo non può leggerli.",
+    signupConsentEncryptedAndroid: "Vengono cifrati su questo telefono. Ciclo non può leggerli.",
+    signupConsentHost: "Nel cloud di Ciclo resta solo la copia cifrata.",
+    signupConsentEmailPrint: "Con l'email, anche un'impronta codificata del tuo indirizzo, mai l'indirizzo stesso.",
+    signupConsentDevice: "Vengono cifrati su questo telefono e non lo lasciano.",
+    signupConsentLosePassword: "Se dimentichi la password, perdi il diario.",
+    signupConsentLosePhrase: "Se perdi le 12 parole, perdi il diario.",
+    signupConsentLosePhone: "Se perdi il telefono, perdi il diario.",
+    signupConsentAgree: "Accettando, permetti a Ciclo di trattare questi dati sulla salute secondo l'{policy}.",
+    signupConsentPolicy: "informativa sulla privacy",
+    signupConsentAccept: "Accetto",
     noResetHint:
       "Se dimentichi la password o la frase, il diario nel cloud è perso. È voluto: protegge la tua privacy. Esporta in JSON/CSV finché puoi.",
-    emailLoginHint:
-      "La prima volta confermi la casella di posta con un codice. Poi accedi con email e password, senza aprire la posta.",
+    forgotPassword: "Ho dimenticato la password",
+    forgotPasswordBody:
+      "Ciclo non può cambiarla né aprire il tuo diario. Se hai ancora la sessione aperta su un altro dispositivo, esporta lì una copia.",
     language: "Lingua",
     next: "Continua",
     back: "Indietro",
@@ -136,16 +139,11 @@ const locale: LocaleModule = {
     moonPhaseWaningCrescent: "Luna calante",
     moonPhaseLabel: "{phase}, illuminazione {percent}%",
     onboardingTitle: "La tua frase di 12 parole",
-    onboardingBody:
-      "Queste 12 parole sono la chiave del tuo diario. Salvale nel browser o in un posto sicuro. Ciclo non può recuperarle.",
-    onboardingBodyAndroid:
-      "Queste 12 parole sono la chiave del tuo diario. Annotale o conservale in un posto sicuro. Ciclo non può recuperarle.",
+    onboardingWords: "Le tue 12 parole",
+    onboardingBody: "Aprono il tuo diario. Ciclo non può recuperarle.",
     emailAccountTitle: "Email e password",
-    emailAccountBody:
-      "Scegli un'email e una password (min. 8 caratteri). Invieremo una volta un codice di 6 cifre a quella casella per verificare che sia tua. Non è un link di reimpostazione. Ciclo cifra il diario qui. La password non lascia mai il dispositivo in chiaro.",
     verifyEmailTitle: "Conferma la tua email",
-    verifyEmailBody:
-      "Abbiamo inviato un codice di 6 cifre a {email}. Aprilo una volta per dimostrare che la casella è tua. Non reimposta la password e non apre il diario.",
+    verifyEmailBody: "Scrivi il codice che abbiamo inviato a {email}.",
     verifyEmailCode: "Codice di 6 cifre",
     resendCode: "Invia di nuovo il codice",
     changeEmail: "Cambia email",
@@ -165,24 +163,19 @@ const locale: LocaleModule = {
     copy: "Copia",
     download: "Scarica",
     copied: "Copiata",
-    confirmTitle: "Conferma di averla salvata",
-    confirmWord: "Parola",
+    confirmTitle: "Scrivi la parola {n}",
+    confirmBody: "Per verificare che le hai salvate.",
     unlockTitle: "Accedi",
-    unlockBody: "Email e password, oppure la tua frase di 12 parole se hai scelto la modalità super privata.",
     phrase: "Frase di 12 parole",
     unlock: "Accedi",
     password: "Password",
     confirmPassword: "Conferma password",
-    passwordHint: "Almeno 8 caratteri. Il browser può salvarla come qualsiasi altra password.",
-    passwordHintAndroid:
-      "Almeno 8 caratteri. Il tuo gestore di password può salvarla come qualsiasi altra password.",
+    passwordHint: "Almeno 8 caratteri.",
     showPassword: "Mostra password",
     hidePassword: "Nascondi password",
     keepLoggedIn: "Mantieni l'accesso",
-    keepLoggedInHint:
-      "Su questo browser il diario resta aperto finché non esci. Chiunque abbia accesso a questo profilo del browser può aprirlo.",
-    keepLoggedInHintAndroid:
-      "Su questo telefono il diario resta aperto finché non esci. Chiunque usi questo telefono sbloccato può aprirlo.",
+    keepLoggedInHint: "Chi usa questo browser potrà aprire il diario.",
+    keepLoggedInHintAndroid: "Chi usa questo telefono potrà aprire il diario.",
     saveInBrowser: "Salva nel browser",
     savedInBrowser: "Il browser potrebbe chiederti di salvare questi dati. Se compare l'avviso, accettalo.",
     savePhraseInBrowserHint:
@@ -210,6 +203,7 @@ const locale: LocaleModule = {
     backupPhraseHint: "Solo per la modalità super privata o per una copia manuale. Non serve se usi email e password.",
     backupQrHint:
       "Questo QR è la stessa frase di 12 parole. Su un altro dispositivo, vai su Accedi → Modalità super privata → Scansiona QR per entrare senza digitarla. Non mostrarlo su uno schermo condiviso: basta una foto per aprire l'account.",
+    backupQrWarning: "Chi lo fotografa potrà aprire il tuo diario.",
     backupQrLabel: "Codice QR della tua frase di 12 parole",
     scanBackupQr: "Scansiona QR",
     scanningQr: "Inquadra il QR della frase…",
@@ -318,8 +312,6 @@ const locale: LocaleModule = {
     noAccountForPhrase: "Nessun account usa questa frase. Controlla le 12 parole o crea un nuovo account.",
     vaultUnreadable: "Non è stato possibile aprire il diario salvato per questo account. Sul server non è cambiato nulla.",
     wordMismatch: "Questa parola non corrisponde.",
-    welcomeCta: "Inizia nel browser. Le date vengono cifrate prima di lasciare il dispositivo.",
-    welcomeCtaAndroid: "Inizia qui. Le date vengono cifrate prima di lasciare questo telefono.",
     restoreFailedTitle: "Non siamo riuscite ad aprire il tuo diario",
     restoreFailedBody:
       "Può dipendere dalla connessione o dal server. Il tuo accesso resta salvato su questo dispositivo e i tuoi dati non sono stati toccati.",
@@ -361,10 +353,8 @@ const locale: LocaleModule = {
     restoreNoAccountBody:
       "Questo dispositivo conserva una frase che non ha più un account, forse perché l'hai eliminato da un altro dispositivo. Accedi con un'altra frase o crea un nuovo account.",
     deviceMode: "Solo su questo dispositivo",
-    deviceModeHint:
-      "Nessun account, nessun server. Il diario viene salvato cifrato su questo telefono e non lo lascia mai. Conservi 12 parole nel caso l'app non riesca ad aprirlo da sola. Se perdi il telefono, ti salva solo un'esportazione.",
-    deviceModeBody:
-      "Queste 12 parole aprono il tuo diario se l'app non riesce a farlo da sola. Ciclo le conserva cifrate su questo telefono, ma annotale in un posto sicuro.",
+    deviceModeHint: "Il diario non lascia questo telefono.",
+    deviceModeBody: "Aprono il tuo diario se l'app non riesce a farlo da sola.",
     deviceStorageHint:
       "Il tuo diario è solo su questo telefono, cifrato. Non c'è nessuna copia su alcun server. Se perdi il telefono o disinstalli l'app, è perso, a meno che tu non abbia un'esportazione. Esporta ogni tanto.",
     storageTitle: "Dove viene salvato il tuo diario",
@@ -436,7 +426,6 @@ const locale: LocaleModule = {
     installAndroidFirefox: "In Firefox, apri il menu e scegli Installa o Aggiungi a schermata Home.",
     installAndroidEdge: "In Edge, apri il menu e scegli Aggiungi a schermata Home o Installa app.",
     installAndroidOther: "Apri il menu del browser e cerca Aggiungi a schermata Home o Installa app.",
-    createWallet: "Genera la frase",
     calendar: "Calendario",
     patterns: "Tendenze",
     learn: "Impara",

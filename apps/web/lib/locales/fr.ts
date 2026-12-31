@@ -17,28 +17,31 @@ const locale: LocaleModule = {
     haveAccount: "J’ai déjà un compte",
     recommended: "Recommandé",
     createWithEmail: "E-mail et mot de passe",
-    createWithEmailHint:
-      "Connecte-toi sur n’importe quel appareil avec le même e-mail et le même mot de passe. En créant le compte, tu confirmes ta boîte mail avec un code. Ton journal est chiffré dans ton navigateur : nous ne pouvons ni le lire ni réinitialiser ton mot de passe.",
-    createWithEmailHintAndroid:
-      "Connecte-toi sur n’importe quel appareil avec le même e-mail et le même mot de passe. En créant le compte, tu confirmes ta boîte mail avec un code. Ton journal est chiffré sur ce téléphone : nous ne pouvons ni le lire ni réinitialiser ton mot de passe.",
+    createWithEmailHint: "Sur tous tes appareils.",
     superPrivateMode: "Mode super privé",
-    superPrivateHint:
-      "Sans e-mail. Tu gardes 12 mots. Confidentialité maximale. Si tu les perds, aucune récupération n’est possible — exporte une copie de sauvegarde.",
-    chooseModeIntro:
-      "Choisis comment tu veux te connecter. Dans les deux cas, tes dates sont chiffrées ici avant d’être enregistrées. Ciclo ne peut pas récupérer ton mot de passe ni ta phrase.",
-    privacyBanner:
-      "Tes dates sont chiffrées sur cet appareil. Ciclo ne peut pas réinitialiser ton mot de passe ni ta phrase. Si tu les perds, seul un export fait avant peut te sauver. Ainsi, personne — pas même nous — ne peut lire ton journal sur le serveur.",
+    superPrivateHint: "Sans e-mail, avec 12 mots.",
     signupConsentTitle: "Avant de commencer",
-    signupConsentHosted:
-      "Ton journal peut contenir des données de santé et sur ta vie sexuelle : règles, symptômes, santé mentale, activité sexuelle, tests de grossesse et d’ovulation, dates de grossesse, température, pilule contraceptive et autres médicaments, et notes. Ciclo le chiffre sur cet appareil avant de l’enregistrer. Dans le cloud de Ciclo, notre serveur ne garde que la copie chiffrée et ne peut pas la lire. Avec l’e-mail, il garde aussi une empreinte codée de ton adresse, jamais l’adresse elle-même.",
-    signupConsentDevice: "Avec « Uniquement sur cet appareil », le journal ne quitte jamais ce téléphone.",
-    signupConsentAgree:
-      "J’accepte que Ciclo enregistre et traite mes données de santé comme expliqué ici et dans la politique de confidentialité.",
-    signupConsentRequired: "Coche la case pour choisir comment créer ton journal.",
+    signupConsentData: "Tu enregistres des données de santé et de vie sexuelle.",
+    signupConsentShow: "Voir lesquelles",
+    signupConsentHide: "Masquer",
+    signupConsentKinds:
+      "Règles · Symptômes · Santé mentale · Activité sexuelle · Tests de grossesse · Tests d’ovulation · Dates de grossesse · Température · Pilule et médicaments · Notes",
+    signupConsentEncrypted: "Elles sont chiffrées dans ton navigateur. Ciclo ne peut pas les lire.",
+    signupConsentEncryptedAndroid: "Elles sont chiffrées sur ce téléphone. Ciclo ne peut pas les lire.",
+    signupConsentHost: "Le cloud de Ciclo ne garde que la copie chiffrée.",
+    signupConsentEmailPrint: "Avec l’e-mail, aussi une empreinte codée de ton adresse, jamais l’adresse elle-même.",
+    signupConsentDevice: "Elles sont chiffrées sur ce téléphone et ne le quittent pas.",
+    signupConsentLosePassword: "Si tu oublies le mot de passe, tu perds le journal.",
+    signupConsentLosePhrase: "Si tu perds les 12 mots, tu perds le journal.",
+    signupConsentLosePhone: "Si tu perds le téléphone, tu perds le journal.",
+    signupConsentAgree: "En acceptant, tu permets à Ciclo de traiter ces données de santé selon la {policy}.",
+    signupConsentPolicy: "politique de confidentialité",
+    signupConsentAccept: "J’accepte",
     noResetHint:
       "Si tu oublies ton mot de passe ou ta phrase, le journal en ligne est perdu. C’est voulu : cela protège ta vie privée. Exporte en JSON/CSV tant que tu le peux.",
-    emailLoginHint:
-      "La première fois, tu confirmes ta boîte mail avec un code. Ensuite, tu te connectes avec ton e-mail et ton mot de passe, sans ouvrir ta messagerie.",
+    forgotPassword: "J’ai oublié le mot de passe",
+    forgotPasswordBody:
+      "Ciclo ne peut ni le changer ni ouvrir ton journal. Si ta session est encore ouverte sur un autre appareil, exporte une copie depuis celui-ci.",
     language: "Langue",
     next: "Continuer",
     back: "Retour",
@@ -136,16 +139,11 @@ const locale: LocaleModule = {
     moonPhaseWaningCrescent: "Dernier croissant",
     moonPhaseLabel: "{phase}, éclairée à {percent} %",
     onboardingTitle: "Ta phrase de 12 mots",
-    onboardingBody:
-      "Ces 12 mots sont la clé de ton journal. Enregistre-les dans le navigateur ou dans un endroit sûr. Ciclo ne peut pas les récupérer.",
-    onboardingBodyAndroid:
-      "Ces 12 mots sont la clé de ton journal. Note-les ou garde-les dans un endroit sûr. Ciclo ne peut pas les récupérer.",
+    onboardingWords: "Tes 12 mots",
+    onboardingBody: "Ils ouvrent ton journal. Ciclo ne peut pas les récupérer.",
     emailAccountTitle: "E-mail et mot de passe",
-    emailAccountBody:
-      "Choisis un e-mail et un mot de passe (8 caractères min.). Nous envoyons une fois un code à 6 chiffres à cette adresse pour confirmer qu’elle est à toi. Ce n’est pas un lien de réinitialisation. Ciclo chiffre le journal ici. Ton mot de passe ne quitte jamais ton appareil en clair.",
     verifyEmailTitle: "Confirme ton e-mail",
-    verifyEmailBody:
-      "Nous avons envoyé un code à 6 chiffres à {email}. Ouvre-le une fois pour prouver que cette boîte mail est à toi. Il ne réinitialise pas le mot de passe et n’ouvre pas le journal.",
+    verifyEmailBody: "Saisis le code envoyé à {email}.",
     verifyEmailCode: "Code à 6 chiffres",
     resendCode: "Renvoyer le code",
     changeEmail: "Changer d’e-mail",
@@ -165,24 +163,19 @@ const locale: LocaleModule = {
     copy: "Copier",
     download: "Télécharger",
     copied: "Copiée",
-    confirmTitle: "Confirme que tu l’as enregistrée",
-    confirmWord: "Mot",
+    confirmTitle: "Saisis le mot {n}",
+    confirmBody: "Pour vérifier que tu les as gardés.",
     unlockTitle: "Se connecter",
-    unlockBody: "E-mail et mot de passe, ou ta phrase de 12 mots si tu as choisi le mode super privé.",
     phrase: "Phrase de 12 mots",
     unlock: "Se connecter",
     password: "Mot de passe",
     confirmPassword: "Confirmer le mot de passe",
-    passwordHint: "8 caractères minimum. Ton navigateur peut l’enregistrer comme n’importe quel autre mot de passe.",
-    passwordHintAndroid:
-      "8 caractères minimum. Ton gestionnaire de mots de passe peut l’enregistrer comme n’importe quel autre.",
+    passwordHint: "8 caractères minimum.",
     showPassword: "Afficher le mot de passe",
     hidePassword: "Masquer le mot de passe",
     keepLoggedIn: "Garder la session ouverte",
-    keepLoggedInHint:
-      "Dans ce navigateur, le journal reste ouvert jusqu’à ce que tu te déconnectes. Toute personne ayant accès à ce profil peut l’ouvrir.",
-    keepLoggedInHintAndroid:
-      "Sur ce téléphone, le journal reste ouvert jusqu’à ce que tu te déconnectes. Toute personne qui utilise ce téléphone déverrouillé peut l’ouvrir.",
+    keepLoggedInHint: "Toute personne qui utilise ce navigateur pourra ouvrir le journal.",
+    keepLoggedInHintAndroid: "Toute personne qui utilise ce téléphone pourra ouvrir le journal.",
     saveInBrowser: "Enregistrer dans le navigateur",
     savedInBrowser: "Ton navigateur peut te proposer de l’enregistrer. Si le message apparaît, accepte-le.",
     savePhraseInBrowserHint:
@@ -211,6 +204,7 @@ const locale: LocaleModule = {
       "Seulement pour le mode super privé ou une sauvegarde manuelle. Inutile si tu utilises e-mail et mot de passe.",
     backupQrHint:
       "Ce QR contient la même phrase de 12 mots. Sur un autre appareil, va dans Se connecter → Mode super privé → Scanner le QR pour ouvrir le compte sans la saisir. Ne l’affiche pas sur un écran partagé : une photo suffit à ouvrir le compte.",
+    backupQrWarning: "Toute personne qui le prend en photo pourra ouvrir ton journal.",
     backupQrLabel: "Code QR de ta phrase de 12 mots",
     scanBackupQr: "Scanner le QR",
     scanningQr: "Vise le QR de la phrase…",
@@ -318,8 +312,6 @@ const locale: LocaleModule = {
     noAccountForPhrase: "Aucun compte n’utilise cette phrase. Vérifie les 12 mots ou crée un nouveau compte.",
     vaultUnreadable: "Le journal enregistré pour ce compte n’a pas pu être ouvert. Rien n’a été modifié sur le serveur.",
     wordMismatch: "Ce mot ne correspond pas.",
-    welcomeCta: "Commence dans le navigateur. Les dates sont chiffrées avant de quitter l’appareil.",
-    welcomeCtaAndroid: "Commence ici. Les dates sont chiffrées avant de quitter ce téléphone.",
     restoreFailedTitle: "Nous n’avons pas pu ouvrir ton journal",
     restoreFailedBody:
       "Le problème vient peut-être de la connexion ou du serveur. Ton accès reste enregistré sur cet appareil et tes données n’ont pas été modifiées.",
@@ -361,10 +353,8 @@ const locale: LocaleModule = {
     restoreNoAccountBody:
       "Cet appareil garde une phrase qui n’a plus de compte, peut-être parce que tu l’as supprimé depuis un autre appareil. Connecte-toi avec une autre phrase ou crée un nouveau compte.",
     deviceMode: "Uniquement sur cet appareil",
-    deviceModeHint:
-      "Sans compte ni serveur. Le journal est enregistré chiffré sur ce téléphone et ne le quitte jamais. Tu gardes 12 mots au cas où l’app ne pourrait pas l’ouvrir seule. Si tu perds le téléphone, seul un export peut le sauver.",
-    deviceModeBody:
-      "Ces 12 mots ouvrent ton journal si l’app ne peut pas le faire seule. Ciclo les garde chiffrés sur ce téléphone, mais note-les dans un endroit sûr.",
+    deviceModeHint: "Le journal ne quitte pas ce téléphone.",
+    deviceModeBody: "Ils ouvrent ton journal si l’app ne peut pas le faire seule.",
     deviceStorageHint:
       "Ton journal n’est que sur ce téléphone, chiffré. Il n’y a de copie sur aucun serveur. Si tu perds le téléphone ou désinstalles l’app, il est perdu, sauf si tu as un export. Exporte de temps en temps.",
     storageTitle: "Où ton journal est enregistré",
@@ -439,7 +429,6 @@ const locale: LocaleModule = {
       "Dans Edge, ouvre le menu et choisis « Ajouter à l’écran d’accueil » ou « Installer l’application ».",
     installAndroidOther:
       "Ouvre le menu du navigateur et cherche « Ajouter à l’écran d’accueil » ou « Installer l’application ».",
-    createWallet: "Générer la phrase",
     calendar: "Calendrier",
     patterns: "Tendances",
     learn: "Apprendre",

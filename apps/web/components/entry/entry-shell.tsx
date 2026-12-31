@@ -4,7 +4,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect } from "react";
-import type { HTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 
 import { IS_IOS_APP } from "@/lib/app-target";
@@ -44,8 +44,9 @@ function useScrolledStrip(): void {
 
 /**
  * The page of the screens before a diary is open: the drifting light over the whole
- * window, one centred column, and the disclaimer at the end. The first screen draws
- * its own top; EntryStep adds the one of the others.
+ * window and one centred column. The first screen draws its own top; EntryStep adds
+ * the one of the others. No medical disclaimer here: AppShell has it on every page
+ * once signed in.
  */
 export function EntryShell({
   children,
@@ -56,24 +57,23 @@ export function EntryShell({
   className?: string;
   still?: boolean;
 }) {
-  const { t, wallet } = useCiclo();
+  const { wallet } = useCiclo();
   useEntryChrome();
   useScrolledStrip();
   return (
     <div className="entry-theme relative flex min-h-dvh w-full flex-col overflow-x-clip bg-background pt-(--safe-top) text-foreground desktop:min-h-[calc(100dvh-4rem)]">
       <Aurora still={still} />
-      <main id="main-content" className={cn("relative mx-auto flex w-full max-w-md flex-1 flex-col px-5", className)}>
-        {children}
-      </main>
-      <p
+      <main
+        id="main-content"
         className={cn(
-          "relative mx-auto w-full max-w-md px-6 pt-6 text-center text-xs leading-normal text-pretty text-muted-foreground desktop:max-w-3xl",
+          "relative mx-auto flex w-full max-w-md flex-1 flex-col px-5",
           // The tab bar is up for the moment between signing in and the calendar.
-          wallet ? "pb-28" : "pb-[calc(1rem+env(safe-area-inset-bottom))] desktop:pb-6",
+          wallet ? "pb-28" : "pb-[calc(1.75rem+env(safe-area-inset-bottom))] desktop:pb-12",
+          className,
         )}
       >
-        {t.disclaimer}
-      </p>
+        {children}
+      </main>
     </div>
   );
 }
@@ -119,7 +119,7 @@ export function EntryStep({
 }
 
 /** A sheet of glass over the light, for forms and notices. */
-export function EntryPanel({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
+export function EntryPanel({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       className={cn("rounded-2xl border border-(--glass-edge) bg-card p-5 text-card-foreground", className)}

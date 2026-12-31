@@ -128,9 +128,8 @@ export function WelcomeScreen() {
           </EntryPanel>
         ) : null}
         <p className="text-lg leading-snug text-balance desktop:text-[1.3125rem]">{t.tagline}</p>
-        <p className="text-sm leading-normal text-pretty text-muted-foreground desktop:text-[0.9375rem]">{t.welcomeCta}</p>
         {savedSignIn ? null : (
-          <div className="mt-1 grid w-full gap-2.5 desktop:my-2 desktop:max-w-110 desktop:grid-cols-2 desktop:gap-3">
+          <div className="mt-5 grid w-full gap-2.5 desktop:mb-2 desktop:max-w-110 desktop:grid-cols-2 desktop:gap-3">
             <Button
               size="lg"
               disabled={busy}
@@ -151,8 +150,7 @@ export function WelcomeScreen() {
             </Button>
           </div>
         )}
-        <p className="mt-1 text-[0.8125rem] leading-normal text-pretty text-muted-foreground">{t.privacyBanner}</p>
-        <Link href="/privacy" className="py-1 text-[0.8125rem] font-semibold underline underline-offset-[3px]">
+        <Link href="/privacy" className="mt-1 py-1 text-[0.8125rem] font-semibold underline underline-offset-[3px]">
           {t.privacyPolicy}
         </Link>
         <div className="w-full text-left empty:hidden">

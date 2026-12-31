@@ -283,6 +283,15 @@
   --mark-glow: 0.2;
 }
 
+/* A sheet over an entry screen (the sign-up consent): solid, the light is not behind it. */
+.entry-sheet {
+  --background: #fffafa;
+}
+
+.dark .entry-sheet {
+  --background: #211a27;
+}
+
 /* What shows past the page (an overscroll, a browser's bars) while an entry screen is up. */
 :root[data-entry] body {
   background: var(--entry-background);

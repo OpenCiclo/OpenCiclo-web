@@ -151,8 +151,8 @@ describe("privacy policy", () => {
     for (const word of ["embarazo", "ovulación", "píldora anticonceptiva", "medicamentos", "ansiedad", "pensamientos obsesivos", "urinarias", "alcohol", "viajes", "actividad sexual", "sentiste al bebé moverse"]) {
       expect(es, word).toContain(word);
     }
-    for (const word of ["pregnancy", "contraceptive", "mental health", "sex"]) expect(messages.en.signupConsentHosted, word).toContain(word);
-    for (const word of ["embarazo", "anticonceptivas", "salud mental", "sexual"]) expect(messages.es.signupConsentHosted, word).toContain(word);
+    for (const word of ["Pregnancy", "Pill", "Mental health", "Sexual"]) expect(messages.en.signupConsentKinds, word).toContain(word);
+    for (const word of ["embarazo", "Píldora", "Salud mental", "sexual"]) expect(messages.es.signupConsentKinds, word).toContain(word);
   });
 
   it("does not claim a record of consent, or that sign-up asks about staying signed in", () => {

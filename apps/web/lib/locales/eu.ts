@@ -17,28 +17,32 @@ const locale: LocaleModule = {
     haveAccount: "Badut kontua",
     recommended: "Gomendatua",
     createWithEmail: "E-posta eta pasahitza",
-    createWithEmailHint:
-      "Sartu edozein gailutan e-posta eta pasahitz berarekin. Kontua sortzean, posta-kutxa kode batekin berresten duzu. Egunerokoa zure nabigatzailean zifratzen da; guk ezin dugu irakurri, ezta zure pasahitza berrezarri ere.",
-    createWithEmailHintAndroid:
-      "Sartu edozein gailutan e-posta eta pasahitz berarekin. Kontua sortzean, posta-kutxa kode batekin berresten duzu. Egunerokoa telefono honetan zifratzen da; guk ezin dugu irakurri, ezta zure pasahitza berrezarri ere.",
+    createWithEmailHint: "Zure gailu guztietan.",
     superPrivateMode: "Modu superpribatua",
-    superPrivateHint:
-      "E-postarik gabe. 12 hitz gordetzen dituzu. Pribatutasun handiena. Galtzen badituzu, ez dago berreskuratzerik — esportatu babeskopia bat.",
-    chooseModeIntro:
-      "Aukeratu nola sartu nahi duzun. Bi kasuetan, zure datak hemen zifratzen dira gorde aurretik. Ciclok ezin ditu zure pasahitza eta esaldia berreskuratu.",
-    privacyBanner:
-      "Zure datak gailu honetan zifratzen dira. Ciclok ezin ditu zure pasahitza eta esaldia berrezarri. Galtzen badituzu, aurretik egindako esportazio batek bakarrik salbatuko zaitu. Horrela, inork — ezta guk ere — ezin du zure egunerokoa zerbitzarian irakurri.",
+    superPrivateHint: "E-postarik gabe, 12 hitzekin.",
     signupConsentTitle: "Hasi aurretik",
-    signupConsentHosted:
-      "Zure egunerokoak osasun-datuak eta zure sexu-bizitzari buruzko datuak izan ditzake: hilekoak, sintomak, osasun mentala, sexu-jarduera, haurdunaldi- eta obulazio-probak, haurdunaldiaren datak, tenperatura, pilula antisorgailuak eta beste botika batzuk, eta oharrak. Ciclok gailu honetan zifratzen du gorde aurretik. Cicloren hodeian, gure zerbitzariak kopia zifratua baino ez du gordetzen, eta ezin du irakurri. Posta elektronikoarekin, zure helbidearen hatz-marka kodetu bat ere gordetzen du, inoiz ez helbidea bera.",
-    signupConsentDevice: "«Gailu honetan bakarrik» aukerarekin, egunerokoa ez da inoiz mugikor honetatik ateratzen.",
+    signupConsentData: "Osasun-datuak eta sexu-bizitzakoak gordetzen dituzu.",
+    signupConsentShow: "Ikusi zein",
+    signupConsentHide: "Ezkutatu",
+    signupConsentKinds:
+      "Hilekoak · Sintomak · Osasun mentala · Sexu-jarduera · Haurdunaldi-probak · Obulazio-probak · Haurdunaldiaren datak · Tenperatura · Pilula eta botikak · Oharrak",
+    signupConsentEncrypted: "Zure nabigatzailean zifratzen dira. Ciclok ezin ditu irakurri.",
+    signupConsentEncryptedAndroid: "Mugikor honetan zifratzen dira. Ciclok ezin ditu irakurri.",
+    signupConsentHost: "Cicloren hodeian kopia zifratua baino ez da gordetzen.",
+    signupConsentEmailPrint: "E-postarekin, zure helbidearen hatz-marka kodetu bat ere bai, inoiz ez helbidea bera.",
+    signupConsentDevice: "Mugikor honetan zifratzen dira, eta ez dira hemendik ateratzen.",
+    signupConsentLosePassword: "Pasahitza ahazten baduzu, egunerokoa galduko duzu.",
+    signupConsentLosePhrase: "12 hitzak galtzen badituzu, egunerokoa galduko duzu.",
+    signupConsentLosePhone: "Mugikorra galtzen baduzu, egunerokoa galduko duzu.",
     signupConsentAgree:
-      "Onartzen dut Ciclok nire osasun-datuak gorde eta tratatzea, hemen eta pribatutasun-politikan azaltzen den bezala.",
-    signupConsentRequired: "Markatu laukia egunerokoa nola sortu aukeratzeko.",
+      "Onartuz gero, Ciclori osasun-datu hauek tratatzeko baimena ematen diozu, honen arabera: {policy}.",
+    signupConsentPolicy: "pribatutasun-politika",
+    signupConsentAccept: "Onartzen dut",
     noResetHint:
       "Pasahitza edo esaldia ahazten badituzu, hodeiko egunerokoa galdu egingo da. Nahita da horrela: zure pribatutasuna babesten du. Esportatu JSON/CSV ahal duzun bitartean.",
-    emailLoginHint:
-      "Lehen aldian, posta-kutxa kode batekin berresten duzu. Gero, e-posta eta pasahitzarekin sartzen zara, posta-kutxa ireki gabe.",
+    forgotPassword: "Pasahitza ahaztu zait",
+    forgotPasswordBody:
+      "Ciclok ezin du aldatu, ezta zure egunerokoa ireki ere. Beste gailu batean saioa oraindik irekita baduzu, esportatu kopia bat han.",
     language: "Hizkuntza",
     next: "Jarraitu",
     back: "Atzera",
@@ -136,16 +140,11 @@ const locale: LocaleModule = {
     moonPhaseWaningCrescent: "Ilbehera",
     moonPhaseLabel: "{phase}, %{percent} argiztatuta",
     onboardingTitle: "Zure 12 hitzeko esaldia",
-    onboardingBody:
-      "12 hitz hauek zure egunerokoaren giltza dira. Gorde itzazu nabigatzailean edo leku seguru batean. Ciclok ezin ditu berreskuratu.",
-    onboardingBodyAndroid:
-      "12 hitz hauek zure egunerokoaren giltza dira. Idatz itzazu edo gorde leku seguru batean. Ciclok ezin ditu berreskuratu.",
+    onboardingWords: "Zure 12 hitzak",
+    onboardingBody: "Zure egunerokoa irekitzen dute. Ciclok ezin ditu berreskuratu.",
     emailAccountTitle: "E-posta eta pasahitza",
-    emailAccountBody:
-      "Aukeratu e-posta bat eta pasahitz bat (gutxienez 8 karaktere). 6 digituko kode bat bidaliko dugu posta-kutxa horretara, zurea dela egiaztatzeko. Ez da berrezartzeko esteka bat. Ciclok egunerokoa hemen zifratzen du. Pasahitza ez da inoiz zure gailutik testu argian ateratzen.",
     verifyEmailTitle: "Berretsi zure e-posta",
-    verifyEmailBody:
-      "6 digituko kode bat bidali dugu helbide honetara: {email}. Ireki behin, posta-kutxa zurea dela frogatzeko. Ez du pasahitza berrezartzen, ezta egunerokoa irekitzen ere.",
+    verifyEmailBody: "Idatzi helbide honetara bidali dugun kodea: {email}.",
     verifyEmailCode: "6 digituko kodea",
     resendCode: "Bidali kodea berriro",
     changeEmail: "Aldatu e-posta",
@@ -165,24 +164,19 @@ const locale: LocaleModule = {
     copy: "Kopiatu",
     download: "Deskargatu",
     copied: "Kopiatuta",
-    confirmTitle: "Berretsi gorde duzula",
-    confirmWord: "Hitza",
+    confirmTitle: "Idatzi {n}. hitza",
+    confirmBody: "Gorde dituzula egiaztatzeko.",
     unlockTitle: "Sartu",
-    unlockBody: "E-posta eta pasahitza, edo zure 12 hitzeko esaldia, modu superpribatua aukeratu bazenuen.",
     phrase: "12 hitzeko esaldia",
     unlock: "Sartu",
     password: "Pasahitza",
     confirmPassword: "Berretsi pasahitza",
-    passwordHint: "Gutxienez 8 karaktere. Nabigatzaileak beste edozein pasahitz bezala gorde dezake.",
-    passwordHintAndroid:
-      "Gutxienez 8 karaktere. Pasahitz-kudeatzaileak beste edozein pasahitz bezala gorde dezake.",
+    passwordHint: "Gutxienez 8 karaktere.",
     showPassword: "Erakutsi pasahitza",
     hidePassword: "Ezkutatu pasahitza",
     keepLoggedIn: "Mantendu saioa hasita",
-    keepLoggedInHint:
-      "Nabigatzaile honetan egunerokoa irekita geratzen da saioa itxi arte. Profil honetara sarbidea duen edonork ireki dezake.",
-    keepLoggedInHintAndroid:
-      "Telefono honetan egunerokoa irekita geratzen da saioa itxi arte. Telefono hau desblokeatuta erabiltzen duen edonork ireki dezake.",
+    keepLoggedInHint: "Nabigatzaile hau erabiltzen duen edonork egunerokoa ireki ahal izango du.",
+    keepLoggedInHintAndroid: "Mugikor hau erabiltzen duen edonork egunerokoa ireki ahal izango du.",
     saveInBrowser: "Gorde nabigatzailean",
     savedInBrowser: "Baliteke nabigatzaileak hau gordetzeko eskatzea. Abisua agertzen bada, onartu.",
     savePhraseInBrowserHint:
@@ -210,6 +204,7 @@ const locale: LocaleModule = {
     backupPhraseHint: "Modu superpribaturako edo eskuzko kopiarako bakarrik. Ez da beharrezkoa e-posta eta pasahitza erabiltzen badituzu.",
     backupQrHint:
       "QR kode hau 12 hitzeko esaldi bera da. Beste gailu batean, joan Sartu → Modu superpribatua → Eskaneatu QR kodea atalera, kontua idatzi gabe irekitzeko. Ez erakutsi pantaila partekatu batean: argazki batek kontua irekitzen du.",
+    backupQrWarning: "Argazkia egiten dion edonork zure egunerokoa ireki ahal izango du.",
     backupQrLabel: "Zure babes-esaldiaren QR kodea",
     scanBackupQr: "Eskaneatu QR kodea",
     scanningQr: "Zuzendu kamera esaldiaren QR kodera…",
@@ -318,8 +313,6 @@ const locale: LocaleModule = {
     noAccountForPhrase: "Ez dago esaldi hori duen konturik. Berrikusi 12 hitzak edo sortu kontu berri bat.",
     vaultUnreadable: "Ezin izan da kontu honetan gordetako egunerokoa ireki. Ez da ezer aldatu zerbitzarian.",
     wordMismatch: "Hitz hori ez dator bat.",
-    welcomeCta: "Hasi nabigatzailean. Datak zifratu egiten dira gailutik atera aurretik.",
-    welcomeCtaAndroid: "Hasi hemen. Datak zifratu egiten dira telefono honetatik atera aurretik.",
     restoreFailedTitle: "Ezin izan dugu zure egunerokoa ireki",
     restoreFailedBody:
       "Konexioa edo zerbitzaria izan daiteke. Zure sarbidea gailu honetan gordeta dago oraindik, eta zure datuak ez dira ukitu.",
@@ -361,10 +354,8 @@ const locale: LocaleModule = {
     restoreNoAccountBody:
       "Gailu honek jada konturik ez duen esaldi bat gordetzen du, agian beste gailu batetik ezabatu zenuelako. Sartu beste esaldi batekin edo sortu kontu berri bat.",
     deviceMode: "Gailu honetan bakarrik",
-    deviceModeHint:
-      "Konturik eta zerbitzaririk gabe. Egunerokoa zifratuta gordetzen da mugikor honetan, eta ez da hemendik ateratzen. 12 hitz gordetzen dituzu, aplikazioak bere kabuz ireki ezin duen kasurako. Mugikorra galtzen baduzu, esportazio batek bakarrik salbatuko zaitu.",
-    deviceModeBody:
-      "12 hitz hauek zure egunerokoa irekitzen dute aplikazioak bere kabuz egin ezin badu. Ciclok zifratuta gordetzen ditu mugikor honetan, baina idatzi itzazu leku seguru batean.",
+    deviceModeHint: "Egunerokoa ez da mugikor honetatik ateratzen.",
+    deviceModeBody: "Zure egunerokoa irekitzen dute, aplikazioak bere kabuz ezin badu.",
     deviceStorageHint:
       "Zure egunerokoa mugikor honetan bakarrik dago, zifratuta. Ez dago kopiarik inongo zerbitzaritan. Mugikorra galtzen baduzu edo aplikazioa desinstalatzen baduzu, galdu egingo da, esportazio bat ez baduzu behintzat. Esportatu noizean behin.",
     storageTitle: "Non gordetzen den zure egunerokoa",
@@ -436,7 +427,6 @@ const locale: LocaleModule = {
     installAndroidFirefox: "Firefoxen, ireki menua eta aukeratu Instalatu edo Gehitu hasierako pantailan.",
     installAndroidEdge: "Edgen, ireki menua eta aukeratu Gehitu hasierako pantailan edo Instalatu aplikazioa.",
     installAndroidOther: "Ireki nabigatzailearen menua eta bilatu Gehitu hasierako pantailan edo Instalatu aplikazioa.",
-    createWallet: "Sortu esaldia",
     calendar: "Egutegia",
     patterns: "Ereduak",
     learn: "Ikasi",

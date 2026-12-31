@@ -25,7 +25,7 @@ export const PRIVACY_POLICY_UPDATED = "2026-12-31";
 /**
  * What a diary can hold, in plain words. Keep it in step with
  * lib/symptoms/definitions.ts (built-in symptoms and categories) and the
- * sign-up consent (`signupConsentHosted` in lib/i18n.ts and the locales).
+ * sign-up consent (`signupConsentKinds` in lib/i18n.ts and the locales).
  */
 export const DIARY_CONTENTS: Record<BaseLocale, string> = {
   en: "Everything you log: period dates and bleeding; cervical mucus and vaginal discharge; physical symptoms, such as cramps and other pain, nausea and digestion, hot flashes, urinary infections, vaginal itching or dryness; moods and mental health, such as anxiety, low mood, guilt or obsessive thoughts; sexual activity, protection, libido and orgasm; pregnancy and ovulation test results; the body temperature you type in for a day; with pregnancy mode, the dates of a pregnancy (what you dated it by, its due date and, if you log it, the day it ended and whether it ended in a birth) and, on its days, pregnancy symptoms such as heartburn, swelling or tightenings and whether you felt the baby move; contraceptive pill intake and other medicines you add; illness or injury, alcohol, stress, exercise, meditation and travel; and the short notes you write.",
