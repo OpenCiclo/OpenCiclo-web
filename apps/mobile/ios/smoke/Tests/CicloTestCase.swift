@@ -129,11 +129,15 @@ class CicloTestCase: XCTestCase {
         }
     }
 
-    /// "Done", when the keyboard covers what comes next.
+    /// "Done", when the keyboard covers what comes next. The bar that holds "Done" covers the
+    /// page too, and takes the taps meant for it. It sits right on the keys, or higher: a
+    /// password field has a bar of suggestions in between.
     private func closeKeyboard(over element: XCUIElement) {
         let keyboard = app.keyboards.firstMatch
-        guard keyboard.exists, element.frame.maxY > keyboard.frame.minY - 60 else { return }
+        guard keyboard.exists else { return }
         let done = app.buttons["Done"].firstMatch
+        let top = done.exists ? min(keyboard.frame.minY, done.frame.minY) : keyboard.frame.minY
+        guard element.frame.maxY > top - 20 else { return }
         if done.exists { done.tap() }
         settle()
     }
