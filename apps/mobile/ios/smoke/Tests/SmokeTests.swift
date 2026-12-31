@@ -157,11 +157,17 @@ final class SmokeTests: CicloTestCase {
         place(last).tap()
         let lastDay = reading(over: chart)
         XCTAssertNotEqual(firstDay, lastDay, "each day has its own reading")
-        // Up and down in points, over a drag of the whole chart.
-        for (name, drift) in [("straight", 0.0), ("down", 40.0), ("up", -40.0), ("a little down", 12.0)] {
+        // A quick drag and one as slow as reading the chart: a slow one gives WebKit time to
+        // take the finger for a scroll. Up and down in points, over a drag of the whole chart.
+        let ways: [(String, Double, XCUIGestureVelocity)] = [
+            ("straight", 0, .fast), ("down", 40, .fast), ("up", -40, .fast), ("a little down", 12, .fast),
+            ("slowly straight", 0, 160), ("slowly down", 40, 160), ("slowly up", -40, 160), ("slowly a little down", 12, 160),
+        ]
+        continueAfterFailure = true
+        for (name, drift, velocity) in ways {
             place(last).tap()
             XCTAssertEqual(reading(over: chart), lastDay, "from the last day, \(name)")
-            slide(from: last, to: CGPoint(x: first.x - 15, y: height + drift))
+            slide(from: last, to: CGPoint(x: first.x - 15, y: height + drift), velocity)
             let shown = reading(over: chart)
             if shown != firstDay { picture("36-temperature-lost") }
             XCTAssertEqual(shown, firstDay, "to the first day, \(name)")
@@ -213,7 +219,7 @@ final class SmokeTests: CicloTestCase {
         app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y))
     }
 
-    private func slide(from start: CGPoint, to end: CGPoint) {
-        place(start).press(forDuration: 0.03, thenDragTo: place(end), withVelocity: .fast, thenHoldForDuration: 0)
+    private func slide(from start: CGPoint, to end: CGPoint, _ velocity: XCUIGestureVelocity = .fast) {
+        place(start).press(forDuration: 0.03, thenDragTo: place(end), withVelocity: velocity, thenHoldForDuration: 0)
     }
 }
