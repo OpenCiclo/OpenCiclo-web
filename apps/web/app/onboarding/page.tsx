@@ -70,7 +70,7 @@ export default function OnboardingPage() {
   const email = enteredEmail ?? pendingSignup?.email ?? "";
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  // The phone's own password manager (Android app). Off until the person ticks it.
+  // The phone's own password manager (the apps). Off until the person ticks it.
   const manager = usePasswordManager();
   const [keepInManager, setKeepInManager] = useState(false);
   const [busy, setBusy] = useState(false);

@@ -191,8 +191,14 @@ const locale: LocaleModule = {
     managerSave: "Enregistrer dans le gestionnaire de mots de passe",
     managerSaveHint:
       "Facultatif. Le gestionnaire de ton téléphone peut la copier sur ton compte Google. Toute personne qui accède à ce compte pourrait ouvrir ton journal.",
+    managerSaveHintIos:
+      "Facultatif. Le trousseau iCloud peut la copier, chiffrée de bout en bout, sur tes autres appareils Apple. Toute personne qui peut voir tes mots de passe enregistrés pourrait ouvrir ton journal.",
     managerSavePasswordHint: "Celui de ton téléphone. Il peut le copier sur ton compte Google.",
+    managerSavePasswordHintIos:
+      "Celui de ton iPhone. Le trousseau iCloud peut le copier, chiffré de bout en bout, sur tes autres appareils Apple.",
     managerSaved: "Enregistrée dans le gestionnaire de mots de passe.",
+    managerSavedIos:
+      "Transmise au gestionnaire de mots de passe. Ciclo ne peut pas voir si elle a été enregistrée : vérifie-le là-bas.",
     managerNotSaved: "Rien n’a été enregistré dans le gestionnaire de mots de passe.",
     managerNone:
       "Aucun gestionnaire de mots de passe n’est prêt sur ce téléphone. Vérifie dans ses réglages qu’il y en a un de choisi et connecté à ton compte.",

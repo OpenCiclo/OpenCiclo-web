@@ -32,7 +32,7 @@ class CicloTestCase: XCTestCase {
     /// From the first screen to the calendar, with a new phrase. `kind` is the button that
     /// says where the diary goes. Returns the words, by number.
     @discardableResult
-    func signUp(_ kind: String) throws -> [Int: String] {
+    func signUp(_ kind: String, offeringToManager: Bool = false) throws -> [Int: String] {
         // The first start of a new simulator can take a minute on a busy machine.
         _ = button("Create account").waitForExistence(timeout: 120)
         tap(button("Create account"), "00-welcome")
@@ -43,6 +43,7 @@ class CicloTestCase: XCTestCase {
         tap(button(kind))
         tap(button("Generate phrase"))
         let words = try phrase()
+        if offeringToManager { offerToManager() }
         tap(button("Continue"))
         let asked = try XCTUnwrap(askedWord(), "the question about one word")
         phraseShown = false
@@ -78,6 +79,27 @@ class CicloTestCase: XCTestCase {
             let no = owner.buttons["Not Now"].firstMatch
             if no.waitForExistence(timeout: 2) { no.tap() }
         }
+    }
+
+    /// Hands the 12 words to the password manager of iOS: whatever it does with them, the page
+    /// must hear back. A simulator cannot keep them: its app carries no Apple team, so the
+    /// website that Ciclo saves under does not know it.
+    private func offerToManager() {
+        tap(button("Save in the password manager"))
+        refuseToSavePassword()
+        let answers = [
+            "It was not saved in the password manager.",
+            "Passed to the password manager. Ciclo cannot see whether it was kept: check it there.",
+        ]
+        XCTAssertTrue(says(oneOf: answers), "the page hears back from the password manager")
+    }
+
+    /// Whether the page shows one of these texts, and which one in the log.
+    func says(oneOf texts: [String], within seconds: TimeInterval = 20) -> Bool {
+        let any = page.staticTexts.matching(NSPredicate(format: "label IN %@", texts)).firstMatch
+        guard any.waitForExistence(timeout: seconds) else { return false }
+        print("The page says: \(any.label)")
+        return true
     }
 
     /// `waitForExistence` first looks after a second. This looks at once, and waits only for

@@ -191,8 +191,14 @@ const locale: LocaleModule = {
     managerSave: "Opslaan in de wachtwoordbeheerder",
     managerSaveHint:
       "Optioneel. De wachtwoordbeheerder van je telefoon kan de zin naar je Google-account kopiëren. Wie in dat account komt, zou je dagboek kunnen openen.",
+    managerSaveHintIos:
+      "Optioneel. De iCloud-sleutelhanger kan de zin end-to-end versleuteld naar je andere Apple-apparaten kopiëren. Wie je opgeslagen wachtwoorden kan zien, zou je dagboek kunnen openen.",
     managerSavePasswordHint: "Die van je telefoon. Die kan het naar je Google-account kopiëren.",
+    managerSavePasswordHintIos:
+      "Die van je iPhone. De iCloud-sleutelhanger kan het end-to-end versleuteld naar je andere Apple-apparaten kopiëren.",
     managerSaved: "Opgeslagen in de wachtwoordbeheerder.",
+    managerSavedIos:
+      "Doorgegeven aan de wachtwoordbeheerder. Ciclo kan niet zien of het is opgeslagen: kijk het daar na.",
     managerNotSaved: "Niet opgeslagen in de wachtwoordbeheerder.",
     managerNone:
       "Er is geen wachtwoordbeheerder klaar op deze telefoon. Kijk in de instellingen of er een is gekozen en ingelogd.",

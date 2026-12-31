@@ -191,8 +191,13 @@ const locale: LocaleModule = {
     managerSave: "Salvar no gerenciador de senhas",
     managerSaveHint:
       "Opcional. O gerenciador do seu celular pode copiá-la para sua conta do Google. Quem entrar nessa conta poderia abrir seu diário.",
+    managerSaveHintIos:
+      "Opcional. As Chaves do iCloud podem copiá-la, com criptografia de ponta a ponta, para seus outros dispositivos Apple. Quem puder ver suas senhas salvas poderia abrir seu diário.",
     managerSavePasswordHint: "O do seu celular. Pode copiá-la para sua conta do Google.",
+    managerSavePasswordHintIos:
+      "O do seu iPhone. As Chaves do iCloud podem copiá-la, com criptografia de ponta a ponta, para seus outros dispositivos Apple.",
     managerSaved: "Salva no gerenciador de senhas.",
+    managerSavedIos: "Enviada ao gerenciador de senhas. O Ciclo não consegue ver se ela foi salva: confira lá.",
     managerNotSaved: "Não foi salva no gerenciador de senhas.",
     managerNone:
       "Não há um gerenciador de senhas pronto neste celular. Veja nas configurações se há um escolhido e com a sua conta.",

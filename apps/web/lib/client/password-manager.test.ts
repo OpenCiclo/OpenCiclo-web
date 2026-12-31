@@ -17,6 +17,7 @@ import {
 } from "@/lib/client/password-manager";
 import { createWallet } from "@/lib/crypto/wallet";
 import { messages } from "@/lib/i18n";
+import { PRODUCTION_SITE_ORIGIN } from "@/lib/sitemap-entries";
 
 const WEB = fileURLToPath(new URL("../..", import.meta.url));
 const read = (path: string) => readFileSync(join(WEB, path), "utf8").replaceAll("\r\n", "\n");
@@ -140,16 +141,18 @@ describe("only when the person asks", () => {
     for (const t of Object.values(messages)) {
       expect(t.managerSaveHint).toContain("Google");
       expect(t.managerSavePasswordHint).toContain("Google");
+      expect(t.managerSaveHintIos).toContain("iCloud");
+      expect(t.managerSavePasswordHintIos).toContain("iCloud");
     }
   });
 });
 
-describe("the Android plugin", () => {
-  const java = read("../mobile/android/app/src/main/java/com/openciclo/app/PasswordManagerPlugin.java");
+const type = /export type PasswordManagerPlugin = \{\n([\s\S]*?)\n\};/.exec(read("lib/client/password-manager.ts"))?.[1] ?? "";
+const typed = [...type.matchAll(/^ {2}(\w+)\(/gm)].map((match) => match[1]).sort();
+const java = read("../mobile/android/app/src/main/java/com/openciclo/app/PasswordManagerPlugin.java");
 
+describe("the Android plugin", () => {
   it("has the methods the page calls, and is registered", () => {
-    const type = /export type PasswordManagerPlugin = \{\n([\s\S]*?)\n\};/.exec(read("lib/client/password-manager.ts"))?.[1] ?? "";
-    const typed = [...type.matchAll(/^ {2}(\w+)\(/gm)].map((match) => match[1]).sort();
     expect(typed).toEqual(["read", "save", "status"]);
     const methods = [...java.matchAll(/@PluginMethod\n\s+public void (\w+)\(PluginCall/g)].map((match) => match[1]).sort();
     expect(methods).toEqual(typed);
@@ -171,5 +174,62 @@ describe("the Android plugin", () => {
     const gradle = read("../mobile/android/app/build.gradle");
     expect(gradle).toContain('implementation "androidx.credentials:credentials:');
     expect(gradle).not.toMatch(/implementation .*(play-services|com\.google\.android\.gms)/);
+  });
+});
+
+describe("the iPhone plugin", () => {
+  const swift = read("../mobile/ios/App/App/PasswordManagerPlugin.swift");
+  const project = read("../mobile/ios/App/App.xcodeproj/project.pbxproj");
+  const entitlements = read("../mobile/ios/App/App/App.entitlements");
+  const website = new URL(PRODUCTION_SITE_ORIGIN).host;
+
+  it("has the methods the page calls, and is registered and compiled", () => {
+    const found = (pattern: RegExp) => [...swift.matchAll(pattern)].map((match) => match[1]).sort();
+    expect(found(/CAPPluginMethod\(name: "(\w+)"/g)).toEqual(typed);
+    expect(found(/@objc func (\w+)\(_ call: CAPPluginCall\)/g)).toEqual(typed);
+    expect(swift).toContain('public let jsName = "PasswordManager"');
+    expect(read("../mobile/ios/App/App/CicloViewController.swift")).toContain("registerPluginInstance(PasswordManagerPlugin())");
+    expect(project).toMatch(/PasswordManagerPlugin\.swift in Sources \*\/,/);
+  });
+
+  it("answers with the same codes as the Android one", () => {
+    const codes = (source: string) => new Set(source.match(/(?<=")(?:[A-Z]+_)*[A-Z]{4,}(?=")/g));
+    expect([...codes(swift)].sort()).toEqual([...codes(java)].sort());
+    expect(codes(swift).size).toBe(5);
+  });
+
+  it("logs nothing and passes on none of the system's messages", () => {
+    expect(swift).not.toMatch(/\b(print|debugPrint|dump|NSLog|os_log|Logger|CAPLog)\b|localizedDescription/);
+    const rejects = [...swift.matchAll(/call\.reject\(.*$/gm)].map(([call]) => call);
+    expect(rejects.length).toBeGreaterThan(5);
+    // A third argument would hand the error over.
+    for (const call of rejects) expect(call).toMatch(/^call\.reject\("[^"]*", [^,]+\)$/);
+  });
+
+  // iOS keeps passwords by website. Apple follows no redirect, so it has to be
+  // the host that answers, and app and website have to name each other.
+  it("saves under the website, and the website and the app name each other", () => {
+    expect(swift).toContain(`private static let website = "${website}"`);
+    expect(entitlements).toContain(`<string>webcredentials:${website}</string>`);
+    expect(project.match(/CODE_SIGN_ENTITLEMENTS = App\/App\.entitlements;/g)).toHaveLength(2);
+    const bundleIds = new Set([...project.matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([\w.]+);/g)].map((match) => match[1]));
+    expect(bundleIds.size).toBe(1);
+    const association = JSON.parse(read("public/.well-known/apple-app-site-association"));
+    expect(Object.keys(association)).toEqual(["webcredentials"]);
+    expect(association.webcredentials.apps).toHaveLength(1);
+    // An Apple team id: ten capital letters and digits.
+    expect(association.webcredentials.apps[0]).toMatch(/^[A-Z0-9]{10}\.com\.openciclo\.app$/);
+    expect(association.webcredentials.apps[0]).toContain(`.${[...bundleIds][0]}`);
+    expect(read("next.config.ts")).toContain('source: "/.well-known/apple-app-site-association"');
+  });
+
+  it("gives the EAS CLI the same entitlements", () => {
+    expect(read("../mobile/eas/ios/App/App.entitlements")).toBe(entitlements);
+  });
+
+  // From iOS 26.2 on nobody tells the app whether the person kept it.
+  it("never says on an iPhone that the entry was saved", () => {
+    expect(messages.en.managerSavedIos).toMatch(/cannot see whether it was kept/);
+    expect(messages.es.managerSavedIos).toMatch(/no puede ver si se ha guardado/);
   });
 });

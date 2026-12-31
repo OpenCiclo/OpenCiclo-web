@@ -4,7 +4,7 @@
 // the release guard (ios/scripts/verify-build-info.sh) fails when they differ.
 // `--check` changes nothing and exits 1 when the project is out of step (CI).
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const mobileDir = path.resolve(import.meta.dirname, "..");
@@ -33,14 +33,23 @@ if (after === before) {
 }
 
 // The EAS CLI only looks for ios/*.xcodeproj, so apps/mobile/eas keeps a copy of the
-// project file for it (docs/ios.md, "Building in the cloud with EAS"). Keep it identical.
-const easCopy = path.join(mobileDir, "eas/ios/App.xcodeproj/project.pbxproj");
+// project file for it (docs/ios.md, "Building in the cloud with EAS"), and of the
+// entitlements that file names: the CLI reads them to turn the same capabilities on in the
+// Apple account, and says nothing when the file is not there. Keep both identical.
+const entitlements = "App/App.entitlements";
+const copies = [
+  ["App.xcodeproj/project.pbxproj", after],
+  [entitlements, readFileSync(path.join(mobileDir, "ios/App", entitlements), "utf8")],
+];
 const sameText = (a, b) => a.replace(/\r\n/g, "\n") === b.replace(/\r\n/g, "\n");
-if (existsSync(easCopy) && !sameText(readFileSync(easCopy, "utf8"), after)) {
+for (const [file, text] of copies) {
+  const easCopy = path.join(mobileDir, "eas/ios", file);
+  if (existsSync(easCopy) && sameText(readFileSync(easCopy, "utf8"), text)) continue;
   if (process.argv.includes("--check")) {
-    console.error("apps/mobile/eas/ios/App.xcodeproj/project.pbxproj differs from the Xcode project. Run node scripts/sync-ios-version.mjs in apps/mobile.");
+    console.error(`apps/mobile/eas/ios/${file} differs from the Xcode project. Run node scripts/sync-ios-version.mjs in apps/mobile.`);
     process.exit(1);
   }
-  writeFileSync(easCopy, after);
-  console.log("Copied the Xcode project file to apps/mobile/eas for the EAS CLI.");
+  mkdirSync(path.dirname(easCopy), { recursive: true });
+  writeFileSync(easCopy, text);
+  console.log(`Copied ${file} to apps/mobile/eas for the EAS CLI.`);
 }

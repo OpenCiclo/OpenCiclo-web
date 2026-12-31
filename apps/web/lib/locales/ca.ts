@@ -190,8 +190,13 @@ const locale: LocaleModule = {
     managerSave: "Desa al gestor de contrasenyes",
     managerSaveHint:
       "Opcional. El gestor del mòbil la pot copiar al teu compte de Google. Qui entri en aquest compte podria obrir el teu diari.",
+    managerSaveHintIos:
+      "Opcional. El Clauer de l'iCloud la pot copiar, xifrada d'extrem a extrem, als teus altres dispositius Apple. Qui pugui veure les teves contrasenyes desades podria obrir el teu diari.",
     managerSavePasswordHint: "El del teu mòbil. La pot copiar al teu compte de Google.",
+    managerSavePasswordHintIos:
+      "El del teu iPhone. El Clauer de l'iCloud la pot copiar, xifrada d'extrem a extrem, als teus altres dispositius Apple.",
     managerSaved: "Desada al gestor de contrasenyes.",
+    managerSavedIos: "Enviada al gestor de contrasenyes. Ciclo no pot veure si s'ha desat: comprova-ho allà.",
     managerNotSaved: "No s'ha desat al gestor de contrasenyes.",
     managerNone:
       "No hi ha cap gestor de contrasenyes a punt en aquest mòbil. Mira a la configuració que n'hi hagi un de triat i amb el teu compte.",

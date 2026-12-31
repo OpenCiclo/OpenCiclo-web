@@ -191,8 +191,13 @@ const locale: LocaleModule = {
     managerSave: "Salva nel gestore di password",
     managerSaveHint:
       "Facoltativo. Il gestore del tuo telefono può copiarla nel tuo account Google. Chi entra in quell'account potrebbe aprire il tuo diario.",
+    managerSaveHintIos:
+      "Facoltativo. Il portachiavi iCloud può copiarla, con crittografia end-to-end, sugli altri tuoi dispositivi Apple. Chi può vedere le tue password salvate potrebbe aprire il tuo diario.",
     managerSavePasswordHint: "Quello del tuo telefono. Può copiarla nel tuo account Google.",
+    managerSavePasswordHintIos:
+      "Quello del tuo iPhone. Il portachiavi iCloud può copiarla, con crittografia end-to-end, sugli altri tuoi dispositivi Apple.",
     managerSaved: "Salvata nel gestore di password.",
+    managerSavedIos: "Inviata al gestore di password. Ciclo non può vedere se è stata salvata: controlla lì.",
     managerNotSaved: "Non è stata salvata nel gestore di password.",
     managerNone:
       "Nessun gestore di password è pronto su questo telefono. Controlla nelle impostazioni che ce ne sia uno scelto e collegato al tuo account.",

@@ -74,6 +74,7 @@ On the device only (Ciclo never receives these):
 | Offline copy of a hosted diary (Android) | `files/hosted-diary-copy.json`, only while signed in as above | Same AES-GCM blob as the server's | Deleted on sign-out, account deletion, and any sign-in without staying signed in |
 | "Only on this device" diary and phrase (Android) | `files/device-diary.json`, `files/device-phrase.bin` | Diary AES-GCM; phrase sealed by Keystore, optionally behind biometrics or screen lock | Never sent; only the research pool, if turned on, uploads cycle lengths |
 | 12-word phrase, or email and password, in the phone's password manager (Android 14+) | The manager the person uses; it may sync to their own account (Google by default) | The manager's own | Only when the person taps the button or ticks the box. Ciclo never receives that copy and cannot delete it: sign-out and account deletion leave it there |
+| The same, in the iPhone's password manager | The manager the person uses; iCloud Keychain may sync it to their other Apple devices, end-to-end encrypted | The manager's own | Only when the person taps the button or ticks the box. Ciclo never receives that copy, cannot delete it, and is not told whether it was kept |
 | Camera frames (phrase QR scanner) | Memory | Decoded on the device | Never stored or sent |
 | Exports (JSON, CSV) | Where the person saves them | Not encrypted | The app warns about this |
 

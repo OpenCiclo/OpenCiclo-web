@@ -18,6 +18,7 @@
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 		C1C100022F00000000000002 /* CicloViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1C100012F00000000000001 /* CicloViewController.swift */; };
 		C1C100042F00000000000004 /* DeviceVaultPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1C100032F00000000000003 /* DeviceVaultPlugin.swift */; };
+		C1C1000B2F0000000000000B /* PasswordManagerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1C1000A2F0000000000000A /* PasswordManagerPlugin.swift */; };
 		C1C100062F00000000000006 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C1C100052F00000000000005 /* PrivacyInfo.xcprivacy */; };
 		C1C100092F00000000000009 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C1C100082F00000000000008 /* InfoPlist.xcstrings */; };
 /* End PBXBuildFile section */
@@ -36,6 +37,8 @@
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 		C1C100012F00000000000001 /* CicloViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CicloViewController.swift; sourceTree = "<group>"; };
 		C1C100032F00000000000003 /* DeviceVaultPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceVaultPlugin.swift; sourceTree = "<group>"; };
+		C1C1000A2F0000000000000A /* PasswordManagerPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PasswordManagerPlugin.swift; sourceTree = "<group>"; };
+		C1C1000C2F0000000000000C /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		C1C100052F00000000000005 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		C1C100082F00000000000008 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -77,6 +80,8 @@
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				C1C100012F00000000000001 /* CicloViewController.swift */,
 				C1C100032F00000000000003 /* DeviceVaultPlugin.swift */,
+				C1C1000A2F0000000000000A /* PasswordManagerPlugin.swift */,
+				C1C1000C2F0000000000000C /* App.entitlements */,
 				C1C100052F00000000000005 /* PrivacyInfo.xcprivacy */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
@@ -210,6 +215,7 @@
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				C1C100022F00000000000002 /* CicloViewController.swift in Sources */,
 				C1C100042F00000000000004 /* DeviceVaultPlugin.swift in Sources */,
+				C1C1000B2F0000000000000B /* PasswordManagerPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -349,6 +355,7 @@
 			baseConfigurationReference = 958DCC722DB07C7200EA8C5F /* debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -372,6 +379,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
