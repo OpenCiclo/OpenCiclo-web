@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { KeyRound } from "lucide-react";
 
 import { IS_NATIVE_APP } from "@/lib/app-target";
 import { storeBrowserPassword } from "@/lib/client/credentials";
@@ -16,7 +17,7 @@ export function SavePhraseForm({
 }: {
   mnemonic: string;
   t: Messages;
-  /** Next to a main button of the screen's own (sign-up): this one steps back. */
+  /** Next to a main button of the screen's own (sign-up): only a button until it is pressed. */
   quiet?: boolean;
 }) {
   const [askName, setAskName] = useState(false);
@@ -27,6 +28,14 @@ export function SavePhraseForm({
   // The Android WebView has no password store to hand the phrase to: the app
   // offers copying, the share sheet and the QR instead.
   if (IS_NATIVE_APP) return null;
+  if (quiet && !askName) {
+    return (
+      <Button type="button" variant="outline" className="h-auto w-full gap-2 py-2" onClick={() => setAskName(true)}>
+        <KeyRound className="size-4.5 shrink-0" strokeWidth={1.8} aria-hidden />
+        {t.saveInBrowser}
+      </Button>
+    );
+  }
 
   return (
     <form
@@ -57,6 +66,7 @@ export function SavePhraseForm({
             type="text"
             autoComplete="username"
             required
+            autoFocus={quiet}
             value={username}
             onChange={(event) => setUsername(event.target.value)}
           />

@@ -24,11 +24,11 @@ const BROWSER = /navegador|browser|navigateur|przeglądar|nabigatzaile/i;
 describe("withAndroidCopy", () => {
   it("puts the Android wording in place of the web one and keeps the rest", () => {
     const android = withAndroidCopy(messages.en);
-    expect(android.passwordHint).toBe(messages.en.passwordHintAndroid);
-    expect(android.welcomeCta).toBe(messages.en.welcomeCtaAndroid);
+    expect(android.keepLoggedInHint).toBe(messages.en.keepLoggedInHintAndroid);
+    expect(android.signupConsentEncrypted).toBe(messages.en.signupConsentEncryptedAndroid);
     expect(android.disclaimer).toBe(messages.en.disclaimer);
     // The input is left alone.
-    expect(messages.en.passwordHint).not.toBe(messages.en.passwordHintAndroid);
+    expect(messages.en.keepLoggedInHint).not.toBe(messages.en.keepLoggedInHintAndroid);
   });
 
   it.each(Object.keys(all))("%s: the Android wording never says browser", (tag) => {
@@ -53,7 +53,7 @@ describe("withIosCopy", () => {
     expect(ios.updateOpenStore).toBe(messages.en.updateOpenStoreIos);
     expect(ios.appLock).toBe(messages.en.appLockIos);
     // The app wording Android uses still applies.
-    expect(ios.passwordHint).toBe(messages.en.passwordHintAndroid);
+    expect(ios.keepLoggedInHint).toBe(messages.en.keepLoggedInHintAndroid);
     expect(ios.disclaimer).toBe(messages.en.disclaimer);
     // The input is left alone.
     expect(messages.en.appLock).not.toBe(messages.en.appLockIos);

@@ -5,15 +5,12 @@ import type { Messages } from "@/lib/i18n";
 
 // Texts that talk about "the browser" on the web, and their wording for the
 // Android app, where there is no browser to speak of. `messagesFor` swaps them
-// in the Android build, so every screen reads the plain key (`t.passwordHint`)
+// in the Android build, so every screen reads the plain key (`t.keepLoggedInHint`)
 // in both builds. Each Android key sits right after its web key in every
 // language file.
 export const ANDROID_COPY = {
-  createWithEmailHint: "createWithEmailHintAndroid",
-  onboardingBody: "onboardingBodyAndroid",
-  passwordHint: "passwordHintAndroid",
+  signupConsentEncrypted: "signupConsentEncryptedAndroid",
   keepLoggedInHint: "keepLoggedInHintAndroid",
-  welcomeCta: "welcomeCtaAndroid",
 } as const satisfies Partial<Record<keyof Messages, keyof Messages>>;
 
 /** `messages` with the Android wording in place of the web one. */

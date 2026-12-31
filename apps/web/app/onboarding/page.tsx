@@ -1,8 +1,7 @@
 "use client";
 
-import { useCallback, useId, useState } from "react";
+import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
-import { KeyRound, Mail, Smartphone } from "lucide-react";
 
 import { IS_NATIVE_APP } from "@/lib/app-target";
 import { type Wallet } from "@/lib/crypto/wallet";
@@ -22,8 +21,9 @@ import {
   useCiclo,
 } from "@/lib/client/ciclo-context";
 import { maskEmail } from "@/lib/client/kit-store";
-import { gatedSignupMethod, type SignupMethod } from "@/lib/client/signup-consent";
-import { PolicyDialog } from "@/components/policy-dialog";
+import type { SignupMethod } from "@/lib/client/signup-consent";
+import { CodeInput } from "@/components/entry/code-input";
+import { ConsentSheet } from "@/components/entry/consent-sheet";
 import { EntryInput, EntryPassword } from "@/components/entry/entry-field";
 import { EntryOption } from "@/components/entry/entry-option";
 import { EntryPanel, EntryStep } from "@/components/entry/entry-shell";
@@ -32,9 +32,12 @@ import { SaveInManagerOption } from "@/components/password-manager";
 import { PhraseBackup } from "@/components/phrase-backup";
 import { SavePhraseForm } from "@/components/save-phrase-form";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
-// "device": Android only. Same phrase steps as "phrase", but the diary stays on the phone.
-type Method = "choose" | "email" | "phrase" | "device";
+const LINK = "py-1.5 text-sm font-semibold underline underline-offset-[3px] disabled:opacity-50";
+
+// "device": the apps only. Same phrase steps as "phrase", but the diary stays on the phone.
+type Method = "choose" | SignupMethod;
 
 export default function OnboardingPage() {
   const {
@@ -54,17 +57,17 @@ export default function OnboardingPage() {
   // Its account already exists, so it was agreed to when it was created.
   const [chosenMethod, setMethod] = useState<Method | null>(null);
   const method: Method = chosenMethod ?? (pendingSignup ? "email" : "choose");
-  // The sign-up consent. Kept in this page only, so existing users are never asked.
-  const [consented, setConsented] = useState(false);
-  const [policyOpen, setPolicyOpen] = useState(false);
-  const closePolicy = useCallback(() => setPolicyOpen(false), []);
-  const consentHintId = useId();
-  const consentHint = consented ? undefined : consentHintId;
+  // The way just picked, while its consent sheet is up. The yes is not kept, so
+  // people who already have a diary are never asked.
+  const [asking, setAsking] = useState<SignupMethod | null>(null);
+  const closeConsent = useCallback(() => setAsking(null), []);
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [step, setStep] = useState<"show" | "confirm">("show");
   const [chosenEmailPhase, setEmailPhase] = useState<"form" | "code" | null>(null);
   const emailPhase = chosenEmailPhase ?? (pendingSignup ? "code" : "form");
   const [code, setCode] = useState("");
+  // Asked for the code again: only then is there more to say about it.
+  const [resent, setResent] = useState(false);
   const [guess, setGuess] = useState("");
   const [enteredEmail, setEmail] = useState<string | null>(null);
   const email = enteredEmail ?? pendingSignup?.email ?? "";
@@ -80,10 +83,12 @@ export default function OnboardingPage() {
   // The app can also keep the diary on the phone, with no account.
   const tooManySignupsMessage = IS_NATIVE_APP ? `${t.tooManySignups} ${t.tooManySignupsDevice}` : t.tooManySignups;
 
-  // Every way to create a diary goes through the consent gate.
-  function startSignup(next: SignupMethod) {
-    const allowed = gatedSignupMethod(next, consented);
-    if (allowed) setMethod(allowed);
+  // "I agree" on the consent sheet: the only way into the steps that create a diary.
+  function acceptConsent() {
+    if (!asking) return;
+    setAsking(null);
+    setMethod(asking);
+    if (asking !== "email") generate();
   }
 
   function generate() {
@@ -147,6 +152,7 @@ export default function OnboardingPage() {
       const problem = keepInManager && manager ? await manager.save(emailEntry(email, password)) : null;
       setEmailPhase("code");
       setCode("");
+      setResent(false);
       // The account is there either way: the next step says it, and goes on.
       if (problem) setError(managerProblemText(problem, "save", t));
     } catch (cause) {
@@ -195,6 +201,7 @@ export default function OnboardingPage() {
         returnTo(router, "/app");
         return;
       }
+      setResent(true);
       setError(t.codeSent);
     } catch (cause) {
       if (cause instanceof MailNotConfiguredError) setError(t.mailNotConfigured);
@@ -216,6 +223,13 @@ export default function OnboardingPage() {
       setError(null);
       return;
     }
+    // Back to the same words: they may already be saved somewhere.
+    if (wallet && step === "confirm") {
+      setStep("show");
+      setGuess("");
+      setError(null);
+      return;
+    }
     setMethod("choose");
     setWallet(null);
     setEmailPhase("form");
@@ -227,16 +241,16 @@ export default function OnboardingPage() {
   // What this step says at its top.
   const heading =
     method === "choose"
-      ? { key: "choose", title: t.createAccount, body: t.chooseModeIntro }
+      ? { key: "choose", title: t.createAccount }
       : method === "email"
         ? emailPhase === "form"
-          ? { key: "email", title: t.emailAccountTitle, body: t.emailAccountBody }
+          ? { key: "email", title: t.emailAccountTitle }
           : pendingSignup?.confirmed
             ? { key: "open", title: t.pendingSignupTitle }
             : { key: "code", title: t.verifyEmailTitle, body: t.verifyEmailBody.replace("{email}", maskEmail(email)) }
-        : method === "device"
-          ? { key: `device-${step}`, title: t.deviceMode, body: t.deviceModeBody }
-          : { key: `phrase-${step}`, title: t.superPrivateMode, body: t.onboardingBody };
+        : step === "confirm"
+          ? { key: "confirm", title: t.confirmTitle.replace("{n}", String(checkIndex + 1)), body: t.confirmBody }
+          : { key: "words", title: t.onboardingWords, body: method === "device" ? t.deviceModeBody : t.onboardingBody };
 
   return (
     <EntryStep
@@ -249,68 +263,32 @@ export default function OnboardingPage() {
       {method === "device" ? null : <UpdateNotice />}
 
       {method === "choose" ? (
-        <>
-          {/* What is stored and where, and an explicit yes, before any diary exists (all three ways). Not saved anywhere. */}
-          <EntryPanel className="flex flex-col gap-3 text-sm leading-6">
-            <h2 className="text-base font-bold">{t.signupConsentTitle}</h2>
-            <p className="text-muted-foreground">{t.signupConsentHosted}</p>
-            {IS_NATIVE_APP ? <p className="text-muted-foreground">{t.signupConsentDevice}</p> : null}
-            <label className="flex items-start gap-3 py-1 text-[0.9375rem] font-semibold">
-              <input
-                type="checkbox"
-                className="mt-px size-5.5 shrink-0"
-                checked={consented}
-                onChange={(event) => setConsented(event.target.checked)}
-              />
-              <span>{t.signupConsentAgree}</span>
-            </label>
-            {/* Opens over this screen, so the tick survives reading the policy. */}
-            <button
-              type="button"
-              className="self-start py-1 font-semibold underline underline-offset-[3px]"
-              onClick={() => setPolicyOpen(true)}
-            >
-              {t.privacyPolicy}
-            </button>
-            {consented ? null : (
-              <p id={consentHintId} className="text-[0.8125rem] leading-normal text-muted-foreground">
-                {t.signupConsentRequired}
-              </p>
-            )}
-          </EntryPanel>
-          {policyOpen ? <PolicyDialog onClose={closePolicy} /> : null}
-          <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3">
+          <EntryOption
+            method="email"
+            badge={t.recommended}
+            title={t.createWithEmail}
+            hint={t.createWithEmailHint}
+            onClick={() => setAsking("email")}
+          />
+          <EntryOption
+            method="phrase"
+            title={t.superPrivateMode}
+            hint={t.superPrivateHint}
+            onClick={() => setAsking("phrase")}
+          />
+          {IS_NATIVE_APP ? (
             <EntryOption
-              icon={Mail}
-              badge={t.recommended}
-              title={t.createWithEmail}
-              hint={t.createWithEmailHint}
-              primary
-              disabled={!consented}
-              describedBy={consentHint}
-              onClick={() => startSignup("email")}
+              method="device"
+              title={t.deviceMode}
+              hint={t.deviceModeHint}
+              onClick={() => setAsking("device")}
             />
-            <EntryOption
-              icon={KeyRound}
-              title={t.superPrivateMode}
-              hint={t.superPrivateHint}
-              disabled={!consented}
-              describedBy={consentHint}
-              onClick={() => startSignup("phrase")}
-            />
-            {IS_NATIVE_APP ? (
-              <EntryOption
-                icon={Smartphone}
-                title={t.deviceMode}
-                hint={t.deviceModeHint}
-                disabled={!consented}
-                describedBy={consentHint}
-                onClick={() => startSignup("device")}
-              />
-            ) : null}
-          </div>
-        </>
+          ) : null}
+        </div>
       ) : null}
+      {/* What is stored and where, and an explicit yes, before any diary exists. */}
+      {asking ? <ConsentSheet method={asking} onAccept={acceptConsent} onClose={closeConsent} /> : null}
 
       {method === "email" && emailPhase === "form" ? (
         <EntryPanel>
@@ -328,6 +306,7 @@ export default function OnboardingPage() {
             <EntryPassword
               id="ciclo-password"
               label={t.password}
+              hint={t.passwordHint}
               name="new-password"
               autoComplete="new-password"
               required
@@ -345,7 +324,6 @@ export default function OnboardingPage() {
               value={confirm}
               onChange={(event) => setConfirm(event.target.value)}
             />
-            <p className="text-[0.8125rem] leading-normal text-muted-foreground">{t.passwordHint}</p>
             <SaveInManagerOption id="ciclo-manager" checked={keepInManager} onChange={setKeepInManager} t={t} />
             {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
             <Button type="submit" size="lg" disabled={busy}>
@@ -373,25 +351,11 @@ export default function OnboardingPage() {
       {method === "email" && emailPhase === "code" && !pendingSignup?.confirmed ? (
         <EntryPanel>
           <form className="flex flex-col gap-4" onSubmit={(event) => void finishEmailCode(event)}>
-            <EntryInput
-              id="ciclo-email-code"
-              label={t.verifyEmailCode}
-              name="one-time-code"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              autoFocus
-              required
-              minLength={6}
-              maxLength={6}
-              pattern="[0-9]{6}"
-              value={code}
-              onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
-            />
+            <CodeInput id="ciclo-email-code" label={t.verifyEmailCode} value={code} onChange={setCode} />
             {error ? (
               <p
-                className={
-                  error === t.codeSent ? "text-sm text-muted-foreground" : "text-sm text-destructive"
-                }
+                role={error === t.codeSent ? "status" : "alert"}
+                className={cn("text-sm", error === t.codeSent ? "text-muted-foreground" : "text-destructive")}
               >
                 {error}
               </p>
@@ -399,68 +363,55 @@ export default function OnboardingPage() {
             <Button type="submit" size="lg" disabled={busy || code.length !== 6}>
               {t.next}
             </Button>
-            <Button type="button" size="lg" variant="outline" disabled={busy} onClick={() => void resend()}>
-              {t.resendCode}
-            </Button>
-            <p className="text-[0.8125rem] leading-normal text-muted-foreground">{t.codeDelayedSignup}</p>
-            <button
-              type="button"
-              className="self-center py-1 text-sm font-semibold underline underline-offset-[3px]"
-              onClick={() => {
-                setEmailPhase("form");
-                setCode("");
-                setError(null);
-              }}
-            >
-              {t.changeEmail}
-            </button>
+            <div className="flex flex-wrap justify-center gap-x-6 gap-y-1">
+              <button type="button" className={LINK} disabled={busy} onClick={() => void resend()}>
+                {t.resendCode}
+              </button>
+              <button type="button" className={LINK} disabled={busy} onClick={stepBack}>
+                {t.changeEmail}
+              </button>
+            </div>
+            {resent ? <p className="text-[0.8125rem] leading-normal text-muted-foreground">{t.codeDelayedSignup}</p> : null}
           </form>
         </EntryPanel>
       ) : null}
 
-      {method === "phrase" || method === "device" ? (
-        <>
-          {!wallet ? (
-            <Button size="lg" className="w-full" onClick={generate}>
-              {t.createWallet}
+      {wallet && step === "show" ? (
+        <EntryPanel className="flex flex-col gap-4">
+          <PhraseBackup
+            wallet={wallet}
+            kind={method === "device" ? t.deviceMode : t.superPrivateMode}
+            t={t}
+            onSave={saveFile}
+            tiles
+          />
+          <SavePhraseForm key={wallet.mnemonic} mnemonic={wallet.mnemonic} t={t} quiet />
+          <Button type="button" size="lg" onClick={() => setStep("confirm")}>
+            {t.next}
+          </Button>
+        </EntryPanel>
+      ) : null}
+      {wallet && step === "confirm" ? (
+        <EntryPanel>
+          <form className="flex flex-col gap-4" onSubmit={(event) => void finishPhrase(event)}>
+            <EntryInput
+              id="ciclo-word"
+              label={heading.title}
+              hideLabel
+              value={guess}
+              onChange={(event) => setGuess(event.target.value)}
+              autoComplete="off"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              autoFocus
+            />
+            {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+            <Button type="submit" size="lg" disabled={busy}>
+              {t.next}
             </Button>
-          ) : null}
-          {wallet && step === "show" ? (
-            <EntryPanel className="flex flex-col gap-4">
-              <PhraseBackup
-                wallet={wallet}
-                kind={method === "device" ? t.deviceMode : t.superPrivateMode}
-                t={t}
-                onSave={saveFile}
-              />
-              <SavePhraseForm key={wallet.mnemonic} mnemonic={wallet.mnemonic} t={t} quiet />
-              <Button type="button" size="lg" onClick={() => setStep("confirm")}>
-                {t.next}
-              </Button>
-            </EntryPanel>
-          ) : null}
-          {wallet && step === "confirm" ? (
-            <EntryPanel>
-              <form className="flex flex-col gap-4" onSubmit={(event) => void finishPhrase(event)}>
-                <h2 className="font-bold">{t.confirmTitle}</h2>
-                <EntryInput
-                  id="ciclo-word"
-                  label={`${t.confirmWord} ${checkIndex + 1}`}
-                  value={guess}
-                  onChange={(event) => setGuess(event.target.value)}
-                  autoComplete="off"
-                  autoCapitalize="off"
-                  autoCorrect="off"
-                  spellCheck={false}
-                />
-                {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
-                <Button type="submit" size="lg" disabled={busy}>
-                  {t.next}
-                </Button>
-              </form>
-            </EntryPanel>
-          ) : null}
-        </>
+          </form>
+        </EntryPanel>
       ) : null}
       {saveFileDialog}
     </EntryStep>

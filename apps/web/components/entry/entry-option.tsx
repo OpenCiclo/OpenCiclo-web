@@ -4,65 +4,50 @@
 "use client";
 
 import { useId } from "react";
-import { ChevronRight, type LucideIcon } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 import { EntryPanel } from "@/components/entry/entry-shell";
-import { cn } from "@/lib/utils";
+import { OptionPicture } from "@/components/entry/option-picture";
+import type { SignupMethod } from "@/lib/client/signup-consent";
 
 /**
- * One way to start: a card that is a button all over. The title and the hint stay
- * outside the button, so they can be read, by eye and by screen readers, before
- * the consent makes it work; the button is named by the title.
+ * One way to start: a card that is a button all over, with a picture, a title
+ * and a few words. The button is named by the title alone, and described by the rest.
  */
 export function EntryOption({
-  icon: Icon,
+  method,
   title,
   hint,
   badge,
-  primary = false,
-  disabled,
-  describedBy,
   onClick,
 }: {
-  icon: LucideIcon;
+  method: SignupMethod;
   title: string;
   hint: string;
   badge?: string;
-  primary?: boolean;
-  disabled: boolean;
-  /** What else describes the button: why it does not work yet. */
-  describedBy?: string;
   onClick: () => void;
 }) {
   const titleId = useId();
-  const dim = cn("transition-opacity", disabled && "opacity-45");
+  const hintId = useId();
   return (
-    <EntryPanel className={cn("relative flex items-start gap-3.5 p-4.5 transition-transform", !disabled && "active:scale-[0.985]")}>
-      <span
-        aria-hidden
-        className={cn(
-          "flex size-10 shrink-0 items-center justify-center rounded-full border",
-          primary ? "border-transparent bg-primary text-primary-foreground" : "border-input",
-          dim,
-        )}
-      >
-        <Icon className="size-5" strokeWidth={1.7} />
-      </span>
+    <EntryPanel className="relative flex min-h-26 items-center gap-4 py-4 pr-3 pl-4 transition-transform active:scale-[0.985]">
+      <OptionPicture method={method} />
       <div className="min-w-0 flex-1">
-        {badge ? <p className="text-xs font-bold text-primary">{badge}</p> : null}
+        {badge ? <p className="text-xs font-bold text-(--ring)">{badge}</p> : null}
         <h2 id={titleId} className="text-[1.0625rem] font-bold leading-snug">
           {title}
         </h2>
-        <p className="mt-1 text-sm leading-normal text-muted-foreground">{hint}</p>
+        <p id={hintId} className="mt-0.5 text-sm leading-snug text-muted-foreground">
+          {hint}
+        </p>
       </div>
-      <ChevronRight aria-hidden className={cn("size-5 shrink-0 self-center text-muted-foreground", dim)} />
+      <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
       <button
         type="button"
         aria-labelledby={titleId}
-        aria-describedby={describedBy}
-        disabled={disabled}
+        aria-describedby={hintId}
         onClick={onClick}
-        className="absolute inset-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring enabled:hover:bg-(--glass)/30"
+        className="absolute inset-0 rounded-2xl hover:bg-(--glass)/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
     </EntryPanel>
   );

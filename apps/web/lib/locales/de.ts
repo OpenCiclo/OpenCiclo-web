@@ -17,28 +17,31 @@ const locale: LocaleModule = {
     haveAccount: "Ich habe schon ein Konto",
     recommended: "Empfohlen",
     createWithEmail: "E-Mail und Passwort",
-    createWithEmailHint:
-      "Melde dich auf jedem Gerät mit derselben E-Mail und demselben Passwort an. Beim Erstellen des Kontos bestätigst du dein Postfach mit einem Code. Dein Tagebuch wird im Browser verschlüsselt; wir können es nicht lesen und dein Passwort nicht zurücksetzen.",
-    createWithEmailHintAndroid:
-      "Melde dich auf jedem Gerät mit derselben E-Mail und demselben Passwort an. Beim Erstellen des Kontos bestätigst du dein Postfach mit einem Code. Dein Tagebuch wird auf diesem Handy verschlüsselt; wir können es nicht lesen und dein Passwort nicht zurücksetzen.",
+    createWithEmailHint: "Auf allen deinen Geräten.",
     superPrivateMode: "Superprivater Modus",
-    superPrivateHint:
-      "Keine E-Mail. Du bewahrst 12 Wörter auf. Maximale Privatsphäre. Wenn du sie verlierst, gibt es keine Wiederherstellung – exportiere eine Sicherung.",
-    chooseModeIntro:
-      "Wähle, wie du dich anmelden möchtest. In beiden Fällen werden deine Daten hier verschlüsselt, bevor sie gespeichert werden. Ciclo kann dein Passwort und deine Phrase nicht wiederherstellen.",
-    privacyBanner:
-      "Deine Daten werden auf diesem Gerät verschlüsselt. Ciclo kann dein Passwort und deine Phrase nicht zurücksetzen. Wenn du sie verlierst, hilft nur ein vorheriger Export. So kann niemand – auch wir nicht – dein Tagebuch auf dem Server lesen.",
+    superPrivateHint: "Ohne E-Mail, mit 12 Wörtern.",
     signupConsentTitle: "Bevor du anfängst",
-    signupConsentHosted:
-      "Dein Tagebuch kann Gesundheitsdaten und Daten zu deinem Sexualleben enthalten: Perioden, Symptome, psychische Gesundheit, sexuelle Aktivität, Schwangerschafts- und Ovulationstests, Datumsangaben zu einer Schwangerschaft, Temperatur, Antibabypille und andere Medikamente sowie Notizen. Ciclo verschlüsselt es auf diesem Gerät, bevor es gespeichert wird. In der Ciclo-Cloud speichert unser Server nur die verschlüsselte Kopie und kann sie nicht lesen. Mit E-Mail speichert er außerdem einen codierten Fingerabdruck deiner Adresse, nie die Adresse selbst.",
-    signupConsentDevice: "Mit „Nur auf diesem Gerät“ verlässt das Tagebuch dieses Handy nie.",
-    signupConsentAgree:
-      "Ich bin einverstanden, dass Ciclo meine Gesundheitsdaten so speichert und verarbeitet, wie es hier und in der Datenschutzerklärung beschrieben ist.",
-    signupConsentRequired: "Setze das Häkchen, um auszuwählen, wie du dein Tagebuch erstellst.",
+    signupConsentData: "Du speicherst Daten zu Gesundheit und Sexualleben.",
+    signupConsentShow: "Welche?",
+    signupConsentHide: "Ausblenden",
+    signupConsentKinds:
+      "Perioden · Symptome · Psychische Gesundheit · Sexuelle Aktivität · Schwangerschaftstests · Ovulationstests · Schwangerschaftsdaten · Temperatur · Pille und Medikamente · Notizen",
+    signupConsentEncrypted: "Sie werden in deinem Browser verschlüsselt. Ciclo kann sie nicht lesen.",
+    signupConsentEncryptedAndroid: "Sie werden auf diesem Handy verschlüsselt. Ciclo kann sie nicht lesen.",
+    signupConsentHost: "Die Ciclo-Cloud speichert nur die verschlüsselte Kopie.",
+    signupConsentEmailPrint: "Mit E-Mail auch einen codierten Fingerabdruck deiner Adresse, nie die Adresse selbst.",
+    signupConsentDevice: "Sie werden auf diesem Handy verschlüsselt und verlassen es nicht.",
+    signupConsentLosePassword: "Vergisst du das Passwort, ist das Tagebuch verloren.",
+    signupConsentLosePhrase: "Verlierst du die 12 Wörter, ist das Tagebuch verloren.",
+    signupConsentLosePhone: "Verlierst du das Handy, ist das Tagebuch verloren.",
+    signupConsentAgree: "Mit deiner Zustimmung darf Ciclo diese Gesundheitsdaten gemäß der {policy} verarbeiten.",
+    signupConsentPolicy: "Datenschutzerklärung",
+    signupConsentAccept: "Ich stimme zu",
     noResetHint:
       "Wenn du dein Passwort oder deine Phrase vergisst, ist das Tagebuch in der Cloud verloren. Das ist Absicht: So bleibt deine Privatsphäre geschützt. Exportiere JSON/CSV, solange du kannst.",
-    emailLoginHint:
-      "Beim ersten Mal bestätigst du dein Postfach mit einem Code. Danach meldest du dich mit E-Mail und Passwort an, ohne dein Postfach zu öffnen.",
+    forgotPassword: "Passwort vergessen",
+    forgotPasswordBody:
+      "Ciclo kann es weder ändern noch dein Tagebuch öffnen. Wenn du auf einem anderen Gerät noch angemeldet bist, exportiere dort eine Kopie.",
     language: "Sprache",
     next: "Weiter",
     back: "Zurück",
@@ -136,16 +139,11 @@ const locale: LocaleModule = {
     moonPhaseWaningCrescent: "Abnehmende Sichel",
     moonPhaseLabel: "{phase}, zu {percent} % beleuchtet",
     onboardingTitle: "Deine 12-Wort-Phrase",
-    onboardingBody:
-      "Diese 12 Wörter sind der Schlüssel zu deinem Tagebuch. Speichere sie im Browser oder an einem sicheren Ort. Ciclo kann sie nicht wiederherstellen.",
-    onboardingBodyAndroid:
-      "Diese 12 Wörter sind der Schlüssel zu deinem Tagebuch. Schreib sie auf oder bewahre sie an einem sicheren Ort auf. Ciclo kann sie nicht wiederherstellen.",
+    onboardingWords: "Deine 12 Wörter",
+    onboardingBody: "Sie öffnen dein Tagebuch. Ciclo kann sie nicht wiederherstellen.",
     emailAccountTitle: "E-Mail und Passwort",
-    emailAccountBody:
-      "Wähle eine E-Mail-Adresse und ein Passwort (mind. 8 Zeichen). Wir schicken einmal einen 6-stelligen Code an dieses Postfach, um zu prüfen, dass es dir gehört. Es ist kein Link zum Zurücksetzen. Ciclo verschlüsselt das Tagebuch hier. Dein Passwort verlässt das Gerät nie im Klartext.",
     verifyEmailTitle: "Bestätige deine E-Mail",
-    verifyEmailBody:
-      "Wir haben einen 6-stelligen Code an {email} geschickt. Öffne die E-Mail einmal, um zu zeigen, dass das Postfach dir gehört. Der Code setzt das Passwort nicht zurück und öffnet nicht das Tagebuch.",
+    verifyEmailBody: "Gib den Code ein, den wir an {email} geschickt haben.",
     verifyEmailCode: "6-stelliger Code",
     resendCode: "Code erneut senden",
     changeEmail: "E-Mail ändern",
@@ -165,24 +163,19 @@ const locale: LocaleModule = {
     copy: "Kopieren",
     download: "Herunterladen",
     copied: "Kopiert",
-    confirmTitle: "Bestätige, dass du sie gespeichert hast",
-    confirmWord: "Wort",
+    confirmTitle: "Gib Wort {n} ein",
+    confirmBody: "So prüfen wir, ob du sie gespeichert hast.",
     unlockTitle: "Anmelden",
-    unlockBody: "E-Mail und Passwort oder deine 12-Wort-Phrase, wenn du den superprivaten Modus gewählt hast.",
     phrase: "12-Wort-Phrase",
     unlock: "Anmelden",
     password: "Passwort",
     confirmPassword: "Passwort bestätigen",
-    passwordHint: "Mindestens 8 Zeichen. Dein Browser kann es wie jedes andere Passwort speichern.",
-    passwordHintAndroid:
-      "Mindestens 8 Zeichen. Dein Passwortmanager kann es wie jedes andere Passwort speichern.",
+    passwordHint: "Mindestens 8 Zeichen.",
     showPassword: "Passwort anzeigen",
     hidePassword: "Passwort verbergen",
     keepLoggedIn: "Angemeldet bleiben",
-    keepLoggedInHint:
-      "Dieser Browser bleibt entsperrt, bis du dich abmeldest. Wer Zugriff auf dieses Browserprofil hat, kann das Tagebuch öffnen.",
-    keepLoggedInHintAndroid:
-      "Auf diesem Handy bleibt das Tagebuch offen, bis du dich abmeldest. Wer dieses Handy entsperrt benutzt, kann es öffnen.",
+    keepLoggedInHint: "Wer diesen Browser benutzt, kann das Tagebuch öffnen.",
+    keepLoggedInHintAndroid: "Wer dieses Handy benutzt, kann das Tagebuch öffnen.",
     saveInBrowser: "Im Browser speichern",
     savedInBrowser: "Dein Browser fragt vielleicht, ob er das speichern soll. Wenn ein Hinweis erscheint, bestätige ihn.",
     savePhraseInBrowserHint:
@@ -217,6 +210,7 @@ const locale: LocaleModule = {
     backupPhraseHint: "Für den superprivaten Modus oder eine manuelle Sicherung. Nicht nötig, wenn du E-Mail und Passwort nutzt.",
     backupQrHint:
       "Dieser QR-Code ist dieselbe 12-Wort-Phrase. Öffne auf einem anderen Gerät Anmelden → Superprivater Modus → QR-Code scannen, um dich ohne Abtippen anzumelden. Zeig ihn nicht auf einem geteilten Bildschirm: Ein Foto öffnet das Konto.",
+    backupQrWarning: "Wer ihn fotografiert, kann dein Tagebuch öffnen.",
     backupQrLabel: "QR-Code deiner 12-Wort-Phrase",
     scanBackupQr: "QR-Code scannen",
     scanningQr: "Richte die Kamera auf den QR-Code der Phrase …",
@@ -326,8 +320,6 @@ const locale: LocaleModule = {
     noAccountForPhrase: "Kein Konto nutzt diese Phrase. Prüf die 12 Wörter oder erstelle ein neues Konto.",
     vaultUnreadable: "Das für dieses Konto gespeicherte Tagebuch ließ sich nicht öffnen. Auf dem Server wurde nichts geändert.",
     wordMismatch: "Dieses Wort stimmt nicht.",
-    welcomeCta: "Starte im Browser. Deine Daten werden verschlüsselt, bevor sie das Gerät verlassen.",
-    welcomeCtaAndroid: "Starte hier. Deine Daten werden verschlüsselt, bevor sie dieses Handy verlassen.",
     restoreFailedTitle: "Wir konnten dein Tagebuch nicht öffnen",
     restoreFailedBody:
       "Vielleicht liegt es an der Verbindung oder an unserem Server. Deine Anmeldung ist weiterhin auf diesem Gerät gespeichert, und deine Daten wurden nicht verändert.",
@@ -369,10 +361,8 @@ const locale: LocaleModule = {
     restoreNoAccountBody:
       "Auf diesem Gerät ist eine Phrase gespeichert, zu der es kein Konto mehr gibt – vielleicht, weil du es auf einem anderen Gerät gelöscht hast. Melde dich mit einer anderen Phrase an oder erstelle ein neues Konto.",
     deviceMode: "Nur auf diesem Gerät",
-    deviceModeHint:
-      "Kein Konto, kein Server. Das Tagebuch wird verschlüsselt auf diesem Handy gespeichert und verlässt es nie. Du bewahrst 12 Wörter auf, falls die App es nicht selbst öffnen kann. Wenn du das Handy verlierst, rettet es nur ein Export.",
-    deviceModeBody:
-      "Diese 12 Wörter öffnen dein Tagebuch, wenn die App es nicht selbst kann. Ciclo speichert sie verschlüsselt auf diesem Handy, aber schreib sie dir an einem sicheren Ort auf.",
+    deviceModeHint: "Das Tagebuch verlässt dieses Handy nicht.",
+    deviceModeBody: "Sie öffnen dein Tagebuch, wenn die App es nicht selbst kann.",
     deviceStorageHint:
       "Dein Tagebuch ist nur auf diesem Handy, verschlüsselt. Es gibt keine Kopie auf einem Server. Wenn du das Handy verlierst oder die App deinstallierst, ist es weg, außer du hast einen Export. Exportiere ab und zu.",
     storageTitle: "Wo dein Tagebuch gespeichert ist",
@@ -444,7 +434,6 @@ const locale: LocaleModule = {
     installAndroidFirefox: "Öffne in Firefox das Menü und wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“.",
     installAndroidEdge: "Öffne in Edge das Menü und wähle „Zum Startbildschirm hinzufügen“ oder „App installieren“.",
     installAndroidOther: "Öffne das Browsermenü und suche nach „Zum Startbildschirm hinzufügen“ oder „App installieren“.",
-    createWallet: "Phrase erzeugen",
     calendar: "Kalender",
     patterns: "Muster",
     learn: "Wissen",

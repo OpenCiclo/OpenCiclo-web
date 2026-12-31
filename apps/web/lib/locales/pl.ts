@@ -17,28 +17,31 @@ const locale: LocaleModule = {
     haveAccount: "Mam już konto",
     recommended: "Polecane",
     createWithEmail: "E-mail i hasło",
-    createWithEmailHint:
-      "Logujesz się na każdym urządzeniu tym samym e-mailem i hasłem. Przy zakładaniu konta potwierdzasz skrzynkę kodem. Dziennik jest szyfrowany w przeglądarce; nie możemy go przeczytać ani zresetować twojego hasła.",
-    createWithEmailHintAndroid:
-      "Logujesz się na każdym urządzeniu tym samym e-mailem i hasłem. Przy zakładaniu konta potwierdzasz skrzynkę kodem. Dziennik jest szyfrowany na tym telefonie; nie możemy go przeczytać ani zresetować twojego hasła.",
+    createWithEmailHint: "Na wszystkich twoich urządzeniach.",
     superPrivateMode: "Tryb superprywatny",
-    superPrivateHint:
-      "Bez e-maila. Przechowujesz 12 słów. Maksymalna prywatność. Jeśli je zgubisz, nie ma odzyskiwania — wyeksportuj kopię zapasową.",
-    chooseModeIntro:
-      "Wybierz, jak chcesz się logować. W obu przypadkach daty są szyfrowane tutaj, zanim zostaną zapisane. Ciclo nie może odzyskać twojego hasła ani frazy.",
-    privacyBanner:
-      "Twoje daty są szyfrowane na tym urządzeniu. Ciclo nie może zresetować twojego hasła ani frazy. Jeśli je zgubisz, uratuje cię tylko wcześniejszy eksport. Dzięki temu nikt — nawet my — nie może przeczytać twojego dziennika na serwerze.",
+    superPrivateHint: "Bez e-maila, z 12 słowami.",
     signupConsentTitle: "Zanim zaczniesz",
-    signupConsentHosted:
-      "Twój dziennik może zawierać dane o zdrowiu i życiu seksualnym: miesiączki, objawy, zdrowie psychiczne, aktywność seksualną, testy ciążowe i owulacyjne, daty ciąży, temperaturę, tabletki antykoncepcyjne i inne leki oraz notatki. Ciclo szyfruje go na tym urządzeniu przed zapisaniem. W chmurze Ciclo nasz serwer przechowuje tylko zaszyfrowaną kopię i nie może jej odczytać. Przy logowaniu e-mailem przechowuje też zakodowany odcisk twojego adresu, nigdy sam adres.",
-    signupConsentDevice: "Przy opcji „Tylko na tym urządzeniu” dziennik nigdy nie opuszcza tego telefonu.",
-    signupConsentAgree:
-      "Zgadzam się, aby Ciclo przechowywało i przetwarzało moje dane o zdrowiu w sposób opisany tutaj i w polityce prywatności.",
-    signupConsentRequired: "Zaznacz pole, aby wybrać, jak utworzyć dziennik.",
+    signupConsentData: "Zapisujesz dane o zdrowiu i życiu seksualnym.",
+    signupConsentShow: "Zobacz jakie",
+    signupConsentHide: "Ukryj",
+    signupConsentKinds:
+      "Miesiączki · Objawy · Zdrowie psychiczne · Aktywność seksualna · Testy ciążowe · Testy owulacyjne · Daty ciąży · Temperatura · Tabletki antykoncepcyjne i leki · Notatki",
+    signupConsentEncrypted: "Są szyfrowane w twojej przeglądarce. Ciclo nie może ich odczytać.",
+    signupConsentEncryptedAndroid: "Są szyfrowane na tym telefonie. Ciclo nie może ich odczytać.",
+    signupConsentHost: "Chmura Ciclo przechowuje tylko zaszyfrowaną kopię.",
+    signupConsentEmailPrint: "Przy logowaniu e-mailem także zakodowany odcisk twojego adresu, nigdy sam adres.",
+    signupConsentDevice: "Są szyfrowane na tym telefonie i nigdy go nie opuszczają.",
+    signupConsentLosePassword: "Jeśli zapomnisz hasła, stracisz dziennik.",
+    signupConsentLosePhrase: "Jeśli zgubisz 12 słów, stracisz dziennik.",
+    signupConsentLosePhone: "Jeśli zgubisz telefon, stracisz dziennik.",
+    signupConsentAgree: "Wyrażając zgodę, pozwalasz Ciclo przetwarzać te dane o zdrowiu zgodnie z {policy}.",
+    signupConsentPolicy: "polityką prywatności",
+    signupConsentAccept: "Zgadzam się",
     noResetHint:
       "Jeśli zapomnisz hasła lub frazy, dziennik w chmurze przepadnie. To celowe: chroni twoją prywatność. Eksportuj JSON/CSV, póki możesz.",
-    emailLoginHint:
-      "Za pierwszym razem, przy zakładaniu konta, potwierdzasz skrzynkę kodem. Potem logujesz się e-mailem i hasłem, bez otwierania poczty.",
+    forgotPassword: "Nie pamiętam hasła",
+    forgotPasswordBody:
+      "Ciclo nie może go zmienić ani otworzyć twojego dziennika. Jeśli na innym urządzeniu nadal trwa twoja sesja, wyeksportuj tam kopię.",
     language: "Język",
     next: "Dalej",
     back: "Wstecz",
@@ -136,16 +139,11 @@ const locale: LocaleModule = {
     moonPhaseWaningCrescent: "Sierp ubywający",
     moonPhaseLabel: "{phase}, oświetlenie {percent}%",
     onboardingTitle: "Twoja fraza z 12 słów",
-    onboardingBody:
-      "Te 12 słów to klucz do twojego dziennika. Zapisz je w przeglądarce lub w bezpiecznym miejscu. Ciclo nie może ich odzyskać.",
-    onboardingBodyAndroid:
-      "Te 12 słów to klucz do twojego dziennika. Zapisz je lub przechowuj w bezpiecznym miejscu. Ciclo nie może ich odzyskać.",
+    onboardingWords: "Twoje 12 słów",
+    onboardingBody: "Otwierają twój dziennik. Ciclo nie może ich odzyskać.",
     emailAccountTitle: "E-mail i hasło",
-    emailAccountBody:
-      "Wybierz e-mail i hasło (min. 8 znaków). Raz wyślemy na tę skrzynkę 6-cyfrowy kod, by potwierdzić, że należy do ciebie. To nie jest link do resetu. Ciclo szyfruje dziennik tutaj. Twoje hasło nigdy nie opuszcza urządzenia w postaci jawnej.",
     verifyEmailTitle: "Potwierdź e-mail",
-    verifyEmailBody:
-      "Wysłałyśmy 6-cyfrowy kod na adres {email}. Wpisz go raz, by potwierdzić, że skrzynka należy do ciebie. Kod nie resetuje hasła ani nie otwiera dziennika.",
+    verifyEmailBody: "Wpisz kod wysłany na adres {email}.",
     verifyEmailCode: "6-cyfrowy kod",
     resendCode: "Wyślij kod ponownie",
     changeEmail: "Zmień e-mail",
@@ -165,23 +163,19 @@ const locale: LocaleModule = {
     copy: "Kopiuj",
     download: "Pobierz",
     copied: "Skopiowano",
-    confirmTitle: "Potwierdź, że fraza jest zapisana",
-    confirmWord: "Słowo",
+    confirmTitle: "Wpisz słowo {n}",
+    confirmBody: "Aby sprawdzić, czy są zapisane.",
     unlockTitle: "Zaloguj się",
-    unlockBody: "E-mail i hasło albo twoja fraza z 12 słów, jeśli korzystasz z trybu superprywatnego.",
     phrase: "Fraza z 12 słów",
     unlock: "Zaloguj się",
     password: "Hasło",
     confirmPassword: "Potwierdź hasło",
-    passwordHint: "Co najmniej 8 znaków. Przeglądarka może je zapisać jak każde inne hasło.",
-    passwordHintAndroid: "Co najmniej 8 znaków. Menedżer haseł może je zapisać jak każde inne hasło.",
+    passwordHint: "Co najmniej 8 znaków.",
     showPassword: "Pokaż hasło",
     hidePassword: "Ukryj hasło",
     keepLoggedIn: "Nie wylogowuj mnie",
-    keepLoggedInHint:
-      "W tej przeglądarce dziennik pozostaje otwarty, dopóki się nie wylogujesz. Każdy, kto ma dostęp do tego profilu przeglądarki, może go otworzyć.",
-    keepLoggedInHintAndroid:
-      "Na tym telefonie dziennik pozostaje otwarty, dopóki się nie wylogujesz. Każdy, kto używa tego telefonu odblokowanego, może go otworzyć.",
+    keepLoggedInHint: "Każdy, kto używa tej przeglądarki, będzie mógł otworzyć dziennik.",
+    keepLoggedInHintAndroid: "Każdy, kto używa tego telefonu, będzie mógł otworzyć dziennik.",
     saveInBrowser: "Zapisz w przeglądarce",
     savedInBrowser: "Przeglądarka może zaproponować zapisanie. Jeśli zobaczysz komunikat, zaakceptuj go.",
     savePhraseInBrowserHint:
@@ -215,6 +209,7 @@ const locale: LocaleModule = {
     backupPhraseHint: "Do trybu superprywatnego lub ręcznej kopii zapasowej. Niepotrzebne, jeśli używasz e-maila i hasła.",
     backupQrHint:
       "Ten kod QR to ta sama fraza z 12 słów. Na innym urządzeniu wybierz Zaloguj się → Tryb superprywatny → Zeskanuj QR, aby zalogować się bez wpisywania. Nie pokazuj go na wspólnym ekranie: zdjęcie otwiera konto.",
+    backupQrWarning: "Każdy, kto zrobi mu zdjęcie, będzie mógł otworzyć twój dziennik.",
     backupQrLabel: "Kod QR twojej frazy zapasowej",
     scanBackupQr: "Zeskanuj QR",
     scanningQr: "Skieruj aparat na kod QR frazy…",
@@ -322,8 +317,6 @@ const locale: LocaleModule = {
     noAccountForPhrase: "Żadne konto nie używa tej frazy. Sprawdź 12 słów lub utwórz nowe konto.",
     vaultUnreadable: "Nie udało się otworzyć dziennika zapisanego dla tego konta. Na serwerze nic się nie zmieniło.",
     wordMismatch: "To słowo się nie zgadza.",
-    welcomeCta: "Zacznij w przeglądarce. Daty są szyfrowane, zanim opuszczą urządzenie.",
-    welcomeCtaAndroid: "Zacznij tutaj. Daty są szyfrowane, zanim opuszczą ten telefon.",
     restoreFailedTitle: "Nie udało nam się otworzyć twojego dziennika",
     restoreFailedBody:
       "Może to być kwestia połączenia lub naszego serwera. Twoje logowanie jest nadal zapisane na tym urządzeniu, a dane pozostały nienaruszone.",
@@ -365,10 +358,8 @@ const locale: LocaleModule = {
     restoreNoAccountBody:
       "To urządzenie przechowuje frazę, która nie ma już konta — może zostało usunięte na innym urządzeniu. Zaloguj się inną frazą lub utwórz nowe konto.",
     deviceMode: "Tylko na tym urządzeniu",
-    deviceModeHint:
-      "Bez konta i bez serwera. Dziennik jest zapisany w postaci zaszyfrowanej na tym telefonie i nigdy go nie opuszcza. Przechowujesz 12 słów na wypadek, gdyby aplikacja nie mogła go otworzyć sama. Jeśli zgubisz telefon, uratuje go tylko eksport.",
-    deviceModeBody:
-      "Te 12 słów otwiera twój dziennik, jeśli aplikacja nie może zrobić tego sama. Ciclo przechowuje je zaszyfrowane na tym telefonie, ale zapisz je w bezpiecznym miejscu.",
+    deviceModeHint: "Dziennik nie opuszcza tego telefonu.",
+    deviceModeBody: "Otwierają twój dziennik, jeśli aplikacja nie może zrobić tego sama.",
     deviceStorageHint:
       "Twój dziennik jest tylko na tym telefonie, zaszyfrowany. Nie ma kopii na żadnym serwerze. Jeśli zgubisz telefon lub odinstalujesz aplikację, przepadnie, chyba że masz eksport. Rób eksport od czasu do czasu.",
     storageTitle: "Gdzie jest przechowywany twój dziennik",
@@ -440,7 +431,6 @@ const locale: LocaleModule = {
     installAndroidFirefox: "W Firefoksie otwórz menu i wybierz Zainstaluj lub Dodaj do ekranu głównego.",
     installAndroidEdge: "W Edge otwórz menu i wybierz Dodaj do ekranu głównego lub Zainstaluj aplikację.",
     installAndroidOther: "Otwórz menu przeglądarki i poszukaj opcji Dodaj do ekranu głównego lub Zainstaluj aplikację.",
-    createWallet: "Wygeneruj frazę",
     calendar: "Kalendarz",
     patterns: "Wzorce",
     learn: "Wiedza",

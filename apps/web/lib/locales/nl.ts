@@ -17,28 +17,31 @@ const locale: LocaleModule = {
     haveAccount: "Ik heb al een account",
     recommended: "Aanbevolen",
     createWithEmail: "E-mail en wachtwoord",
-    createWithEmailHint:
-      "Log op elk apparaat in met hetzelfde e-mailadres en wachtwoord. Bij het aanmaken bevestig je je mailbox met een code. Je dagboek wordt in je browser versleuteld; wij kunnen het niet lezen en je wachtwoord niet resetten.",
-    createWithEmailHintAndroid:
-      "Log op elk apparaat in met hetzelfde e-mailadres en wachtwoord. Bij het aanmaken bevestig je je mailbox met een code. Je dagboek wordt op deze telefoon versleuteld; wij kunnen het niet lezen en je wachtwoord niet resetten.",
+    createWithEmailHint: "Op al je apparaten.",
     superPrivateMode: "Superprivémodus",
-    superPrivateHint:
-      "Geen e-mail. Je bewaart 12 woorden. Maximale privacy. Ben je ze kwijt, dan is herstel niet mogelijk – exporteer een back-up.",
-    chooseModeIntro:
-      "Kies hoe je wilt inloggen. In beide gevallen worden je datums hier versleuteld voordat ze worden opgeslagen. Ciclo kan je wachtwoord of herstelzin niet terughalen.",
-    privacyBanner:
-      "Je datums worden op dit apparaat versleuteld. Ciclo kan je wachtwoord of herstelzin niet resetten. Ben je ze kwijt, dan red je het alleen met een eerdere export. Zo kan niemand – ook wij niet – je dagboek op de server lezen.",
+    superPrivateHint: "Zonder e-mail, met 12 woorden.",
     signupConsentTitle: "Voordat je begint",
-    signupConsentHosted:
-      "Je dagboek kan gezondheidsgegevens en gegevens over je seksleven bevatten: menstruaties, symptomen, mentale gezondheid, seksuele activiteit, zwangerschaps- en ovulatietests, datums van een zwangerschap, temperatuur, de anticonceptiepil en andere medicijnen, en notities. Ciclo versleutelt het op dit apparaat voordat het wordt opgeslagen. In de Ciclo-cloud bewaart onze server alleen de versleutelde kopie en kan die niet lezen. Met e-mail bewaart hij ook een gecodeerde vingerafdruk van je adres, nooit het adres zelf.",
-    signupConsentDevice: "Met “Alleen op dit apparaat” verlaat het dagboek deze telefoon nooit.",
-    signupConsentAgree:
-      "Ik ga ermee akkoord dat Ciclo mijn gezondheidsgegevens opslaat en verwerkt zoals hier en in het privacybeleid staat.",
-    signupConsentRequired: "Vink het vakje aan om te kiezen hoe je je dagboek maakt.",
+    signupConsentData: "Je bewaart gegevens over je gezondheid en seksleven.",
+    signupConsentShow: "Bekijk welke",
+    signupConsentHide: "Verbergen",
+    signupConsentKinds:
+      "Menstruaties · Symptomen · Mentale gezondheid · Seksuele activiteit · Zwangerschapstests · Ovulatietests · Zwangerschapsdatums · Temperatuur · Pil en medicijnen · Notities",
+    signupConsentEncrypted: "Ze worden in je browser versleuteld. Ciclo kan ze niet lezen.",
+    signupConsentEncryptedAndroid: "Ze worden op deze telefoon versleuteld. Ciclo kan ze niet lezen.",
+    signupConsentHost: "De Ciclo-cloud bewaart alleen de versleutelde kopie.",
+    signupConsentEmailPrint: "Met e-mail ook een gecodeerde vingerafdruk van je adres, nooit het adres zelf.",
+    signupConsentDevice: "Ze worden op deze telefoon versleuteld en verlaten hem niet.",
+    signupConsentLosePassword: "Vergeet je het wachtwoord, dan ben je het dagboek kwijt.",
+    signupConsentLosePhrase: "Raak je de 12 woorden kwijt, dan ben je het dagboek kwijt.",
+    signupConsentLosePhone: "Raak je de telefoon kwijt, dan ben je het dagboek kwijt.",
+    signupConsentAgree: "Als je akkoord gaat, mag Ciclo deze gezondheidsgegevens verwerken volgens het {policy}.",
+    signupConsentPolicy: "privacybeleid",
+    signupConsentAccept: "Akkoord",
     noResetHint:
       "Vergeet je je wachtwoord of herstelzin, dan is het online dagboek weg. Dat is met opzet: zo blijft je privacy beschermd. Exporteer JSON/CSV zolang het kan.",
-    emailLoginHint:
-      "De eerste keer bevestig je je mailbox met een code. Daarna log je in met e-mail en wachtwoord, zonder je mail te openen.",
+    forgotPassword: "Wachtwoord vergeten",
+    forgotPasswordBody:
+      "Ciclo kan het niet wijzigen en je dagboek niet openen. Ben je op een ander apparaat nog ingelogd, exporteer daar dan een kopie.",
     language: "Taal",
     next: "Doorgaan",
     back: "Terug",
@@ -136,16 +139,11 @@ const locale: LocaleModule = {
     moonPhaseWaningCrescent: "Afnemende sikkel",
     moonPhaseLabel: "{phase}, {percent}% verlicht",
     onboardingTitle: "Je herstelzin van 12 woorden",
-    onboardingBody:
-      "Deze 12 woorden zijn de sleutel van je dagboek. Bewaar ze in de browser of op een veilige plek. Ciclo kan ze niet terughalen.",
-    onboardingBodyAndroid:
-      "Deze 12 woorden zijn de sleutel van je dagboek. Schrijf ze op of bewaar ze op een veilige plek. Ciclo kan ze niet terughalen.",
+    onboardingWords: "Je 12 woorden",
+    onboardingBody: "Ze openen je dagboek. Ciclo kan ze niet terughalen.",
     emailAccountTitle: "E-mail en wachtwoord",
-    emailAccountBody:
-      "Kies een e-mailadres en een wachtwoord (min. 8 tekens). We sturen eenmalig een code van 6 cijfers naar die mailbox om te bewijzen dat hij van jou is. Het is geen resetlink. Ciclo versleutelt het dagboek hier. Je wachtwoord verlaat je apparaat nooit onversleuteld.",
     verifyEmailTitle: "Bevestig je e-mailadres",
-    verifyEmailBody:
-      "We hebben een code van 6 cijfers gestuurd naar {email}. Gebruik hem één keer om te bewijzen dat de mailbox van jou is. De code reset je wachtwoord niet en opent je dagboek niet.",
+    verifyEmailBody: "Typ de code die we naar {email} hebben gestuurd.",
     verifyEmailCode: "Code van 6 cijfers",
     resendCode: "Code opnieuw sturen",
     changeEmail: "E-mailadres wijzigen",
@@ -165,24 +163,19 @@ const locale: LocaleModule = {
     copy: "Kopiëren",
     download: "Downloaden",
     copied: "Gekopieerd",
-    confirmTitle: "Bevestig dat je je herstelzin hebt bewaard",
-    confirmWord: "Woord",
+    confirmTitle: "Typ woord {n}",
+    confirmBody: "Zo controleren we of je ze hebt bewaard.",
     unlockTitle: "Inloggen",
-    unlockBody: "E-mail en wachtwoord, of je herstelzin van 12 woorden als je de superprivémodus hebt gekozen.",
     phrase: "Herstelzin van 12 woorden",
     unlock: "Inloggen",
     password: "Wachtwoord",
     confirmPassword: "Wachtwoord bevestigen",
-    passwordHint: "Minimaal 8 tekens. Je browser kan het opslaan zoals elk ander wachtwoord.",
-    passwordHintAndroid:
-      "Minimaal 8 tekens. Je wachtwoordbeheerder kan het opslaan zoals elk ander wachtwoord.",
+    passwordHint: "Minimaal 8 tekens.",
     showPassword: "Wachtwoord tonen",
     hidePassword: "Wachtwoord verbergen",
     keepLoggedIn: "Ingelogd blijven",
-    keepLoggedInHint:
-      "In deze browser blijft je dagboek open tot je uitlogt. Iedereen met toegang tot dit browserprofiel kan het openen.",
-    keepLoggedInHintAndroid:
-      "Op deze telefoon blijft je dagboek open tot je uitlogt. Iedereen die deze telefoon ontgrendeld gebruikt, kan het openen.",
+    keepLoggedInHint: "Wie deze browser gebruikt, kan het dagboek openen.",
+    keepLoggedInHintAndroid: "Wie deze telefoon gebruikt, kan het dagboek openen.",
     saveInBrowser: "Opslaan in de browser",
     savedInBrowser: "Je browser vraagt misschien of je dit wilt opslaan. Zie je die melding, accepteer hem dan.",
     savePhraseInBrowserHint:
@@ -217,6 +210,7 @@ const locale: LocaleModule = {
     backupPhraseHint: "Alleen voor de superprivémodus of een handmatige back-up. Niet nodig als je e-mail en wachtwoord gebruikt.",
     backupQrHint:
       "Deze QR is dezelfde herstelzin van 12 woorden. Ga op een ander apparaat naar Inloggen → Superprivémodus → QR scannen om in te loggen zonder hem te typen. Toon hem niet op een gedeeld scherm: een foto ervan opent het account.",
+    backupQrWarning: "Wie er een foto van maakt, kan je dagboek openen.",
     backupQrLabel: "QR-code van je herstelzin",
     scanBackupQr: "QR scannen",
     scanningQr: "Richt op de QR van je herstelzin…",
@@ -324,8 +318,6 @@ const locale: LocaleModule = {
     noAccountForPhrase: "Er is geen account met deze herstelzin. Controleer de 12 woorden of maak een nieuw account aan.",
     vaultUnreadable: "Het dagboek dat voor dit account is opgeslagen kon niet worden geopend. Er is niets veranderd op de server.",
     wordMismatch: "Dat woord klopt niet.",
-    welcomeCta: "Begin in de browser. Datums worden versleuteld voordat ze je apparaat verlaten.",
-    welcomeCtaAndroid: "Begin hier. Datums worden versleuteld voordat ze deze telefoon verlaten.",
     restoreFailedTitle: "We konden je dagboek niet openen",
     restoreFailedBody:
       "Misschien ligt het aan de verbinding of aan onze server. Je inloggegevens staan nog op dit apparaat en je gegevens zijn niet aangeraakt.",
@@ -367,10 +359,8 @@ const locale: LocaleModule = {
     restoreNoAccountBody:
       "Dit apparaat bewaart een herstelzin die geen account meer heeft, misschien omdat je het account op een ander apparaat hebt verwijderd. Log in met een andere herstelzin of maak een nieuw account aan.",
     deviceMode: "Alleen op dit apparaat",
-    deviceModeHint:
-      "Geen account, geen server. Het dagboek wordt versleuteld op deze telefoon bewaard en verlaat hem nooit. Je bewaart 12 woorden voor het geval de app het niet zelf kan openen. Raak je je telefoon kwijt, dan red je het alleen met een export.",
-    deviceModeBody:
-      "Deze 12 woorden openen je dagboek als de app dat niet zelf kan. Ciclo bewaart ze versleuteld op deze telefoon, maar schrijf ze ook op een veilige plek op.",
+    deviceModeHint: "Het dagboek verlaat deze telefoon niet.",
+    deviceModeBody: "Ze openen je dagboek als de app dat niet zelf kan.",
     deviceStorageHint:
       "Je dagboek staat alleen versleuteld op deze telefoon. Er is geen kopie op een server. Raak je je telefoon kwijt of verwijder je de app, dan is het weg, tenzij je een export hebt. Exporteer af en toe.",
     storageTitle: "Waar je dagboek wordt bewaard",
@@ -442,7 +432,6 @@ const locale: LocaleModule = {
     installAndroidFirefox: "Open in Firefox het menu en kies Installeren of Toevoegen aan startscherm.",
     installAndroidEdge: "Open in Edge het menu en kies Toevoegen aan startscherm of App installeren.",
     installAndroidOther: "Open het menu van je browser en zoek naar Toevoegen aan startscherm of App installeren.",
-    createWallet: "Herstelzin maken",
     calendar: "Kalender",
     patterns: "Patronen",
     learn: "Leren",

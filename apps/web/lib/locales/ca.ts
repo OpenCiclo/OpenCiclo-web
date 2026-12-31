@@ -17,28 +17,31 @@ const locale: LocaleModule = {
     haveAccount: "Ja tinc un compte",
     recommended: "Recomanat",
     createWithEmail: "Correu i contrasenya",
-    createWithEmailHint:
-      "Entra des de qualsevol dispositiu amb el mateix correu i la mateixa contrasenya. En crear el compte, confirmes la bústia amb un codi. El diari es xifra al navegador; nosaltres no podem llegir-lo ni restablir la teva contrasenya.",
-    createWithEmailHintAndroid:
-      "Entra des de qualsevol dispositiu amb el mateix correu i la mateixa contrasenya. En crear el compte, confirmes la bústia amb un codi. El diari es xifra en aquest mòbil; nosaltres no podem llegir-lo ni restablir la teva contrasenya.",
+    createWithEmailHint: "En tots els teus dispositius.",
     superPrivateMode: "Mode superprivat",
-    superPrivateHint:
-      "Sense correu. Guardes 12 paraules. Màxima privadesa. Si les perds, no hi ha manera de recuperar-les — exporta'n una còpia de seguretat.",
-    chooseModeIntro:
-      "Tria com vols entrar. En tots dos casos, les teves dates es xifren aquí abans de desar-se. Ciclo no pot recuperar la teva contrasenya ni la teva frase.",
-    privacyBanner:
-      "Les teves dates es xifren en aquest dispositiu. Ciclo no pot restablir la teva contrasenya ni la teva frase. Si les perds, només et salva una exportació prèvia. Així ningú — ni tan sols nosaltres — pot llegir el teu diari al servidor.",
+    superPrivateHint: "Sense correu, amb 12 paraules.",
     signupConsentTitle: "Abans de començar",
-    signupConsentHosted:
-      "El teu diari pot contenir dades de salut i de la teva vida sexual: períodes, símptomes, salut mental, activitat sexual, proves d'embaràs i d'ovulació, dates d'embaràs, temperatura, pastilles anticonceptives i altres medicaments, i notes. Ciclo el xifra en aquest dispositiu abans de desar-lo. Al núvol de Ciclo, el nostre servidor només en desa la còpia xifrada i no la pot llegir. Amb correu, també desa una empremta codificada de la teva adreça, mai l'adreça.",
-    signupConsentDevice: "Amb «Només en aquest dispositiu», el diari no surt mai d'aquest mòbil.",
-    signupConsentAgree:
-      "Accepto que Ciclo desi i tracti les meves dades de salut tal com s'explica aquí i a la política de privadesa.",
-    signupConsentRequired: "Marca la casella per triar com crear el teu diari.",
+    signupConsentData: "Deses dades de salut i de vida sexual.",
+    signupConsentShow: "Mostra quines",
+    signupConsentHide: "Amaga",
+    signupConsentKinds:
+      "Períodes · Símptomes · Salut mental · Activitat sexual · Proves d'embaràs · Proves d'ovulació · Dates d'embaràs · Temperatura · Píndola i medicaments · Notes",
+    signupConsentEncrypted: "Es xifren al teu navegador. Ciclo no les pot llegir.",
+    signupConsentEncryptedAndroid: "Es xifren en aquest mòbil. Ciclo no les pot llegir.",
+    signupConsentHost: "Al núvol de Ciclo només es desa la còpia xifrada.",
+    signupConsentEmailPrint: "Amb correu, també una empremta codificada de la teva adreça, mai l'adreça.",
+    signupConsentDevice: "Es xifren en aquest mòbil i no en surten.",
+    signupConsentLosePassword: "Si oblides la contrasenya, perds el diari.",
+    signupConsentLosePhrase: "Si perds les 12 paraules, perds el diari.",
+    signupConsentLosePhone: "Si perds el mòbil, perds el diari.",
+    signupConsentAgree: "En acceptar, permets que Ciclo tracti aquestes dades de salut segons la {policy}.",
+    signupConsentPolicy: "política de privadesa",
+    signupConsentAccept: "Accepto",
     noResetHint:
       "Si oblides la contrasenya o la frase, el diari del núvol es perd. És intencionat: protegeix la teva privadesa. Exporta en JSON/CSV mentre puguis.",
-    emailLoginHint:
-      "La primera vegada confirmes la bústia amb un codi. Després entres amb correu i contrasenya, sense obrir el correu.",
+    forgotPassword: "He oblidat la contrasenya",
+    forgotPasswordBody:
+      "Ciclo no la pot canviar ni obrir el teu diari. Si encara tens la sessió oberta en un altre dispositiu, exporta'n una còpia allà.",
     language: "Idioma",
     next: "Continua",
     back: "Enrere",
@@ -136,16 +139,11 @@ const locale: LocaleModule = {
     moonPhaseWaningCrescent: "Lluna minvant",
     moonPhaseLabel: "{phase}, {percent}% il·luminada",
     onboardingTitle: "La teva frase de 12 paraules",
-    onboardingBody:
-      "Aquestes 12 paraules són la clau del teu diari. Desa-les al navegador o en un lloc segur. Ciclo no les pot recuperar.",
-    onboardingBodyAndroid:
-      "Aquestes 12 paraules són la clau del teu diari. Apunta-les o desa-les en un lloc segur. Ciclo no les pot recuperar.",
+    onboardingWords: "Les teves 12 paraules",
+    onboardingBody: "Obren el teu diari. Ciclo no les pot recuperar.",
     emailAccountTitle: "Correu i contrasenya",
-    emailAccountBody:
-      "Tria un correu i una contrasenya (mín. 8 caràcters). T'enviarem un codi de 6 xifres a aquesta bústia per confirmar que és teva. No és un enllaç de restabliment. Ciclo xifra el diari aquí. La contrasenya no surt mai del teu dispositiu sense xifrar.",
     verifyEmailTitle: "Confirma el teu correu",
-    verifyEmailBody:
-      "Hem enviat un codi de 6 xifres a {email}. Fes-lo servir una vegada per demostrar que la bústia és teva. No restableix la contrasenya ni obre el diari.",
+    verifyEmailBody: "Escriu el codi que hem enviat a {email}.",
     verifyEmailCode: "Codi de 6 xifres",
     resendCode: "Torna a enviar el codi",
     changeEmail: "Canvia el correu",
@@ -165,23 +163,19 @@ const locale: LocaleModule = {
     copy: "Copia",
     download: "Baixa",
     copied: "Copiada",
-    confirmTitle: "Confirma que l'has desada",
-    confirmWord: "Paraula",
+    confirmTitle: "Escriu la paraula {n}",
+    confirmBody: "Per comprovar que les has desades.",
     unlockTitle: "Entra",
-    unlockBody: "Correu i contrasenya, o la teva frase de 12 paraules si vas triar el mode superprivat.",
     phrase: "Frase de 12 paraules",
     unlock: "Entra",
     password: "Contrasenya",
     confirmPassword: "Confirma la contrasenya",
-    passwordHint: "Mínim 8 caràcters. El navegador la pot desar com qualsevol altra contrasenya.",
-    passwordHintAndroid: "Mínim 8 caràcters. El gestor de contrasenyes la pot desar com qualsevol altra.",
+    passwordHint: "Mínim 8 caràcters.",
     showPassword: "Mostra la contrasenya",
     hidePassword: "Amaga la contrasenya",
     keepLoggedIn: "Mantén la sessió iniciada",
-    keepLoggedInHint:
-      "En aquest navegador el diari queda obert fins que tanquis la sessió. Qualsevol persona amb accés a aquest perfil el pot obrir.",
-    keepLoggedInHintAndroid:
-      "En aquest mòbil el diari queda obert fins que tanquis la sessió. Qualsevol persona que faci servir aquest mòbil desbloquejat el pot obrir.",
+    keepLoggedInHint: "Qui faci servir aquest navegador podrà obrir el diari.",
+    keepLoggedInHintAndroid: "Qui faci servir aquest mòbil podrà obrir el diari.",
     saveInBrowser: "Desa al navegador",
     savedInBrowser: "És possible que el navegador et demani desar-ho. Si apareix l'avís, accepta'l.",
     savePhraseInBrowserHint:
@@ -215,6 +209,7 @@ const locale: LocaleModule = {
     backupPhraseHint: "Només per al mode superprivat o per a una còpia manual. No cal si fas servir correu i contrasenya.",
     backupQrHint:
       "Aquest QR és la mateixa frase de 12 paraules. En un altre dispositiu, ves a Entra → Mode superprivat → Escaneja el QR per obrir el compte sense escriure-la. No el mostris en una pantalla compartida: una foto obre el compte.",
+    backupQrWarning: "Qui li faci una foto podrà obrir el teu diari.",
     backupQrLabel: "Codi QR de la teva frase de 12 paraules",
     scanBackupQr: "Escaneja el QR",
     scanningQr: "Apunta al QR de la frase…",
@@ -322,8 +317,6 @@ const locale: LocaleModule = {
     noAccountForPhrase: "No hi ha cap compte amb aquesta frase. Revisa les 12 paraules o crea un compte nou.",
     vaultUnreadable: "No s'ha pogut obrir el diari desat en aquest compte. No s'ha canviat res al servidor.",
     wordMismatch: "Aquesta paraula no coincideix.",
-    welcomeCta: "Comença al navegador. Les dates es xifren abans de sortir del dispositiu.",
-    welcomeCtaAndroid: "Comença aquí. Les dates es xifren abans de sortir d'aquest mòbil.",
     restoreFailedTitle: "No hem pogut obrir el teu diari",
     restoreFailedBody:
       "Pot ser la connexió o el servidor. El teu accés continua desat en aquest dispositiu i les teves dades no s'han tocat.",
@@ -365,10 +358,8 @@ const locale: LocaleModule = {
     restoreNoAccountBody:
       "Aquest dispositiu té desada una frase que ja no té compte, potser perquè el vas esborrar des d'un altre dispositiu. Entra amb una altra frase o crea un compte nou.",
     deviceMode: "Només en aquest dispositiu",
-    deviceModeHint:
-      "Sense compte ni servidor. El diari es desa xifrat en aquest mòbil i no en surt. Guardes 12 paraules per si l'app no el pot obrir sola. Si perds el mòbil, només et salva una exportació.",
-    deviceModeBody:
-      "Aquestes 12 paraules obren el teu diari si l'app no ho pot fer sola. Ciclo les desa xifrades en aquest mòbil, però apunta-les en un lloc segur.",
+    deviceModeHint: "El diari no surt d'aquest mòbil.",
+    deviceModeBody: "Obren el teu diari si l'app no ho pot fer sola.",
     deviceStorageHint:
       "El teu diari només és en aquest mòbil, xifrat. No n'hi ha cap còpia en cap servidor. Si perds el mòbil o desinstal·les l'app, es perd tret que tinguis una exportació. Exporta'l de tant en tant.",
     storageTitle: "On es desa el teu diari",
@@ -440,7 +431,6 @@ const locale: LocaleModule = {
     installAndroidFirefox: "A Firefox, obre el menú i tria Instal·la o Afegeix a la pantalla d'inici.",
     installAndroidEdge: "A Edge, obre el menú i tria Afegeix a la pantalla d'inici o Instal·la l'aplicació.",
     installAndroidOther: "Obre el menú del navegador i busca Afegeix a la pantalla d'inici o Instal·la l'aplicació.",
-    createWallet: "Genera la frase",
     calendar: "Calendari",
     patterns: "Patrons",
     learn: "Aprendre",

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { KeyRound, LockKeyhole } from "lucide-react";
+import { KeyRound, QrCode } from "lucide-react";
 
 import { PHRASE_USERNAME, getBrowserPassword, storeBrowserPassword } from "@/lib/client/credentials";
 import { holdsPhrase, managerProblemText, usePasswordManager } from "@/lib/client/password-manager";
@@ -20,6 +20,7 @@ import {
 import { goBack, returnTo } from "@/lib/client/back-navigation";
 import { UpdateRequiredError } from "@/lib/client/http";
 import { useBrowserValue } from "@/lib/client/hooks";
+import { reveal } from "@/lib/client/reveal";
 import { InvalidPhraseError } from "@/lib/crypto/wallet";
 import { unlockDestination } from "@/lib/console/paths";
 import { EntryInput, EntryPassword } from "@/components/entry/entry-field";
@@ -47,6 +48,7 @@ export default function UnlockPage() {
   const [enteredEmail, setEmail] = useState<string | null>(null);
   const email = enteredEmail ?? storedEmail;
   const [password, setPassword] = useState("");
+  const [forgot, setForgot] = useState(false);
   const [phrase, setPhrase] = useState("");
   const [keepLoggedIn, setKeepLoggedIn] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -196,8 +198,8 @@ export default function UnlockPage() {
   );
 
   return (
-    // An on-device diary opens with its phrase: that is all there is to explain.
-    <EntryStep title={t.unlockTitle} body={deviceLocked ? t.deviceUnlockHint : t.unlockBody} onBack={() => goBack(router)}>
+    // Only an on-device diary has something to explain: it opens with its phrase.
+    <EntryStep title={t.unlockTitle} body={deviceLocked ? t.deviceUnlockHint : undefined} onBack={() => goBack(router)}>
       <UpdateNotice />
       {deviceLocked ? null : (
         <div className="grid grid-cols-2 gap-1 rounded-3xl bg-(--switch) p-1">
@@ -232,7 +234,6 @@ export default function UnlockPage() {
               onChange={(event) => setPassword(event.target.value)}
             />
             {keepLoggedInField}
-            <p className="text-[0.8125rem] leading-normal text-muted-foreground">{t.emailLoginHint}</p>
             {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
             <Button type="submit" size="lg" disabled={busy}>
               {t.unlock}
@@ -272,23 +273,39 @@ export default function UnlockPage() {
               type="button"
               variant="outline"
               size="lg"
+              className="gap-2"
               disabled={busy}
               onClick={() => {
                 setError(null);
                 setScanning(true);
               }}
             >
+              <QrCode className="size-5 shrink-0" strokeWidth={1.8} aria-hidden />
               {t.scanBackupQr}
             </Button>
           </form>
         </EntryPanel>
       )}
-      {deviceLocked ? null : (
-        <p className="flex gap-2.5 px-1 text-[0.8125rem] leading-normal text-pretty text-muted-foreground">
-          <LockKeyhole className="mt-0.5 size-4.5 shrink-0" strokeWidth={1.7} aria-hidden />
-          {t.noResetHint}
-        </p>
-      )}
+      {tab === "email" ? (
+        <div className="flex flex-col items-center gap-3">
+          <button
+            type="button"
+            aria-expanded={forgot}
+            aria-controls="unlock-forgot"
+            className="py-1.5 text-sm font-semibold underline underline-offset-[3px]"
+            onClick={() => setForgot((open) => !open)}
+          >
+            {t.forgotPassword}
+          </button>
+          <div id="unlock-forgot" className="w-full">
+            {forgot ? (
+              <EntryPanel ref={reveal} className="px-4.5 py-4 text-[0.9375rem] leading-normal text-pretty">
+                {t.forgotPasswordBody}
+              </EntryPanel>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
       {scanning ? (
         <PhraseQrScanner
           t={t}
