@@ -190,12 +190,18 @@ const locale: LocaleModule = {
     managerSave: "Zapisz w menedżerze haseł",
     managerSaveHint:
       "Opcjonalnie. Menedżer w telefonie może skopiować ją na twoje konto Google. Osoba, która dostanie się na to konto, mogłaby otworzyć twój dziennik.",
+    managerSaveHintIos:
+      "Opcjonalnie. Pęk kluczy iCloud może skopiować ją, zaszyfrowaną metodą end-to-end, na twoje inne urządzenia Apple. Osoba, która może zobaczyć twoje zapisane hasła, mogłaby otworzyć twój dziennik.",
     managerSavePasswordHint: "Tym w telefonie. Może skopiować je na twoje konto Google.",
+    managerSavePasswordHintIos:
+      "Tym w iPhonie. Pęk kluczy iCloud może skopiować je, zaszyfrowane metodą end-to-end, na twoje inne urządzenia Apple.",
     managerSaved: "Zapisano w menedżerze haseł.",
+    managerSavedIos: "Przekazano do menedżera haseł. Ciclo nie widzi, czy zostało zapisane: sprawdź to tam.",
     managerNotSaved: "Nie zapisano w menedżerze haseł.",
     managerNone:
       "Na tym telefonie nie ma gotowego menedżera haseł. Sprawdź w ustawieniach, czy któryś jest wybrany i zalogowany.",
     managerNothingSaved: "Twój menedżer haseł nie ma nic zapisanego dla Ciclo.",
+    managerNothingSavedIos: "Nic nie wybrano w menedżerze haseł albo nie ma on nic zapisanego dla Ciclo.",
     managerUse: "Użyj zapisanej w menedżerze",
     changePassword: "Zmień hasło",
     changePasswordHint:

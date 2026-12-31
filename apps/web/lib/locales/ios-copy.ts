@@ -7,7 +7,10 @@ import { withAndroidCopy } from "@/lib/locales/android-copy";
 // Texts of the app that name something Android has and iOS calls otherwise:
 // Google Play (the App Store), the fingerprint and the screen lock (Face ID,
 // Touch ID, the passcode), recent apps and screenshots (the app switcher; iOS
-// cannot block screenshots). `messagesFor` swaps them in the iOS build, so
+// cannot block screenshots), or the Google account a saved password may reach
+// (iCloud Keychain). iOS also never says whether a password was kept, nor
+// whether there was one to offer, so `managerSaved` and `managerNothingSaved`
+// claim less there. `messagesFor` swaps them in the iOS build, so
 // every screen reads the plain key (`t.appLock`) in every build. Each iOS key
 // sits right after the key it replaces in every language file.
 export const IOS_COPY = {
@@ -21,6 +24,10 @@ export const IOS_COPY = {
   appLockUnavailable: "appLockUnavailableIos",
   deviceLockedBody: "deviceLockedBodyIos",
   deviceLockedKeyInvalidated: "deviceLockedKeyInvalidatedIos",
+  managerSaveHint: "managerSaveHintIos",
+  managerSavePasswordHint: "managerSavePasswordHintIos",
+  managerSaved: "managerSavedIos",
+  managerNothingSaved: "managerNothingSavedIos",
 } as const satisfies Partial<Record<keyof Messages, keyof Messages>>;
 
 /**

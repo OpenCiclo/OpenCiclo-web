@@ -5,20 +5,22 @@
 
 import { useSyncExternalStore } from "react";
 
-import { IS_ANDROID_APP } from "@/lib/app-target";
+import { IS_NATIVE_APP } from "@/lib/app-target";
 import type { Wallet } from "@/lib/crypto/wallet";
 import type { Messages } from "@/lib/i18n";
 
-// The phone's own password manager, in the Android app: PasswordManagerPlugin.java.
-// It keeps the 12-word phrase, or an email with its password, only when the
-// person asks for it: every call here follows a tap on a button or a box the
-// person ticked. What it holds may be copied to an account of theirs (Google's,
-// by default), so each of those buttons says so. Nothing of this reaches the
-// Ciclo server, and nothing here logs. The web has lib/client/credentials.ts.
+// The phone's own password manager, in the apps: PasswordManagerPlugin.java and
+// PasswordManagerPlugin.swift. It keeps the 12-word phrase, or an email with its
+// password, only when the person asks for it: every call here follows a tap on a
+// button or a box the person ticked. What it holds may be copied elsewhere (by
+// default to their Google account, or by iCloud Keychain to their other Apple
+// devices), so each of those buttons says so. Nothing of this reaches the Ciclo
+// server, and nothing here logs. The web has lib/client/credentials.ts.
 
 export type PasswordManagerPlugin = {
-  /** Whether this phone can do it: Android 14+, where the system does it itself. */
+  /** Whether this phone can do it: Android 14+, where the system does it itself, and any iPhone Ciclo runs on. */
   status(): Promise<{ available: boolean }>;
+  /** On an iPhone (iOS 26.2+) it also resolves when the person chose not to save: Apple does not say. */
   save(options: SavedEntry): Promise<void>;
   /** The entry the person picks. */
   read(): Promise<SavedEntry>;
@@ -27,11 +29,14 @@ export type PasswordManagerPlugin = {
 /** What the manager keeps: the name it shows in its list, and the secret. */
 export type SavedEntry = { id: string; password: string };
 
-/** Why nothing was saved or read. "cancelled": the person closed the sheet, so there is nothing to tell them. */
+/**
+ * Why nothing was saved or read. "cancelled": the person closed the sheet, so there is nothing to tell them.
+ * On an iPhone, "nothing-saved" can also be a closed sheet: iOS does not tell them apart (`managerNothingSavedIos`).
+ */
 export type ManagerProblem = "cancelled" | "no-manager" | "nothing-saved" | "failed";
 
 export type PasswordManager = {
-  /** `null` when it was saved. Never throws. */
+  /** `null` when it was saved, or on an iPhone handed over (`managerSavedIos` says no more than that). Never throws. */
   save(entry: SavedEntry): Promise<ManagerProblem | null>;
   /** Never throws. */
   read(): Promise<{ entry: SavedEntry } | { problem: ManagerProblem }>;
@@ -114,11 +119,11 @@ async function look(): Promise<void> {
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   // A phone that cannot answer simply does not get the button.
-  if (IS_ANDROID_APP) looking ??= look().catch(() => {});
+  if (IS_NATIVE_APP) looking ??= look().catch(() => {});
   return () => listeners.delete(listener);
 }
 
-/** The phone's password manager, or `null` where Ciclo cannot use one: the web, the iPhone app, Android 13 and older. */
+/** The phone's password manager, or `null` where Ciclo cannot use one: the web, Android 13 and older. */
 export function usePasswordManager(): PasswordManager | null {
   return useSyncExternalStore(
     subscribe,

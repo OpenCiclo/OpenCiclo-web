@@ -191,12 +191,18 @@ const locale: LocaleModule = {
     managerSave: "Gardar no xestor de contrasinais",
     managerSaveHint:
       "Opcional. O xestor do teu móbil pode copiala á túa conta de Google. Quen entre nesa conta podería abrir o teu diario.",
+    managerSaveHintIos:
+      "Opcional. O Llavero de iCloud pode copiala, cifrada de extremo a extremo, aos teus outros dispositivos de Apple. Quen poida ver os teus contrasinais gardados podería abrir o teu diario.",
     managerSavePasswordHint: "O do teu móbil. Pode copialo á túa conta de Google.",
+    managerSavePasswordHintIos:
+      "O do teu iPhone. O Llavero de iCloud pode copialo, cifrado de extremo a extremo, aos teus outros dispositivos de Apple.",
     managerSaved: "Gardada no xestor de contrasinais.",
+    managerSavedIos: "Enviada ao xestor de contrasinais. Ciclo non pode ver se se gardou: compróbao alí.",
     managerNotSaved: "Non se gardou no xestor de contrasinais.",
     managerNone:
       "Non hai un xestor de contrasinais listo neste móbil. Mira nos seus axustes que haxa un escollido e coa túa conta.",
     managerNothingSaved: "O teu xestor de contrasinais non ten nada gardado de Ciclo.",
+    managerNothingSavedIos: "Non se escolleu nada no xestor de contrasinais, ou non ten nada gardado de Ciclo.",
     managerUse: "Usar o gardado no xestor",
     changePassword: "Cambiar contrasinal",
     changePasswordHint:

@@ -11,7 +11,7 @@ import XCTest
 final class HostedTests: CicloTestCase {
     func testAccount() throws {
         app.launch()
-        let words = try signUp("Super private mode")
+        let words = try signUp("Super private mode", offeringToManager: true)
         logToday()
         picture("50-hosted-logged")
 
@@ -25,6 +25,9 @@ final class HostedTests: CicloTestCase {
         tapInPage(button("Sign out on this device"))
         tap(button("I already have an account"), "52-signed-out")
         tap(button("Super private mode"))
+        tap(button("Use the one saved in the manager"))
+        XCTAssertTrue(says(oneOf: ["Nothing was chosen in the password manager, or it has nothing saved for Ciclo."]), "nothing to offer, and it says so")
+        picture("53-nothing-saved")
         let field = page.secureTextFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 10), "the phrase field")
         field.tap()
@@ -33,17 +36,17 @@ final class HostedTests: CicloTestCase {
         refuseToSavePassword()
         XCTAssertTrue(tab("Calendar").waitForExistence(timeout: 30), "signed in with the 12 words")
         settle()
-        picture("53-signed-in")
+        picture("54-signed-in")
         XCTAssertTrue(loggedToday().waitForExistence(timeout: 10), "the diary came back from the server")
 
         tap(tab("Settings"))
         settle()
-        picture("54-hosted-settings")
+        picture("55-hosted-settings")
         tapInPage(button("Delete account and diary"))
         settle()
-        picture("55-delete-question")
+        picture("56-delete-question")
         tap(button("Delete"))
         XCTAssertTrue(button("Create account").waitForExistence(timeout: 30), "back at the first screen")
-        picture("56-deleted")
+        picture("57-deleted")
     }
 }

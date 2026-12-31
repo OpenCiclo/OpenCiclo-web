@@ -191,12 +191,19 @@ const locale: LocaleModule = {
     managerSave: "Im Passwortmanager speichern",
     managerSaveHint:
       "Optional. Der Passwortmanager deines Handys kann sie in dein Google-Konto kopieren. Wer in dieses Konto kommt, könnte dein Tagebuch öffnen.",
+    managerSaveHintIos:
+      "Optional. Der iCloud-Schlüsselbund kann sie Ende-zu-Ende-verschlüsselt auf deine anderen Apple-Geräte kopieren. Wer deine gespeicherten Passwörter sehen kann, könnte dein Tagebuch öffnen.",
     managerSavePasswordHint: "Der auf deinem Handy. Er kann es in dein Google-Konto kopieren.",
+    managerSavePasswordHintIos:
+      "Der auf deinem iPhone. Der iCloud-Schlüsselbund kann es Ende-zu-Ende-verschlüsselt auf deine anderen Apple-Geräte kopieren.",
     managerSaved: "Im Passwortmanager gespeichert.",
+    managerSavedIos:
+      "An den Passwortmanager übergeben. Ciclo kann nicht sehen, ob dort gespeichert wurde: Schau dort nach.",
     managerNotSaved: "Nicht im Passwortmanager gespeichert.",
     managerNone:
       "Auf diesem Handy ist kein Passwortmanager bereit. Prüfe in den Einstellungen, ob einer ausgewählt und angemeldet ist.",
     managerNothingSaved: "Dein Passwortmanager hat nichts für Ciclo gespeichert.",
+    managerNothingSavedIos: "Im Passwortmanager wurde nichts ausgewählt, oder er hat nichts für Ciclo gespeichert.",
     managerUse: "Aus dem Passwortmanager holen",
     changePassword: "Passwort ändern",
     changePasswordHint:

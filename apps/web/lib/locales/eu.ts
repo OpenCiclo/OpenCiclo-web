@@ -191,12 +191,18 @@ const locale: LocaleModule = {
     managerSave: "Gorde pasahitz-kudeatzailean",
     managerSaveHint:
       "Aukerakoa. Mugikorreko kudeatzaileak zure Google kontura kopia dezake. Kontu horretan sartzen denak zure egunerokoa ireki lezake.",
+    managerSaveHintIos:
+      "Aukerakoa. iCloud Keychain-ek zure beste Apple gailuetara kopia dezake, muturretik muturrera zifratuta. Gordetako zure pasahitzak ikus ditzakeenak zure egunerokoa ireki lezake.",
     managerSavePasswordHint: "Zure mugikorrekoa. Zure Google kontura kopia dezake.",
+    managerSavePasswordHintIos:
+      "Zure iPhonekoa. iCloud Keychain-ek zure beste Apple gailuetara kopia dezake, muturretik muturrera zifratuta.",
     managerSaved: "Pasahitz-kudeatzailean gordeta.",
+    managerSavedIos: "Pasahitz-kudeatzaileari bidalita. Ciclok ezin du ikusi gorde den: begiratu han.",
     managerNotSaved: "Ez da pasahitz-kudeatzailean gorde.",
     managerNone:
       "Mugikor honetan ez dago pasahitz-kudeatzailerik prest. Begiratu ezarpenetan bat aukeratuta eta zure kontuarekin dagoela.",
     managerNothingSaved: "Zure pasahitz-kudeatzaileak ez du Ciclorenik ezer gordeta.",
+    managerNothingSavedIos: "Ez da ezer aukeratu pasahitz-kudeatzailean, edo ez du Ciclorenik ezer gordeta.",
     managerUse: "Erabili kudeatzailean gordetakoa",
     changePassword: "Aldatu pasahitza",
     changePasswordHint:

@@ -234,6 +234,11 @@ function policyEn(context: PolicyContext, updated: string): LegalDoc {
                 : []),
               `**No cloud backups:** the Android app keeps all its data out of Android backups.${iosApp ? " The iPhone app keeps the diary and the phrase out of iCloud and computer backups." : ""}`,
               "**Password manager (Android app, only if you ask for it):** you can save your 12-word phrase, or your email and password, in your phone's password manager. That manager is not ours: it may copy them to an account of yours (Google's, by default), under that company's own privacy policy, and anyone who gets into that account could open your diary. We never receive that copy. Signing out or deleting your Ciclo account does not remove it: delete it in the manager.",
+              ...(iosApp
+                ? [
+                    "**Password manager (iPhone app, only if you ask for it):** you can hand your 12-word phrase, or your email and password, to your iPhone's password manager. That manager is not ours. Apple's keeps them with your other passwords and, if you use iCloud Keychain, copies them to your other Apple devices, end-to-end encrypted, under Apple's own privacy policy. If you chose another manager, its own policy applies. Anyone who can see your saved passwords could open your diary. We never receive that copy. Signing out or deleting your Ciclo account does not remove it: delete it in the manager.",
+                  ]
+                : []),
               "**Camera:** Ciclo asks for the camera only when you choose to scan the QR code of your 12-word phrase. The picture is read on your device to find the code and is never stored or sent.",
               "**Exports:** the JSON and CSV files you export are not encrypted. You decide where they go; keep them safe.",
             ],
@@ -579,6 +584,11 @@ function policyEs(context: PolicyContext, updated: string): LegalDoc {
                 : []),
               `**Sin copias en la nube:** la app de Android deja todos sus datos fuera de las copias de seguridad de Android.${iosApp ? " La app de iPhone deja el diario y la frase fuera de las copias de iCloud y del ordenador." : ""}`,
               "**Gestor de contraseñas (app de Android, solo si lo pides):** puedes guardar tu frase de 12 palabras, o tu correo y contraseña, en el gestor de contraseñas de tu móvil. Ese gestor no es nuestro: puede copiarlas a una cuenta tuya (la de Google, por defecto), según la política de privacidad de esa empresa, y quien entre en esa cuenta podría abrir tu diario. Nosotros nunca recibimos esa copia. Cerrar sesión o eliminar tu cuenta de Ciclo no la borra: bórrala en el gestor.",
+              ...(iosApp
+                ? [
+                    "**Gestor de contraseñas (app de iPhone, solo si lo pides):** puedes pasar tu frase de 12 palabras, o tu correo y contraseña, al gestor de contraseñas de tu iPhone. Ese gestor no es nuestro. El de Apple las guarda con tus otras contraseñas y, si usas el Llavero de iCloud, las copia a tus otros dispositivos de Apple, cifradas de extremo a extremo, según la política de privacidad de Apple. Si has elegido otro gestor, se aplica la suya. Quien pueda ver tus contraseñas guardadas podría abrir tu diario. Nosotros nunca recibimos esa copia. Cerrar sesión o eliminar tu cuenta de Ciclo no la borra: bórrala en el gestor.",
+                  ]
+                : []),
               "**Cámara:** Ciclo solo pide la cámara si eliges escanear el código QR de tu frase de 12 palabras. La imagen se lee en tu dispositivo para encontrar el código y nunca se guarda ni se envía.",
               "**Exportaciones:** los archivos JSON y CSV que exportas no van cifrados. Tú decides adónde van; guárdalos bien.",
             ],

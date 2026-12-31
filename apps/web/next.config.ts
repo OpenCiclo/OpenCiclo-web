@@ -138,6 +138,12 @@ const webConfig: NextConfig = {
         ],
       },
       {
+        // Names the iPhone app that may use this site's saved passwords
+        // (PasswordManagerPlugin.swift). JSON, but its name has no extension.
+        source: "/.well-known/apple-app-site-association",
+        headers: [{ key: "Content-Type", value: "application/json" }],
+      },
+      {
         // Answers carry sessions, kits and ciphertext: no browser or CDN cache.
         source: "/api/:path*",
         headers: [{ key: "Cache-Control", value: "no-store" }],

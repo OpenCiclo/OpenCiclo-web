@@ -236,16 +236,22 @@ const es = {
   savePhraseInBrowserHint:
     "Escribe un nombre y pulsa guardar. El navegador puede pedirte guardar la frase. Si no aparece el aviso, pulsa otra vez.",
   passwordManagerAccount: "Nombre en el gestor",
-  // The phone's own password manager, in the Android app (lib/client/password-manager.ts).
+  // The phone's own password manager, in the apps (lib/client/password-manager.ts).
   managerSave: "Guardar en el gestor de contraseñas",
   managerSaveHint:
     "Opcional. El gestor de tu móvil puede copiarla a tu cuenta de Google. Quien entre en esa cuenta podría abrir tu diario.",
+  managerSaveHintIos:
+    "Opcional. El Llavero de iCloud puede copiarla, cifrada de extremo a extremo, a tus otros dispositivos de Apple. Quien pueda ver tus contraseñas guardadas podría abrir tu diario.",
   managerSavePasswordHint: "El de tu móvil. Puede copiarla a tu cuenta de Google.",
+  managerSavePasswordHintIos:
+    "El de tu iPhone. El Llavero de iCloud puede copiarla, cifrada de extremo a extremo, a tus otros dispositivos de Apple.",
   managerSaved: "Guardada en el gestor de contraseñas.",
+  managerSavedIos: "Enviada al gestor de contraseñas. Ciclo no puede ver si se ha guardado: compruébalo allí.",
   managerNotSaved: "No se ha guardado en el gestor de contraseñas.",
   managerNone:
     "No hay un gestor de contraseñas listo en este móvil. Mira en sus ajustes que haya uno elegido y con tu cuenta.",
   managerNothingSaved: "Tu gestor de contraseñas no tiene nada guardado de Ciclo.",
+  managerNothingSavedIos: "No has elegido nada en el gestor de contraseñas, o no tiene nada guardado de Ciclo.",
   managerUse: "Usar la guardada en el gestor",
   changePassword: "Cambiar contraseña",
   changePasswordHint:
@@ -1287,12 +1293,18 @@ const en = {
   managerSave: "Save in the password manager",
   managerSaveHint:
     "Optional. Your phone's manager may copy it to your Google account. Anyone who gets into that account could open your diary.",
+  managerSaveHintIos:
+    "Optional. iCloud Keychain may copy it to your other Apple devices, end-to-end encrypted. Anyone who can see your saved passwords could open your diary.",
   managerSavePasswordHint: "The one on your phone. It may copy it to your Google account.",
+  managerSavePasswordHintIos:
+    "The one on your iPhone. iCloud Keychain may copy it to your other Apple devices, end-to-end encrypted.",
   managerSaved: "Saved in the password manager.",
+  managerSavedIos: "Passed to the password manager. Ciclo cannot see whether it was kept: check it there.",
   managerNotSaved: "It was not saved in the password manager.",
   managerNone:
     "No password manager is ready on this phone. Check in its settings that one is chosen and signed in.",
   managerNothingSaved: "Your password manager has nothing saved for Ciclo.",
+  managerNothingSavedIos: "Nothing was chosen in the password manager, or it has nothing saved for Ciclo.",
   managerUse: "Use the one saved in the manager",
   changePassword: "Change password",
   changePasswordHint:

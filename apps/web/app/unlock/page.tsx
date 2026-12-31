@@ -52,7 +52,7 @@ export default function UnlockPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [scanning, setScanning] = useState(false);
-  // The phone's own password manager (Android app).
+  // The phone's own password manager (the apps).
   const manager = usePasswordManager();
 
   useEffect(() => {

@@ -5,7 +5,7 @@ import Capacitor
 import UIKit
 
 /// The app's only screen: Capacitor's WebView, plus what MainActivity.java does on Android.
-/// - Registers the local plugin (DeviceVaultPlugin) before the page loads.
+/// - Registers the local plugins (DeviceVaultPlugin, PasswordManagerPlugin) before the page loads.
 /// - Keeps the brand mark on screen from the launch screen until the page has painted,
 ///   so the hand-over to the web boot splash has no blank frame.
 /// - Covers the app whenever it is not in front, for every account: the app switcher
@@ -21,6 +21,7 @@ class CicloViewController: CAPBridgeViewController {
 
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(DeviceVaultPlugin())
+        bridge?.registerPluginInstance(PasswordManagerPlugin())
     }
 
     override func viewDidLoad() {

@@ -44,6 +44,9 @@ describe("withAndroidCopy", () => {
 const ANDROID_ONLY =
   /Google|Android|fingerprint|huella|empremt|Fingerabdr|hatz-mark|empreinte|pegada|impront|vingerafdruk|odcis|digita(l|is)\b/i;
 
+// Not about a word: iOS does not tell the app whether a password was kept, or whether there was one to offer.
+const OTHER_FACT: Array<keyof Messages> = ["managerSaved", "managerNothingSaved"];
+
 describe("withIosCopy", () => {
   it("puts the iOS wording on top of the app wording and keeps the rest", () => {
     const ios = withIosCopy(messages.en);
@@ -59,7 +62,7 @@ describe("withIosCopy", () => {
   it.each(Object.keys(all))("%s: the iOS wording names nothing only Android has", (tag) => {
     const copy = all[tag];
     for (const [key, iosKey] of Object.entries(IOS_COPY) as Array<[keyof Messages, keyof Messages]>) {
-      expect(copy[key], `${tag}.${key}`).toMatch(ANDROID_ONLY);
+      if (!OTHER_FACT.includes(key)) expect(copy[key], `${tag}.${key}`).toMatch(ANDROID_ONLY);
       expect(copy[iosKey], `${tag}.${iosKey}`).not.toMatch(ANDROID_ONLY);
     }
   });
