@@ -128,4 +128,92 @@ final class SmokeTests: CicloTestCase {
         XCTAssertTrue(tab("Calendar").waitForExistence(timeout: 20), "the diary opens after Face ID")
         picture("43-unlocked")
     }
+
+    /// The temperature chart shows the day under the finger all along a drag. A finger never
+    /// moves in a straight line: iOS takes the first point it drifts up or down for the start of
+    /// a scroll, and the reading must go on after that.
+    func test3TemperatureTouch() {
+        app.launch()
+        // One cycle with two readings, on its first two days: test1FirstDays logged bleeding today.
+        logTemperature(daysAgo: 1, fahrenheit: "97.7", celsius: "36.5", bleeding: true)
+        logTemperature(daysAgo: 0, fahrenheit: "98.6", celsius: "37", bleeding: false)
+        tap(tab("Patterns"))
+        settle()
+        let chart = page.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "Temperature by cycle day")).firstMatch
+        XCTAssertTrue(chart.waitForExistence(timeout: 10), "the chart")
+        for _ in 0..<12 where chart.frame.maxY > app.frame.maxY - 160 { page.swipeUp(velocity: .slow) }
+        settle()
+
+        // The degrees take 44 points on the left, then 28 days share the rest. Past the second
+        // day the last reading is the nearest one, so only a drag that is followed to its end
+        // gets back to the first.
+        let height = chart.frame.minY + 80
+        let first = CGPoint(x: chart.frame.minX + 47, y: height)
+        let last = CGPoint(x: chart.frame.maxX - 10, y: height)
+        place(first).tap()
+        let firstDay = reading(over: chart)
+        picture("35-temperature-first-day")
+        place(last).tap()
+        let lastDay = reading(over: chart)
+        XCTAssertNotEqual(firstDay, lastDay, "each day has its own reading")
+        // Up and down in points, over a drag of the whole chart.
+        for (name, drift) in [("straight", 0.0), ("down", 40.0), ("up", -40.0), ("a little down", 12.0)] {
+            place(last).tap()
+            XCTAssertEqual(reading(over: chart), lastDay, "from the last day, \(name)")
+            slide(from: last, to: CGPoint(x: first.x - 15, y: height + drift))
+            let shown = reading(over: chart)
+            if shown != firstDay { picture("36-temperature-lost") }
+            XCTAssertEqual(shown, firstDay, "to the first day, \(name)")
+        }
+
+        // A drag up over the chart still scrolls the page.
+        let before = chart.frame.minY
+        slide(from: CGPoint(x: chart.frame.midX, y: height), to: CGPoint(x: chart.frame.midX + 10, y: height - 160))
+        settle()
+        XCTAssertLessThan(chart.frame.minY, before - 10, "the page scrolls")
+    }
+
+    private func logTemperature(daysAgo: Int, fahrenheit: String, celsius: String, bleeding: Bool) {
+        let calendar = Calendar.current
+        let day = calendar.date(byAdding: .day, value: -daysAgo, to: Date())!
+        let monthBefore = !calendar.isDate(day, equalTo: Date(), toGranularity: .month)
+        if monthBefore {
+            tap(button("Previous month"))
+            settle()
+        }
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "en_US")
+        format.dateFormat = "MMMM d"
+        tap(pressable(NSPredicate(format: "label BEGINSWITH %@", format.string(from: day))))
+        if bleeding { tap(button("Medium")) }
+        let field = page.textFields.matching(NSPredicate(format: "label BEGINSWITH %@", "Temperature in")).firstMatch
+        tapInPage(field)
+        settle()
+        field.typeText(field.label.contains("F") ? fahrenheit : celsius)
+        tap(button("Save entry"))
+        settle()
+        if monthBefore {
+            tap(button("Next month"))
+            settle()
+        }
+    }
+
+    /// What the chart and the line of text over it show. That line is for the eyes only (a
+    /// screen reader has the table), so the test compares pictures of it.
+    private func reading(over chart: XCUIElement) -> Data? {
+        Thread.sleep(forTimeInterval: 0.6)
+        let image = XCUIScreen.main.screenshot().image
+        let area = CGRect(x: chart.frame.minX, y: chart.frame.minY - 28, width: chart.frame.width, height: chart.frame.height + 28)
+        let pixels = area.applying(CGAffineTransform(scaleX: image.scale, y: image.scale)).integral
+        return image.cgImage?.cropping(to: pixels).flatMap { UIImage(cgImage: $0).pngData() }
+    }
+
+    private func place(_ point: CGPoint) -> XCUICoordinate {
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y))
+    }
+
+    private func slide(from start: CGPoint, to end: CGPoint) {
+        place(start).press(forDuration: 0.03, thenDragTo: place(end), withVelocity: .fast, thenHoldForDuration: 0)
+    }
 }
