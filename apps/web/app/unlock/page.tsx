@@ -48,12 +48,12 @@ export default function UnlockPage() {
   const [enteredEmail, setEmail] = useState<string | null>(null);
   const email = enteredEmail ?? storedEmail;
   const [password, setPassword] = useState("");
+  const [forgot, setForgot] = useState(false);
   const [phrase, setPhrase] = useState("");
   const [keepLoggedIn, setKeepLoggedIn] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [scanning, setScanning] = useState(false);
-  const [forgot, setForgot] = useState(false);
   // The phone's own password manager (Android app).
   const manager = usePasswordManager();
 
