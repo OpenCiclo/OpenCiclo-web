@@ -202,6 +202,7 @@ const locale: LocaleModule = {
     managerNone:
       "Não há um gerenciador de senhas pronto neste celular. Veja nas configurações se há um escolhido e com a sua conta.",
     managerNothingSaved: "Seu gerenciador de senhas não tem nada salvo do Ciclo.",
+    managerNothingSavedIos: "Nada foi escolhido no gerenciador de senhas, ou ele não tem nada salvo do Ciclo.",
     managerUse: "Usar a salva no gerenciador",
     changePassword: "Alterar senha",
     changePasswordHint:

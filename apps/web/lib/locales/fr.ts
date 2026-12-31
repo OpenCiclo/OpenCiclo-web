@@ -203,6 +203,8 @@ const locale: LocaleModule = {
     managerNone:
       "Aucun gestionnaire de mots de passe n’est prêt sur ce téléphone. Vérifie dans ses réglages qu’il y en a un de choisi et connecté à ton compte.",
     managerNothingSaved: "Ton gestionnaire de mots de passe n’a rien d’enregistré pour Ciclo.",
+    managerNothingSavedIos:
+      "Rien n’a été choisi dans le gestionnaire de mots de passe, ou il n’a rien d’enregistré pour Ciclo.",
     managerUse: "Utiliser le gestionnaire de mots de passe",
     changePassword: "Changer le mot de passe",
     changePasswordHint:

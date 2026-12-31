@@ -232,4 +232,11 @@ describe("the iPhone plugin", () => {
     expect(messages.en.managerSavedIos).toMatch(/cannot see whether it was kept/);
     expect(messages.es.managerSavedIos).toMatch(/no puede ver si se ha guardado/);
   });
+
+  // iOS answers "canceled" to both. Told apart by guesswork, the page stayed silent with nothing saved.
+  it("never leaves the person without a word when nothing comes back", () => {
+    expect(swift).toContain('call.reject("Not read", code == Self.cancelled ? Self.nothingSaved : code)');
+    expect(messages.en.managerNothingSavedIos).toMatch(/Nothing was chosen .* or it has nothing saved/);
+    expect(messages.es.managerNothingSavedIos).toMatch(/No has elegido nada .* o no tiene nada guardado/);
+  });
 });

@@ -201,6 +201,7 @@ const locale: LocaleModule = {
     managerNone:
       "No hi ha cap gestor de contrasenyes a punt en aquest mòbil. Mira a la configuració que n'hi hagi un de triat i amb el teu compte.",
     managerNothingSaved: "El teu gestor de contrasenyes no té res desat de Ciclo.",
+    managerNothingSavedIos: "No s'ha triat res al gestor de contrasenyes, o no té res desat de Ciclo.",
     managerUse: "Fes servir la desada al gestor",
     changePassword: "Canvia la contrasenya",
     changePasswordHint:

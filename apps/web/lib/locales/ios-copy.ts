@@ -8,8 +8,9 @@ import { withAndroidCopy } from "@/lib/locales/android-copy";
 // Google Play (the App Store), the fingerprint and the screen lock (Face ID,
 // Touch ID, the passcode), recent apps and screenshots (the app switcher; iOS
 // cannot block screenshots), or the Google account a saved password may reach
-// (iCloud Keychain). iOS also never says whether a password was kept, so
-// `managerSaved` claims less there. `messagesFor` swaps them in the iOS build, so
+// (iCloud Keychain). iOS also never says whether a password was kept, nor
+// whether there was one to offer, so `managerSaved` and `managerNothingSaved`
+// claim less there. `messagesFor` swaps them in the iOS build, so
 // every screen reads the plain key (`t.appLock`) in every build. Each iOS key
 // sits right after the key it replaces in every language file.
 export const IOS_COPY = {
@@ -26,6 +27,7 @@ export const IOS_COPY = {
   managerSaveHint: "managerSaveHintIos",
   managerSavePasswordHint: "managerSavePasswordHintIos",
   managerSaved: "managerSavedIos",
+  managerNothingSaved: "managerNothingSavedIos",
 } as const satisfies Partial<Record<keyof Messages, keyof Messages>>;
 
 /**

@@ -202,6 +202,7 @@ const locale: LocaleModule = {
     managerNone:
       "Non hai un xestor de contrasinais listo neste móbil. Mira nos seus axustes que haxa un escollido e coa túa conta.",
     managerNothingSaved: "O teu xestor de contrasinais non ten nada gardado de Ciclo.",
+    managerNothingSavedIos: "Non se escolleu nada no xestor de contrasinais, ou non ten nada gardado de Ciclo.",
     managerUse: "Usar o gardado no xestor",
     changePassword: "Cambiar contrasinal",
     changePasswordHint:

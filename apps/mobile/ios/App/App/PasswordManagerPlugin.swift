@@ -29,11 +29,12 @@ public class PasswordManagerPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "read", returnType: CAPPluginReturnPromise)
     ]
 
-    /// The person closed the sheet.
+    /// The person closed the sheet that asks whether to save.
     private static let cancelled = "CANCELLED"
     /// No password manager took the request.
     private static let noManager = "NO_MANAGER"
-    /// The managers hold nothing for Ciclo.
+    /// Nothing came back: the managers hold nothing for Ciclo, or the person closed the sheet.
+    /// iOS gives both the same code, so the page's text has to be true of both.
     private static let nothingSaved = "NOTHING_SAVED"
     private static let failed = "FAILED"
     /// With www: openciclo.com redirects there, and Apple does not accept a redirect.
@@ -95,12 +96,11 @@ public class PasswordManagerPlugin: CAPPlugin, CAPBridgedPlugin {
             let request = SavedEntryRequest(window: window) { [weak self] answer in
                 self?.request = nil
                 switch answer {
-                case .entry(let saved):
+                case .success(let saved):
                     call.resolve(["id": saved.user, "password": saved.password])
-                case .nothingShown:
-                    call.reject("Not read", Self.nothingSaved)
                 case .failure(let error):
-                    call.reject("Not read", Self.code(of: error))
+                    let code = Self.code(of: error)
+                    call.reject("Not read", code == Self.cancelled ? Self.nothingSaved : code)
                 }
             }
             self.request = request
@@ -119,30 +119,13 @@ public class PasswordManagerPlugin: CAPPlugin, CAPBridgedPlugin {
 
 /// One question to the system: which saved password does the person want to use?
 private final class SavedEntryRequest: NSObject, ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
-    enum Answer {
-        case entry(ASPasswordCredential)
-        /// The system said "canceled" without having asked anyone.
-        case nothingShown
-        case failure(Error)
-    }
-
-    /// Nobody reads a sheet and closes it in less than this.
-    private static let shortestRefusal: TimeInterval = 0.8
-
     private let window: UIWindow
-    private let answer: (Answer) -> Void
+    private let answer: (Result<ASPasswordCredential, Error>) -> Void
     private var controller: ASAuthorizationController?
-    private var started = Date()
-    /// Whether something of the system came up in front of the app since the start.
-    private var sheetSeen = false
 
-    init(window: UIWindow, answer: @escaping (Answer) -> Void) {
+    init(window: UIWindow, answer: @escaping (Result<ASPasswordCredential, Error>) -> Void) {
         self.window = window
         self.answer = answer
-        super.init()
-        NotificationCenter.default.addObserver(
-            self, selector: #selector(sheetCameUp), name: UIApplication.willResignActiveNotification, object: nil
-        )
     }
 
     func start() {
@@ -150,12 +133,7 @@ private final class SavedEntryRequest: NSObject, ASAuthorizationControllerDelega
         controller.delegate = self
         controller.presentationContextProvider = self
         self.controller = controller
-        started = Date()
         controller.performRequests()
-    }
-
-    @objc private func sheetCameUp() {
-        sheetSeen = true
     }
 
     func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
@@ -167,14 +145,10 @@ private final class SavedEntryRequest: NSObject, ASAuthorizationControllerDelega
             answer(.failure(ASAuthorizationError(.invalidResponse)))
             return
         }
-        answer(.entry(saved))
+        answer(.success(saved))
     }
 
-    /// iOS answers "canceled" both when the person closes the sheet and when there is nothing to
-    /// show in one. The page says nothing in the first case and has to say so in the second.
     func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
-        let canceled = (error as? ASAuthorizationError)?.code == .canceled
-        let tooQuick = Date().timeIntervalSince(started) < Self.shortestRefusal
-        answer(canceled && !sheetSeen && tooQuick ? .nothingShown : .failure(error))
+        answer(.failure(error))
     }
 }

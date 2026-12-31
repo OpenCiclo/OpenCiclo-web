@@ -251,6 +251,7 @@ const es = {
   managerNone:
     "No hay un gestor de contraseñas listo en este móvil. Mira en sus ajustes que haya uno elegido y con tu cuenta.",
   managerNothingSaved: "Tu gestor de contraseñas no tiene nada guardado de Ciclo.",
+  managerNothingSavedIos: "No has elegido nada en el gestor de contraseñas, o no tiene nada guardado de Ciclo.",
   managerUse: "Usar la guardada en el gestor",
   changePassword: "Cambiar contraseña",
   changePasswordHint:
@@ -1303,6 +1304,7 @@ const en = {
   managerNone:
     "No password manager is ready on this phone. Check in its settings that one is chosen and signed in.",
   managerNothingSaved: "Your password manager has nothing saved for Ciclo.",
+  managerNothingSavedIos: "Nothing was chosen in the password manager, or it has nothing saved for Ciclo.",
   managerUse: "Use the one saved in the manager",
   changePassword: "Change password",
   changePasswordHint:

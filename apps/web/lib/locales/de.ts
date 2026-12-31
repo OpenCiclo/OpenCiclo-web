@@ -203,6 +203,7 @@ const locale: LocaleModule = {
     managerNone:
       "Auf diesem Handy ist kein Passwortmanager bereit. Prüfe in den Einstellungen, ob einer ausgewählt und angemeldet ist.",
     managerNothingSaved: "Dein Passwortmanager hat nichts für Ciclo gespeichert.",
+    managerNothingSavedIos: "Im Passwortmanager wurde nichts ausgewählt, oder er hat nichts für Ciclo gespeichert.",
     managerUse: "Aus dem Passwortmanager holen",
     changePassword: "Passwort ändern",
     changePasswordHint:

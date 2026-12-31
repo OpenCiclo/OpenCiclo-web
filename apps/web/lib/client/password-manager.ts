@@ -29,7 +29,10 @@ export type PasswordManagerPlugin = {
 /** What the manager keeps: the name it shows in its list, and the secret. */
 export type SavedEntry = { id: string; password: string };
 
-/** Why nothing was saved or read. "cancelled": the person closed the sheet, so there is nothing to tell them. */
+/**
+ * Why nothing was saved or read. "cancelled": the person closed the sheet, so there is nothing to tell them.
+ * On an iPhone, "nothing-saved" can also be a closed sheet: iOS does not tell them apart (`managerNothingSavedIos`).
+ */
 export type ManagerProblem = "cancelled" | "no-manager" | "nothing-saved" | "failed";
 
 export type PasswordManager = {

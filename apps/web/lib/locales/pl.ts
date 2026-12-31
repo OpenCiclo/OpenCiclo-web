@@ -201,6 +201,7 @@ const locale: LocaleModule = {
     managerNone:
       "Na tym telefonie nie ma gotowego menedżera haseł. Sprawdź w ustawieniach, czy któryś jest wybrany i zalogowany.",
     managerNothingSaved: "Twój menedżer haseł nie ma nic zapisanego dla Ciclo.",
+    managerNothingSavedIos: "Nic nie wybrano w menedżerze haseł albo nie ma on nic zapisanego dla Ciclo.",
     managerUse: "Użyj zapisanej w menedżerze",
     changePassword: "Zmień hasło",
     changePasswordHint:

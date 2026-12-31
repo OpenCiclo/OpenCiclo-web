@@ -202,6 +202,8 @@ const locale: LocaleModule = {
     managerNone:
       "Nessun gestore di password è pronto su questo telefono. Controlla nelle impostazioni che ce ne sia uno scelto e collegato al tuo account.",
     managerNothingSaved: "Il tuo gestore di password non ha nulla di salvato per Ciclo.",
+    managerNothingSavedIos:
+      "Non è stato scelto nulla nel gestore di password, oppure non ha nulla di salvato per Ciclo.",
     managerUse: "Usa quella salvata nel gestore",
     changePassword: "Cambia password",
     changePasswordHint:

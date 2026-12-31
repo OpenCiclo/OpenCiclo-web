@@ -203,6 +203,7 @@ const locale: LocaleModule = {
     managerNone:
       "Er is geen wachtwoordbeheerder klaar op deze telefoon. Kijk in de instellingen of er een is gekozen en ingelogd.",
     managerNothingSaved: "Je wachtwoordbeheerder heeft niets opgeslagen voor Ciclo.",
+    managerNothingSavedIos: "Er is niets gekozen in de wachtwoordbeheerder, of die heeft niets opgeslagen voor Ciclo.",
     managerUse: "Uit de wachtwoordbeheerder halen",
     changePassword: "Wachtwoord wijzigen",
     changePasswordHint:

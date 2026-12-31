@@ -109,6 +109,7 @@ const locale: LocaleModule = {
     managerNone:
       "No hi ha cap gestor de contrasenyes a punt en este mòbil. Mira a la configuració que n'hi haja un de triat i amb el teu compte.",
     managerNothingSaved: "El teu gestor de contrasenyes no té res guardat de Ciclo.",
+    managerNothingSavedIos: "No s'ha triat res al gestor de contrasenyes, o no té res guardat de Ciclo.",
     managerUse: "Usa la guardada al gestor",
     savePhraseInBrowserHint:
       "Escriu un nom i polsa guardar. És possible que el navegador et demane guardar la frase. Si no apareix l'avís, torna a polsar.",

@@ -26,7 +26,7 @@ final class HostedTests: CicloTestCase {
         tap(button("I already have an account"), "52-signed-out")
         tap(button("Super private mode"))
         tap(button("Use the one saved in the manager"))
-        XCTAssertTrue(says(oneOf: ["Your password manager has nothing saved for Ciclo."]), "nothing to offer, and it says so")
+        XCTAssertTrue(says(oneOf: ["Nothing was chosen in the password manager, or it has nothing saved for Ciclo."]), "nothing to offer, and it says so")
         picture("53-nothing-saved")
         let field = page.secureTextFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 10), "the phrase field")

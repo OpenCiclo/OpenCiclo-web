@@ -202,6 +202,7 @@ const locale: LocaleModule = {
     managerNone:
       "Mugikor honetan ez dago pasahitz-kudeatzailerik prest. Begiratu ezarpenetan bat aukeratuta eta zure kontuarekin dagoela.",
     managerNothingSaved: "Zure pasahitz-kudeatzaileak ez du Ciclorenik ezer gordeta.",
+    managerNothingSavedIos: "Ez da ezer aukeratu pasahitz-kudeatzailean, edo ez du Ciclorenik ezer gordeta.",
     managerUse: "Erabili kudeatzailean gordetakoa",
     changePassword: "Aldatu pasahitza",
     changePasswordHint:

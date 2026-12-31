@@ -44,8 +44,8 @@ describe("withAndroidCopy", () => {
 const ANDROID_ONLY =
   /Google|Android|fingerprint|huella|empremt|Fingerabdr|hatz-mark|empreinte|pegada|impront|vingerafdruk|odcis|digita(l|is)\b/i;
 
-// Not about a word: iOS does not tell the app whether a password was kept.
-const OTHER_FACT: Array<keyof Messages> = ["managerSaved"];
+// Not about a word: iOS does not tell the app whether a password was kept, or whether there was one to offer.
+const OTHER_FACT: Array<keyof Messages> = ["managerSaved", "managerNothingSaved"];
 
 describe("withIosCopy", () => {
   it("puts the iOS wording on top of the app wording and keeps the rest", () => {
