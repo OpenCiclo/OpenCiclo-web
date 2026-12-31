@@ -4,7 +4,7 @@ OpenCiclo
 Copyright © 2026 Emma Flora Harbison & Luis Rey Sánchez
 This page is Apache License 2.0. The logo it describes is not: it is a trademark, and its artwork is all rights reserved. See [TRADEMARKS.md](../../TRADEMARKS.md).
 
-The Ciclo mark is a dark disc with a white "round sea" inside. The sea is almost a circle, but its rim is bent by a few long waves, like a thick liquid. The still mark is the logo, the app icon and the favicon. The moving mark is the loading screen.
+The Ciclo mark is a dark disc with a white "round sea" inside. The sea is almost a circle, but its rim is bent by a few long waves, like a thick liquid. The still mark is the logo, the app icon and the favicon. The moving mark is the loading screen and the screens before a diary is open (first screen, sign-up, sign-in, lock).
 
 The design file is [sea-mark-motion.html](sea-mark-motion.html) ("En movimiento"). Open it in a browser to see the motion and try the controls.
 
@@ -41,6 +41,13 @@ The sea does not turn. Its shape stays in place and only the rim moves:
 
 The dark-page colors match `.dark .marketing-theme`. `BrandMark` in the app header follows the theme's primary colors instead, so it is rose there.
 
+On the entry screens the mark lies on a drifting light in the four phase colors, with a pair of its own (`--mark-disc` and `--mark-sea` in `globals.css`):
+
+| Theme | Disc | Sea |
+| --- | --- | --- |
+| Light | `#ffffff` | `#c9566f` |
+| Dark | `#f6f1f4` | `#3a2438` |
+
 ## Where it is used
 
 | Surface | File |
@@ -49,6 +56,7 @@ The dark-page colors match `.dark .marketing-theme`. `BrandMark` in the app head
 | Favicon | `apps/web/app/icon.svg`, `apps/web/app/favicon.ico` (16, 32, 48 px) |
 | Home-screen icons | `apps/web/app/apple-icon.tsx`, `apps/web/app/pwa-icon/[size]/route.tsx` |
 | Loading screen | `apps/web/components/boot-splash.tsx`, `apps/web/lib/brand/boot-splash-script.ts` |
+| First screen, sign-up, sign-in, lock | `apps/web/components/entry/living-mark.tsx` |
 | Android icon | `apps/mobile/android/app/src/main/res/drawable/ic_launcher_*.xml` (adaptive and themed), `mipmap-*/ic_launcher*.png` (Android 7) |
 | Android splash | `res/values/styles.xml`, `drawable/splash*.xml`, `values*/brand_colors.xml` |
 
@@ -59,6 +67,10 @@ The loading screen covers the page from the first paint until the app is ready, 
 A small inline script shows it and moves the sea before React loads. If scripts are off, CSS keeps it hidden.
 
 On Android the system splash shows the still mark first, with a 160 dp disc on the page background. The web loading screen then draws the same mark at the same size and starts the waves, so the hand-over is seamless.
+
+## Entry screens
+
+The sea moves as on the loading screen, 30 times a second, and a glow behind the mark breathes: in for 4.2 s, out for 5.8 s. The mark itself does not change size. The movement stops when the page is hidden, and people who ask for reduced motion get the still mark.
 
 ## Changing the mark
 

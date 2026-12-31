@@ -14,3 +14,8 @@ export function hidesAppChrome(pathname: string): boolean {
     pathname.startsWith("/console")
   );
 }
+
+/** Screens with the entry look (components/entry/): the first screen, sign-up and sign-in. */
+export function isEntryScreen(pathname: string, signedIn: boolean): boolean {
+  return pathname === "/onboarding" || pathname === "/unlock" || (pathname === "/app" && !signedIn);
+}

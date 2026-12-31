@@ -14,11 +14,7 @@ export function HomeView() {
     return <div className="p-8 text-sm text-muted-foreground">…</div>;
   }
   if (!wallet) {
-    return (
-      <AppShell>
-        <WelcomeScreen />
-      </AppShell>
-    );
+    return <WelcomeScreen />;
   }
   return (
     <AppShell size="wide">

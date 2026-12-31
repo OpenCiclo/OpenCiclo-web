@@ -12,9 +12,12 @@ import { Input, PasswordInput } from "@/components/ui/input";
 export function SavePhraseForm({
   mnemonic,
   t,
+  quiet = false,
 }: {
   mnemonic: string;
   t: Messages;
+  /** Next to a main button of the screen's own (sign-up): this one steps back. */
+  quiet?: boolean;
 }) {
   const [askName, setAskName] = useState(false);
   const [username, setUsername] = useState("");
@@ -70,7 +73,7 @@ export function SavePhraseForm({
       />
       <p className="text-xs text-muted-foreground">{t.savePhraseInBrowserHint}</p>
       {message ? <p className="text-sm">{message}</p> : null}
-      <Button type="submit" disabled={busy}>
+      <Button type="submit" variant={quiet ? "outline" : "default"} disabled={busy}>
         {t.saveInBrowser}
       </Button>
     </form>

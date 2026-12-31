@@ -2,6 +2,7 @@
 
 import { useCallback, useId, useState } from "react";
 import { useRouter } from "next/navigation";
+import { KeyRound, Mail, Smartphone } from "lucide-react";
 
 import { IS_NATIVE_APP } from "@/lib/app-target";
 import { type Wallet } from "@/lib/crypto/wallet";
@@ -22,14 +23,13 @@ import {
 import { maskEmail } from "@/lib/client/kit-store";
 import { gatedSignupMethod, type SignupMethod } from "@/lib/client/signup-consent";
 import { PolicyDialog } from "@/components/policy-dialog";
-import { AppShell } from "@/components/app-shell";
+import { EntryInput, EntryPassword } from "@/components/entry/entry-field";
+import { EntryOption } from "@/components/entry/entry-option";
+import { EntryPanel, EntryStep } from "@/components/entry/entry-shell";
 import { UpdateNotice, updateErrorMessage } from "@/components/update-notice";
 import { PhraseBackup } from "@/components/phrase-backup";
 import { SavePhraseForm } from "@/components/save-phrase-form";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input, PasswordInput } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 // "device": Android only. Same phrase steps as "phrase", but the diary stays on the phone.
 type Method = "choose" | "email" | "phrase" | "device";
@@ -216,32 +216,41 @@ export default function OnboardingPage() {
   }
   useBackStep(method === "choose" ? null : stepBack);
 
+  // What this step says at its top.
+  const heading =
+    method === "choose"
+      ? { key: "choose", title: t.createAccount, body: t.chooseModeIntro }
+      : method === "email"
+        ? emailPhase === "form"
+          ? { key: "email", title: t.emailAccountTitle, body: t.emailAccountBody }
+          : pendingSignup?.confirmed
+            ? { key: "open", title: t.pendingSignupTitle }
+            : { key: "code", title: t.verifyEmailTitle, body: t.verifyEmailBody.replace("{email}", maskEmail(email)) }
+        : method === "device"
+          ? { key: `device-${step}`, title: t.deviceMode, body: t.deviceModeBody }
+          : { key: `phrase-${step}`, title: t.superPrivateMode, body: t.onboardingBody };
 
   return (
-    <AppShell>
-      <button
-        type="button"
-        className="mb-4 text-sm underline"
-        onClick={method === "choose" ? () => goBack(router) : stepBack}
-      >
-        {t.back}
-      </button>
+    <EntryStep
+      title={heading.title}
+      body={heading.body}
+      stepKey={heading.key}
+      onBack={method === "choose" ? () => goBack(router) : stepBack}
+    >
       {/* An on-device diary needs no host: a host refusing this build does not matter there. */}
-      {method === "device" ? null : <UpdateNotice className="mb-4" />}
+      {method === "device" ? null : <UpdateNotice />}
 
       {method === "choose" ? (
         <>
-          <h1 className="text-2xl font-semibold">{t.createAccount}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">{t.chooseModeIntro}</p>
           {/* What is stored and where, and an explicit yes, before any diary exists (all three ways). Not saved anywhere. */}
-          <Card className="mt-4 flex flex-col gap-3 border-primary/20 bg-primary/5 p-4 text-sm leading-6">
-            <h2 className="font-semibold text-card-foreground">{t.signupConsentTitle}</h2>
+          <EntryPanel className="flex flex-col gap-3 text-sm leading-6">
+            <h2 className="text-base font-bold">{t.signupConsentTitle}</h2>
             <p className="text-muted-foreground">{t.signupConsentHosted}</p>
             {IS_NATIVE_APP ? <p className="text-muted-foreground">{t.signupConsentDevice}</p> : null}
-            <label className="flex items-start gap-2 font-medium text-card-foreground">
+            <label className="flex items-start gap-3 py-1 text-[0.9375rem] font-semibold">
               <input
                 type="checkbox"
-                className="mt-1.5"
+                className="mt-px size-5.5 shrink-0"
                 checked={consented}
                 onChange={(event) => setConsented(event.target.checked)}
               />
@@ -250,214 +259,179 @@ export default function OnboardingPage() {
             {/* Opens over this screen, so the tick survives reading the policy. */}
             <button
               type="button"
-              className="self-start font-medium text-primary underline"
+              className="self-start py-1 font-semibold underline underline-offset-[3px]"
               onClick={() => setPolicyOpen(true)}
             >
               {t.privacyPolicy}
             </button>
             {consented ? null : (
-              <p id={consentHintId} className="text-xs text-muted-foreground">
+              <p id={consentHintId} className="text-[0.8125rem] leading-normal text-muted-foreground">
                 {t.signupConsentRequired}
               </p>
             )}
-          </Card>
+          </EntryPanel>
           {policyOpen ? <PolicyDialog onClose={closePolicy} /> : null}
-          <div className="mt-6 flex flex-col gap-3">
-            <Card className="flex flex-col gap-3">
-              <div>
-                <p className="text-xs font-medium text-primary">{t.recommended}</p>
-                <h2 className="mt-1 font-medium">{t.createWithEmail}</h2>
-                <p className="mt-1 text-sm text-muted-foreground">{t.createWithEmailHint}</p>
-              </div>
-              <Button disabled={!consented} aria-describedby={consentHint} onClick={() => startSignup("email")}>
-                {t.createWithEmail}
-              </Button>
-            </Card>
-            <Card className="flex flex-col gap-3">
-              <div>
-                <h2 className="font-medium">{t.superPrivateMode}</h2>
-                <p className="mt-1 text-sm text-muted-foreground">{t.superPrivateHint}</p>
-              </div>
-              <Button
-                variant="outline"
-                disabled={!consented}
-                aria-describedby={consentHint}
-                onClick={() => startSignup("phrase")}
-              >
-                {t.superPrivateMode}
-              </Button>
-            </Card>
+          <div className="flex flex-col gap-3">
+            <EntryOption
+              icon={Mail}
+              badge={t.recommended}
+              title={t.createWithEmail}
+              hint={t.createWithEmailHint}
+              primary
+              disabled={!consented}
+              describedBy={consentHint}
+              onClick={() => startSignup("email")}
+            />
+            <EntryOption
+              icon={KeyRound}
+              title={t.superPrivateMode}
+              hint={t.superPrivateHint}
+              disabled={!consented}
+              describedBy={consentHint}
+              onClick={() => startSignup("phrase")}
+            />
             {IS_NATIVE_APP ? (
-              <Card className="flex flex-col gap-3">
-                <div>
-                  <h2 className="font-medium">{t.deviceMode}</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">{t.deviceModeHint}</p>
-                </div>
-                <Button
-                  variant="outline"
-                  disabled={!consented}
-                  aria-describedby={consentHint}
-                  onClick={() => startSignup("device")}
-                >
-                  {t.deviceMode}
-                </Button>
-              </Card>
+              <EntryOption
+                icon={Smartphone}
+                title={t.deviceMode}
+                hint={t.deviceModeHint}
+                disabled={!consented}
+                describedBy={consentHint}
+                onClick={() => startSignup("device")}
+              />
             ) : null}
           </div>
         </>
       ) : null}
 
       {method === "email" && emailPhase === "form" ? (
-        <>
-          <h1 className="text-2xl font-semibold">{t.emailAccountTitle}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">{t.emailAccountBody}</p>
-          <Card className="mt-4">
-            <form className="flex flex-col gap-3" onSubmit={(event) => void finishEmail(event)}>
-              <Label htmlFor="ciclo-email">{t.email}</Label>
-              <Input
-                id="ciclo-email"
-                name="username"
-                type="email"
-                autoComplete="username"
-                required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
-              <Label htmlFor="ciclo-password">{t.password}</Label>
-              <PasswordInput
-                id="ciclo-password"
-                name="new-password"
-                autoComplete="new-password"
-                required
-                minLength={8}
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                showLabel={t.showPassword}
-                hideLabel={t.hidePassword}
-              />
-              <Label htmlFor="ciclo-confirm">{t.confirmPassword}</Label>
-              <PasswordInput
-                id="ciclo-confirm"
-                name="new-password-confirm"
-                autoComplete="new-password"
-                required
-                minLength={8}
-                value={confirm}
-                onChange={(event) => setConfirm(event.target.value)}
-                showLabel={t.showPassword}
-                hideLabel={t.hidePassword}
-              />
-              <p className="text-xs text-muted-foreground">{t.passwordHint}</p>
-              {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
-              <Button type="submit" disabled={busy}>
-                {t.createAccount}
-              </Button>
-            </form>
-          </Card>
-        </>
+        <EntryPanel>
+          <form className="flex flex-col gap-4" onSubmit={(event) => void finishEmail(event)}>
+            <EntryInput
+              id="ciclo-email"
+              label={t.email}
+              name="username"
+              type="email"
+              autoComplete="username"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+            <EntryPassword
+              id="ciclo-password"
+              label={t.password}
+              name="new-password"
+              autoComplete="new-password"
+              required
+              minLength={8}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+            <EntryPassword
+              id="ciclo-confirm"
+              label={t.confirmPassword}
+              name="new-password-confirm"
+              autoComplete="new-password"
+              required
+              minLength={8}
+              value={confirm}
+              onChange={(event) => setConfirm(event.target.value)}
+            />
+            <p className="text-[0.8125rem] leading-normal text-muted-foreground">{t.passwordHint}</p>
+            {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+            <Button type="submit" size="lg" disabled={busy}>
+              {t.createAccount}
+            </Button>
+          </form>
+        </EntryPanel>
       ) : null}
 
       {method === "email" && emailPhase === "code" && pendingSignup?.confirmed ? (
         // The code went through before (the app closed, or the diary did not open): only opening it is left.
-        <>
-          <h1 className="text-2xl font-semibold">{t.pendingSignupTitle}</h1>
-          <Card className="mt-4">
-            <form className="flex flex-col gap-3" onSubmit={(event) => void finishEmailCode(event)}>
-              <p className="text-sm text-muted-foreground">{t.signupConfirmedLoadFailed}</p>
-              {error && error !== t.signupConfirmedLoadFailed ? (
-                <p role="alert" className="text-sm text-destructive">{error}</p>
-              ) : null}
-              <Button type="submit" disabled={busy}>
-                {t.next}
-              </Button>
-            </form>
-          </Card>
-        </>
+        <EntryPanel>
+          <form className="flex flex-col gap-4" onSubmit={(event) => void finishEmailCode(event)}>
+            <p className="text-sm leading-6 text-muted-foreground">{t.signupConfirmedLoadFailed}</p>
+            {error && error !== t.signupConfirmedLoadFailed ? (
+              <p role="alert" className="text-sm text-destructive">{error}</p>
+            ) : null}
+            <Button type="submit" size="lg" disabled={busy}>
+              {t.next}
+            </Button>
+          </form>
+        </EntryPanel>
       ) : null}
 
       {method === "email" && emailPhase === "code" && !pendingSignup?.confirmed ? (
-        <>
-          <h1 className="text-2xl font-semibold">{t.verifyEmailTitle}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {t.verifyEmailBody.replace("{email}", maskEmail(email))}
-          </p>
-          <Card className="mt-4">
-            <form className="flex flex-col gap-3" onSubmit={(event) => void finishEmailCode(event)}>
-              <Label htmlFor="ciclo-email-code">{t.verifyEmailCode}</Label>
-              <Input
-                id="ciclo-email-code"
-                name="one-time-code"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                autoFocus
-                required
-                minLength={6}
-                maxLength={6}
-                pattern="[0-9]{6}"
-                value={code}
-                onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
-              />
-              {error ? (
-                <p
-                  className={
-                    error === t.codeSent ? "text-sm text-muted-foreground" : "text-sm text-destructive"
-                  }
-                >
-                  {error}
-                </p>
-              ) : null}
-              <Button type="submit" disabled={busy || code.length !== 6}>
-                {t.next}
-              </Button>
-              <Button type="button" variant="outline" disabled={busy} onClick={() => void resend()}>
-                {t.resendCode}
-              </Button>
-              <p className="text-xs text-muted-foreground">{t.codeDelayedSignup}</p>
-              <button
-                type="button"
-                className="text-sm underline"
-                onClick={() => {
-                  setEmailPhase("form");
-                  setCode("");
-                  setError(null);
-                }}
+        <EntryPanel>
+          <form className="flex flex-col gap-4" onSubmit={(event) => void finishEmailCode(event)}>
+            <EntryInput
+              id="ciclo-email-code"
+              label={t.verifyEmailCode}
+              name="one-time-code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              autoFocus
+              required
+              minLength={6}
+              maxLength={6}
+              pattern="[0-9]{6}"
+              value={code}
+              onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+            />
+            {error ? (
+              <p
+                className={
+                  error === t.codeSent ? "text-sm text-muted-foreground" : "text-sm text-destructive"
+                }
               >
-                {t.changeEmail}
-              </button>
-            </form>
-          </Card>
-        </>
+                {error}
+              </p>
+            ) : null}
+            <Button type="submit" size="lg" disabled={busy || code.length !== 6}>
+              {t.next}
+            </Button>
+            <Button type="button" size="lg" variant="outline" disabled={busy} onClick={() => void resend()}>
+              {t.resendCode}
+            </Button>
+            <p className="text-[0.8125rem] leading-normal text-muted-foreground">{t.codeDelayedSignup}</p>
+            <button
+              type="button"
+              className="self-center py-1 text-sm font-semibold underline underline-offset-[3px]"
+              onClick={() => {
+                setEmailPhase("form");
+                setCode("");
+                setError(null);
+              }}
+            >
+              {t.changeEmail}
+            </button>
+          </form>
+        </EntryPanel>
       ) : null}
 
       {method === "phrase" || method === "device" ? (
         <>
-          <h1 className="text-2xl font-semibold">{method === "device" ? t.deviceMode : t.superPrivateMode}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {method === "device" ? t.deviceModeBody : t.onboardingBody}
-          </p>
           {!wallet ? (
-            <Button className="mt-6 w-full" onClick={generate}>
+            <Button size="lg" className="w-full" onClick={generate}>
               {t.createWallet}
             </Button>
           ) : null}
           {wallet && step === "show" ? (
-            <Card className="mt-6 flex flex-col gap-3">
+            <EntryPanel className="flex flex-col gap-4">
               <PhraseBackup mnemonic={wallet.mnemonic} t={t} onSave={saveFile} />
-              <SavePhraseForm key={wallet.mnemonic} mnemonic={wallet.mnemonic} t={t} />
-              <Button type="button" onClick={() => setStep("confirm")}>
+              <SavePhraseForm key={wallet.mnemonic} mnemonic={wallet.mnemonic} t={t} quiet />
+              <Button type="button" size="lg" onClick={() => setStep("confirm")}>
                 {t.next}
               </Button>
-            </Card>
+            </EntryPanel>
           ) : null}
           {wallet && step === "confirm" ? (
-            <Card className="mt-6">
-              <form className="flex flex-col gap-3" onSubmit={(event) => void finishPhrase(event)}>
-                <h2 className="font-medium">{t.confirmTitle}</h2>
-                <Label htmlFor="ciclo-word">
-                  {t.confirmWord} {checkIndex + 1}
-                </Label>
-                <Input
+            <EntryPanel>
+              <form className="flex flex-col gap-4" onSubmit={(event) => void finishPhrase(event)}>
+                <h2 className="font-bold">{t.confirmTitle}</h2>
+                <EntryInput
                   id="ciclo-word"
+                  label={`${t.confirmWord} ${checkIndex + 1}`}
                   value={guess}
                   onChange={(event) => setGuess(event.target.value)}
                   autoComplete="off"
@@ -466,15 +440,15 @@ export default function OnboardingPage() {
                   spellCheck={false}
                 />
                 {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
-                <Button type="submit" disabled={busy}>
+                <Button type="submit" size="lg" disabled={busy}>
                   {t.next}
                 </Button>
               </form>
-            </Card>
+            </EntryPanel>
           ) : null}
         </>
       ) : null}
       {saveFileDialog}
-    </AppShell>
+    </EntryStep>
   );
 }

@@ -10,7 +10,7 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
   return (
     <input
       className={cn(
-        "flex min-h-11 w-full rounded-xl border border-input bg-background px-3 py-2 text-base md:text-sm",
+        "flex min-h-11 w-full rounded-xl border border-input bg-field px-3 py-2 text-base md:text-sm",
         className,
       )}
       {...props}
@@ -36,7 +36,7 @@ export function PasswordInput({ className, showLabel, hideLabel, ...props }: Pas
         {...props}
         type={visible ? "text" : "password"}
         className={cn(
-          "flex min-h-11 w-full rounded-xl border border-input bg-background px-3 py-2 pr-11 text-base md:text-sm",
+          "flex min-h-11 w-full rounded-xl border border-input bg-field px-3 py-2 pr-11 text-base md:text-sm",
           className,
         )}
       />
@@ -57,7 +57,7 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
   return (
     <textarea
       className={cn(
-        "flex min-h-28 w-full rounded-xl border border-input bg-background px-3 py-2 text-base md:text-sm",
+        "flex min-h-28 w-full rounded-xl border border-input bg-field px-3 py-2 text-base md:text-sm",
         className,
       )}
       {...props}
