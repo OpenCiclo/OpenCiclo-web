@@ -10,7 +10,7 @@ The browser still creates a 12-word phrase in the background. Your password **wr
 - Sign-in on a new device: same email and password. If this browser does not have the kit yet, the app downloads the **encrypted** kit (rate-limited). The password unwraps it locally. Day to day you do not need to open your inbox.
 - **Creating** the account is different: Ciclo sends a 6-digit code to that inbox once. Without the code, nobody can claim your address. The code does not unwrap the phrase, reset the password, or open the diary. If the app closes while you read the email, the start screen offers to finish: the new account waits on this device (sealed by Android Keystore in the app, for this tab only in a browser).
 - If you changed the password on another device, this device takes the new one: when its saved copy does not open, it fetches the current one from the server.
-- The browser can save the password like any other site.
+- The browser can save the password like any other site. In the Android app, tick **Save in the password manager** before **Create account** (see below).
 - **Keep me signed in** (on by default) stores the unlock secret on this device so you do not type the password every visit. Sign out clears it. Anyone with this browser profile can open the diary until then. In the phone app the secret is sealed by a key in the phone's own key storage, so a copy of the app's files does not reveal it; anyone using the unlocked phone can still open the diary.
 - You can **change the password** in Settings while signed in. That re-wraps the same phrase. It does not re-encrypt the diary, and it is not a reset by email.
 
@@ -29,6 +29,14 @@ Save it in a password manager, or write it down somewhere you actually control. 
 Signing in with a phrase never creates an account. If no account uses the phrase you type, Ciclo says so and opens nothing. A mistyped word can still form a valid phrase, so check the 12 words before you create a new account. Only **Create account** makes a new one.
 
 On the 12-word setup screen, **Save in the browser** is a normal username + password form (the phrase is the password). The app cannot force the manager to store it; accept the browser prompt if it appears. Copy and download still work. A copied phrase is cleared from the clipboard about a minute later when Ciclo can tell nothing else was copied since. The phone app has no **Save in the browser** form; there, **Download** saves the words on the phone or shares them with another app, and Settings calls the section **Your 12-word phrase**.
+
+### Your phone's password manager (Android 14 or later)
+
+Under **Copy** and **Download**, the Android app has a third way to keep the 12 words: **Save in the password manager**. It is optional, and nothing is saved unless you tap it. Android then shows its own sheet and saves the phrase in the manager you use. To sign in later, tap **Use the one saved in the manager** on the sign-in screen and pick the entry. Email accounts can do the same with the email and password.
+
+That manager is not part of Ciclo. By default it is Google's, which copies what it saves to your Google account, so anyone who gets into that account could open your diary. If you chose **Super private mode** so that nobody else holds a copy, write the words down instead.
+
+Signing out of Ciclo or deleting your account does not remove that copy. Delete it in the password manager. The last four characters of an entry's name come from its phrase, so you can tell two diaries apart in the list.
 
 Settings (and the 12-word setup screen) can also show a QR of the **same** phrase. It is not a new secret. Anyone who photographs it can open the diary.
 

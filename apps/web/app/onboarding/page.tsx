@@ -9,6 +9,7 @@ import { type Wallet } from "@/lib/crypto/wallet";
 import { useBackStep } from "@/lib/client/android-back";
 import { goBack, returnTo } from "@/lib/client/back-navigation";
 import { storeBrowserPassword } from "@/lib/client/credentials";
+import { emailEntry, managerProblemText, usePasswordManager } from "@/lib/client/password-manager";
 import { AccountMismatchError, HttpError } from "@/lib/client/api";
 import { UpdateRequiredError } from "@/lib/client/http";
 import { useSaveFile } from "@/components/save-file-dialog";
@@ -27,6 +28,7 @@ import { EntryInput, EntryPassword } from "@/components/entry/entry-field";
 import { EntryOption } from "@/components/entry/entry-option";
 import { EntryPanel, EntryStep } from "@/components/entry/entry-shell";
 import { UpdateNotice, updateErrorMessage } from "@/components/update-notice";
+import { SaveInManagerOption } from "@/components/password-manager";
 import { PhraseBackup } from "@/components/phrase-backup";
 import { SavePhraseForm } from "@/components/save-phrase-form";
 import { Button } from "@/components/ui/button";
@@ -68,6 +70,9 @@ export default function OnboardingPage() {
   const email = enteredEmail ?? pendingSignup?.email ?? "";
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  // The phone's own password manager (Android app). Off until the person ticks it.
+  const manager = usePasswordManager();
+  const [keepInManager, setKeepInManager] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Which word to type back. Another one for each phrase, so the answer needs the whole phrase saved.
@@ -139,8 +144,11 @@ export default function OnboardingPage() {
       setEmailPhase("form");
       await createEmailAccount(email, password, { persist: true });
       await storeBrowserPassword(email.trim().toLowerCase(), password);
+      const problem = keepInManager && manager ? await manager.save(emailEntry(email, password)) : null;
       setEmailPhase("code");
       setCode("");
+      // The account is there either way: the next step says it, and goes on.
+      if (problem) setError(managerProblemText(problem, "save", t));
     } catch (cause) {
       if (cause instanceof MailNotConfiguredError) setError(t.mailNotConfigured);
       else if (cause instanceof RateLimitedError) setError(t.tooManyEmailCodes);
@@ -338,6 +346,7 @@ export default function OnboardingPage() {
               onChange={(event) => setConfirm(event.target.value)}
             />
             <p className="text-[0.8125rem] leading-normal text-muted-foreground">{t.passwordHint}</p>
+            <SaveInManagerOption id="ciclo-manager" checked={keepInManager} onChange={setKeepInManager} t={t} />
             {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
             <Button type="submit" size="lg" disabled={busy}>
               {t.createAccount}
@@ -418,7 +427,12 @@ export default function OnboardingPage() {
           ) : null}
           {wallet && step === "show" ? (
             <EntryPanel className="flex flex-col gap-4">
-              <PhraseBackup mnemonic={wallet.mnemonic} t={t} onSave={saveFile} />
+              <PhraseBackup
+                wallet={wallet}
+                kind={method === "device" ? t.deviceMode : t.superPrivateMode}
+                t={t}
+                onSave={saveFile}
+              />
               <SavePhraseForm key={wallet.mnemonic} mnemonic={wallet.mnemonic} t={t} quiet />
               <Button type="button" size="lg" onClick={() => setStep("confirm")}>
                 {t.next}

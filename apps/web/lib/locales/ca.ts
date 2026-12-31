@@ -187,6 +187,16 @@ const locale: LocaleModule = {
     savePhraseInBrowserHint:
       "Escriu un nom i prem desa. És possible que el navegador et demani desar la frase. Si no apareix l'avís, torna-hi a prémer.",
     passwordManagerAccount: "Nom al gestor de contrasenyes",
+    managerSave: "Desa al gestor de contrasenyes",
+    managerSaveHint:
+      "Opcional. El gestor del mòbil la pot copiar al teu compte de Google. Qui entri en aquest compte podria obrir el teu diari.",
+    managerSavePasswordHint: "El del teu mòbil. La pot copiar al teu compte de Google.",
+    managerSaved: "Desada al gestor de contrasenyes.",
+    managerNotSaved: "No s'ha desat al gestor de contrasenyes.",
+    managerNone:
+      "No hi ha cap gestor de contrasenyes a punt en aquest mòbil. Mira a la configuració que n'hi hagi un de triat i amb el teu compte.",
+    managerNothingSaved: "El teu gestor de contrasenyes no té res desat de Ciclo.",
+    managerUse: "Fes servir la desada al gestor",
     changePassword: "Canvia la contrasenya",
     changePasswordHint:
       "La contrasenya nova xifra la mateixa frase. El diari no es torna a xifrar. Continua sense haver-hi cap restabliment per correu.",

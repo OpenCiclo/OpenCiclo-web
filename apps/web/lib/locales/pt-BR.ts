@@ -188,6 +188,16 @@ const locale: LocaleModule = {
     savePhraseInBrowserHint:
       "Digite um nome e pressione salvar. O navegador pode pedir para salvar a frase. Se o aviso não aparecer, pressione salvar de novo.",
     passwordManagerAccount: "Nome no gerenciador de senhas",
+    managerSave: "Salvar no gerenciador de senhas",
+    managerSaveHint:
+      "Opcional. O gerenciador do seu celular pode copiá-la para sua conta do Google. Quem entrar nessa conta poderia abrir seu diário.",
+    managerSavePasswordHint: "O do seu celular. Pode copiá-la para sua conta do Google.",
+    managerSaved: "Salva no gerenciador de senhas.",
+    managerNotSaved: "Não foi salva no gerenciador de senhas.",
+    managerNone:
+      "Não há um gerenciador de senhas pronto neste celular. Veja nas configurações se há um escolhido e com a sua conta.",
+    managerNothingSaved: "Seu gerenciador de senhas não tem nada salvo do Ciclo.",
+    managerUse: "Usar a salva no gerenciador",
     changePassword: "Alterar senha",
     changePasswordHint:
       "A nova senha protege a mesma frase. O diário não é criptografado de novo. Continua sem haver redefinição por e-mail.",

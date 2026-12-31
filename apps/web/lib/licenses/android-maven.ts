@@ -15,7 +15,7 @@
 // there is one; skip "(c)" constraints, `project :…` lines and BOMs, which ship
 // no code). For each new artifact, read the license in its POM and look inside
 // the jar/aar for NOTICE files: an Apache-2.0 NOTICE must be reproduced here.
-// Last generated 2026-11-19 (Capacitor 8.6.2, cordova-android 14.0.1).
+// Last generated 2026-12-31 (Capacitor 8.6.2, cordova-android 14.0.1).
 
 export type MavenLibrary = {
   /** What the page shows. */
@@ -55,6 +55,7 @@ export const ANDROID_MAVEN_LIBRARIES: MavenLibrary[] = [
       "androidx.core:core-ktx:1.17.0",
       "androidx.core:core-splashscreen:1.2.0",
       "androidx.core:core-viewtree:1.0.0",
+      "androidx.credentials:credentials:1.6.0",
       "androidx.cursoradapter:cursoradapter:1.0.0",
       "androidx.customview:customview:1.0.0",
       "androidx.drawerlayout:drawerlayout:1.0.0",
@@ -123,7 +124,7 @@ export const ANDROID_MAVEN_LIBRARIES: MavenLibrary[] = [
     holder: "JetBrains s.r.o. and Kotlin Programming Language contributors",
     license: "Apache-2.0",
     url: "https://github.com/JetBrains/kotlin",
-    artifacts: ["org.jetbrains.kotlin:kotlin-stdlib:2.0.21"],
+    artifacts: ["org.jetbrains.kotlin:kotlin-stdlib:2.1.20"],
   },
   {
     name: "kotlinx.coroutines",
@@ -131,9 +132,9 @@ export const ANDROID_MAVEN_LIBRARIES: MavenLibrary[] = [
     license: "Apache-2.0",
     url: "https://github.com/Kotlin/kotlinx.coroutines",
     artifacts: [
-      "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1",
-      "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1",
-      "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.8.1",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.9.0",
     ],
   },
 ];

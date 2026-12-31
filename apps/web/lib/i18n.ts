@@ -236,6 +236,17 @@ const es = {
   savePhraseInBrowserHint:
     "Escribe un nombre y pulsa guardar. El navegador puede pedirte guardar la frase. Si no aparece el aviso, pulsa otra vez.",
   passwordManagerAccount: "Nombre en el gestor",
+  // The phone's own password manager, in the Android app (lib/client/password-manager.ts).
+  managerSave: "Guardar en el gestor de contraseñas",
+  managerSaveHint:
+    "Opcional. El gestor de tu móvil puede copiarla a tu cuenta de Google. Quien entre en esa cuenta podría abrir tu diario.",
+  managerSavePasswordHint: "El de tu móvil. Puede copiarla a tu cuenta de Google.",
+  managerSaved: "Guardada en el gestor de contraseñas.",
+  managerNotSaved: "No se ha guardado en el gestor de contraseñas.",
+  managerNone:
+    "No hay un gestor de contraseñas listo en este móvil. Mira en sus ajustes que haya uno elegido y con tu cuenta.",
+  managerNothingSaved: "Tu gestor de contraseñas no tiene nada guardado de Ciclo.",
+  managerUse: "Usar la guardada en el gestor",
   changePassword: "Cambiar contraseña",
   changePasswordHint:
     "La contraseña nueva envuelve la misma frase. El diario no se vuelve a cifrar. Sigue sin haber reset por correo.",
@@ -1273,6 +1284,16 @@ const en = {
   savePhraseInBrowserHint:
     "Type a name and press save. The browser may ask to store the phrase. If no prompt appears, press save again.",
   passwordManagerAccount: "Name in the password manager",
+  managerSave: "Save in the password manager",
+  managerSaveHint:
+    "Optional. Your phone's manager may copy it to your Google account. Anyone who gets into that account could open your diary.",
+  managerSavePasswordHint: "The one on your phone. It may copy it to your Google account.",
+  managerSaved: "Saved in the password manager.",
+  managerNotSaved: "It was not saved in the password manager.",
+  managerNone:
+    "No password manager is ready on this phone. Check in its settings that one is chosen and signed in.",
+  managerNothingSaved: "Your password manager has nothing saved for Ciclo.",
+  managerUse: "Use the one saved in the manager",
   changePassword: "Change password",
   changePasswordHint:
     "The new password wraps the same phrase. The diary is not re-encrypted. There is still no email reset.",

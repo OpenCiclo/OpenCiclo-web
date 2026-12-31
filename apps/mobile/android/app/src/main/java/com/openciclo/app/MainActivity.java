@@ -28,6 +28,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         // Local plugins must be registered before the bridge starts.
         registerPlugin(DeviceVaultPlugin.class);
+        registerPlugin(PasswordManagerPlugin.class);
         super.onCreate(savedInstanceState);
         // Android keeps no picture of the diary for the recents screen, for every
         // account: once the app has left the front, recents shows it without its

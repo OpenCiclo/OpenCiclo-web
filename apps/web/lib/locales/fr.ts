@@ -188,6 +188,16 @@ const locale: LocaleModule = {
     savePhraseInBrowserHint:
       "Saisis un nom et appuie sur Enregistrer. Le navigateur peut te proposer d’enregistrer la phrase. Si rien n’apparaît, appuie à nouveau.",
     passwordManagerAccount: "Nom dans le gestionnaire",
+    managerSave: "Enregistrer dans le gestionnaire de mots de passe",
+    managerSaveHint:
+      "Facultatif. Le gestionnaire de ton téléphone peut la copier sur ton compte Google. Toute personne qui accède à ce compte pourrait ouvrir ton journal.",
+    managerSavePasswordHint: "Celui de ton téléphone. Il peut le copier sur ton compte Google.",
+    managerSaved: "Enregistrée dans le gestionnaire de mots de passe.",
+    managerNotSaved: "Rien n’a été enregistré dans le gestionnaire de mots de passe.",
+    managerNone:
+      "Aucun gestionnaire de mots de passe n’est prêt sur ce téléphone. Vérifie dans ses réglages qu’il y en a un de choisi et connecté à ton compte.",
+    managerNothingSaved: "Ton gestionnaire de mots de passe n’a rien d’enregistré pour Ciclo.",
+    managerUse: "Utiliser le gestionnaire de mots de passe",
     changePassword: "Changer le mot de passe",
     changePasswordHint:
       "Le nouveau mot de passe protège la même phrase. Le journal n’est pas rechiffré. Il n’y a toujours pas de réinitialisation par e-mail.",

@@ -98,6 +98,15 @@ const locale: LocaleModule = {
       "En este mòbil el diari queda obert fins que tanques la sessió. Qualsevol persona que use este mòbil desbloquejat el pot obrir.",
     saveInBrowser: "Guarda al navegador",
     savedInBrowser: "És possible que el navegador et demane guardar-ho. Si apareix l'avís, accepta'l.",
+    managerSave: "Guarda al gestor de contrasenyes",
+    managerSaveHint:
+      "Opcional. El gestor del mòbil la pot copiar al teu compte de Google. Qui entre en este compte podria obrir el teu diari.",
+    managerSaved: "Guardada al gestor de contrasenyes.",
+    managerNotSaved: "No s'ha guardat al gestor de contrasenyes.",
+    managerNone:
+      "No hi ha cap gestor de contrasenyes a punt en este mòbil. Mira a la configuració que n'hi haja un de triat i amb el teu compte.",
+    managerNothingSaved: "El teu gestor de contrasenyes no té res guardat de Ciclo.",
+    managerUse: "Usa la guardada al gestor",
     savePhraseInBrowserHint:
       "Escriu un nom i polsa guardar. És possible que el navegador et demane guardar la frase. Si no apareix l'avís, torna a polsar.",
     backupPhraseHint: "Només per al mode superprivat o per a una còpia manual. No cal si uses correu i contrasenya.",

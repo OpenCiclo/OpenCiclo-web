@@ -73,6 +73,7 @@ On the device only (Ciclo never receives these):
 | 12-word phrase (Android) | `files/hosted-phrase.bin` while signed in (always after sign-up; after a sign-in only with "Keep me signed in"); otherwise memory only | Sealed by an Android Keystore key | Never in WebView storage |
 | Offline copy of a hosted diary (Android) | `files/hosted-diary-copy.json`, only while signed in as above | Same AES-GCM blob as the server's | Deleted on sign-out, account deletion, and any sign-in without staying signed in |
 | "Only on this device" diary and phrase (Android) | `files/device-diary.json`, `files/device-phrase.bin` | Diary AES-GCM; phrase sealed by Keystore, optionally behind biometrics or screen lock | Never sent; only the research pool, if turned on, uploads cycle lengths |
+| 12-word phrase, or email and password, in the phone's password manager (Android 14+) | The manager the person uses; it may sync to their own account (Google by default) | The manager's own | Only when the person taps the button or ticks the box. Ciclo never receives that copy and cannot delete it: sign-out and account deletion leave it there |
 | Camera frames (phrase QR scanner) | Memory | Decoded on the device | Never stored or sent |
 | Exports (JSON, CSV) | Where the person saves them | Not encrypted | The app warns about this |
 
