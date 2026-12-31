@@ -80,19 +80,30 @@ class CicloTestCase: XCTestCase {
         }
     }
 
+    /// `waitForExistence` first looks after a second. This looks at once, and waits only for
+    /// what is not there yet or still moves.
+    func appears(_ element: XCUIElement, within seconds: TimeInterval) -> Bool {
+        if element.exists {
+            let place = element.frame
+            Thread.sleep(forTimeInterval: 0.1)
+            if element.exists && element.frame == place { return true }
+        }
+        return element.waitForExistence(timeout: seconds)
+    }
+
     func tap(_ element: XCUIElement, _ name: String? = nil, file: StaticString = #filePath, line: UInt = #line) {
-        guard element.waitForExistence(timeout: 20) else {
+        guard appears(element, within: 20) else {
             return XCTFail("not on the screen: \(element)", file: file, line: line)
         }
         if let name { picture(name) }
         closeKeyboard(over: element)
         let middle = CGPoint(x: element.frame.midX, y: element.frame.midY)
-        if element.isHittable || !app.frame.contains(middle) {
-            element.tap() // Scrolls to it first when it is further down the page.
-        } else {
-            // On the screen, but WebKit answers for the page that scrolled under the tab bar.
-            // A finger cannot be wrong.
+        if app.frame.contains(middle) {
+            // Where a finger would go. XCTest's own tap asks WebKit first, which can answer for
+            // the page that scrolled under the tab bar, or not at all.
             element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        } else {
+            element.tap() // Scrolls to it first: it is further down the page.
         }
     }
 
@@ -107,7 +118,7 @@ class CicloTestCase: XCTestCase {
 
     /// Taps something in a page that scrolls under the tab bar, once it is clear of the bar.
     func tapInPage(_ element: XCUIElement, _ name: String? = nil, file: StaticString = #filePath, line: UInt = #line) {
-        _ = element.waitForExistence(timeout: 20)
+        _ = appears(element, within: 20)
         for _ in 0..<12 where element.exists {
             let middle = element.frame.midY
             if middle > app.frame.maxY - 140 {
