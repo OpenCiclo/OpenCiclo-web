@@ -32,6 +32,7 @@ The `openciclo` package must remain importable and testable with no sockets, cre
 | `friend_boxes` | hash of a random address and of its write token, sealed message of one fixed size, expiry | **No** — no account and no write time (docs/threat-model.md says what is left) |
 | `feedback` | kind, text, optional contact email, platform, app version, language, time | **No** — plain text; the form says so |
 | `rate_limit_hits` | bucket, keyed HMAC of an IP, an account or an email lookup, time | By keyed hash only; kept about a day |
+| `mail_failure_days` | UTC date, how many code emails could not be sent that day | **No** — a total, never whose |
 | `research_contributions` | `pool_id`, SHA-256 of a random contributor key kept in the encrypted diary, integer cycle lengths, day of the first and last upload | **No** — never symptoms, mucus, or dates |
 | Device | “already contributed” flag, session keys, wrapped kit cache | Local only |
 

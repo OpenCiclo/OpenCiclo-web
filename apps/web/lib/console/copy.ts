@@ -12,7 +12,7 @@ const COPY = {
     forbiddenBody:
       "La consola solo está abierta para correos de la lista CONSOLE_EMAILS. Entra con una cuenta de correo y contraseña de esa lista. Una cuenta solo con frase no sirve.",
     statsIntro:
-      "Conteos del host. Sin emails en claro y sin contenido del diario. “Abrieron la app” es abrirla con la sesión iniciada o iniciar sesión, una vez por cuenta y día. Los correos de CONSOLE_EMAILS no cuentan. El histórico de aperturas empieza al aplicar la migración 0004. “Guardados en el host” es una escritura del vault cifrado.",
+      "Conteos del host. Sin emails en claro y sin contenido del diario. “Abrieron la app” es abrirla con la sesión iniciada o iniciar sesión, una vez por cuenta y día. Los correos de CONSOLE_EMAILS no cuentan. El histórico de aperturas empieza al aplicar la migración 0004. “Guardados en el host” es una escritura del vault cifrado. “Correos con código fallidos” son los que no se pudieron enviar; si el proveedor acepta el correo y luego rebota, no cuenta. Ese histórico empieza al aplicar la migración 0012.",
     accountsTotal: "Cuentas",
     accountsNew7d: "Nuevas (7 días)",
     accountsNew30d: "Nuevas (30 días)",
@@ -32,6 +32,10 @@ const COPY = {
     researchNew30d: "Pool nuevas (30 días)",
     feedback7d: "Feedback (7 días)",
     feedback30d: "Feedback (30 días)",
+    mailFailures7d: "Correos con código fallidos (7 días)",
+    mailFailures30d: "Correos con código fallidos (30 días)",
+    mailFailures28d: "Correos con código fallidos por día (28 días, UTC)",
+    mailFailuresMissingTable: "Sin datos. Si la tabla mail_failure_days no existe todavía, aplica drizzle/0012_mail_failures.sql.",
     feedback: "Feedback",
     feedbackIntro:
       "Mensajes enviados desde Ajustes. Anónimos: sin cuenta ni IP. El email solo está si la persona lo escribió para que le contestes. Se borran solos a los 12 meses.",
@@ -92,7 +96,7 @@ const COPY = {
     forbiddenBody:
       "The console is limited to emails in CONSOLE_EMAILS. Sign in with an email-and-password account on that list. A phrase-only account cannot match it.",
     statsIntro:
-      "Host counts only. No plaintext email and no diary contents. “Opened the app” is opening it signed in, or signing in, once per account per day. Emails in CONSOLE_EMAILS are not counted. That history starts after migration 0004. “Saved on the host” means an encrypted vault write.",
+      "Host counts only. No plaintext email and no diary contents. “Opened the app” is opening it signed in, or signing in, once per account per day. Emails in CONSOLE_EMAILS are not counted. That history starts after migration 0004. “Saved on the host” means an encrypted vault write. “Code emails that failed” could not be sent; one the provider accepts and that bounces later is not counted. That history starts after migration 0012.",
     accountsTotal: "Accounts",
     accountsNew7d: "New (7 days)",
     accountsNew30d: "New (30 days)",
@@ -112,6 +116,10 @@ const COPY = {
     researchNew30d: "Pool rows new (30 days)",
     feedback7d: "Feedback (7 days)",
     feedback30d: "Feedback (30 days)",
+    mailFailures7d: "Code emails that failed (7 days)",
+    mailFailures30d: "Code emails that failed (30 days)",
+    mailFailures28d: "Code emails that failed per day (28 days, UTC)",
+    mailFailuresMissingTable: "No data. If the mail_failure_days table does not exist yet, apply drizzle/0012_mail_failures.sql.",
     feedback: "Feedback",
     feedbackIntro:
       "Messages sent from Settings. Anonymous: no account, no IP. The email is there only when the person typed it so you can answer. Deleted automatically after 12 months.",

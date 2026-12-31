@@ -32,8 +32,9 @@ On that database, run the SQL in:
 - `apps/web/drizzle/0009_feedback.sql`
 - `apps/web/drizzle/0010_pq_sign_in.sql`
 - `apps/web/drizzle/0011_feedback_ios.sql`
+- `apps/web/drizzle/0012_mail_failures.sql`
 
-Those files create accounts, ciphertext columns, sessions, the anonymous research pool, Learn CMS rows, and email confirmation pending. They do not create health columns. `0003` adds `verified_at` on existing mailboxes (set to `created_at`) so current accounts keep working. `0004` records one open (sign-in or app start) per account per UTC day so the console can count unique opens. It does not store email or diary contents. `0005` adds a version number to each diary, so a save made on top of an older copy (another device saved in between) is merged instead of overwriting it. `0006` adds a table of request counts per client, used to limit abuse of public endpoints. It stores keyed hashes (of the IP address, or of the account or email for per-account and per-address limits), never the values themselves, and the app deletes rows older than a day. `0007` adds two indexes (mailboxes by account, activity by day); nothing depends on them, so it can be applied before or after deploying. `0009` adds the feedback people send from Settings: a type, the text, and an email only if they typed one; no account, no IP, deleted after 12 months. `0010` adds a column to accounts for the hash of a post-quantum public key; it is empty until the next sign-in. `0011` lets a feedback row say it came from the iPhone app.
+Those files create accounts, ciphertext columns, sessions, the anonymous research pool, Learn CMS rows, and email confirmation pending. They do not create health columns. `0003` adds `verified_at` on existing mailboxes (set to `created_at`) so current accounts keep working. `0004` records one open (sign-in or app start) per account per UTC day so the console can count unique opens. It does not store email or diary contents. `0005` adds a version number to each diary, so a save made on top of an older copy (another device saved in between) is merged instead of overwriting it. `0006` adds a table of request counts per client, used to limit abuse of public endpoints. It stores keyed hashes (of the IP address, or of the account or email for per-account and per-address limits), never the values themselves, and the app deletes rows older than a day. `0007` adds two indexes (mailboxes by account, activity by day); nothing depends on them, so it can be applied before or after deploying. `0009` adds the feedback people send from Settings: a type, the text, and an email only if they typed one; no account, no IP, deleted after 12 months. `0010` adds a column to accounts for the hash of a post-quantum public key; it is empty until the next sign-in. `0011` lets a feedback row say it came from the iPhone app. `0012` adds a daily total of code emails that could not be sent, for the console; no address and no account.
 
 ### Change the schema of a live database
 
@@ -67,6 +68,8 @@ Email + password **signup** needs outbound mail. Vercel does not send mail itsel
 - `MAIL_FROM` — for example `Ciclo <noreply@openciclo.com>`. Verify that domain in Resend and add the SPF, DKIM, and DMARC records Resend shows (Cloudflare or your DNS host).
 
 Without Resend (or SMTP), creating an email account returns 503. Super private (12-word) signup does not send mail.
+
+The app says the code is on its way before the mail provider answers. If the provider refuses the email, the person only sees that nothing arrives. `/console` shows how many code emails failed each day. An email the provider accepts and that bounces later is not counted: look for those in your Resend dashboard.
 
 Day-to-day sign-in is still email + password. The inbox is opened **once** at signup, for the 6-digit code. There is no password-reset link.
 

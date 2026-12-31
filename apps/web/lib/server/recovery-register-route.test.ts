@@ -11,6 +11,9 @@ const state = vi.hoisted(() => ({
   buckets: [] as string[][],
   pending: [] as { accountId: string; lookup: string; kit: unknown; code: string }[],
   mails: [] as { to: string; code: string }[],
+  mailError: null as Error | null,
+  failuresCounted: 0,
+  countError: null as Error | null,
 }));
 
 vi.mock("next/server", async (importOriginal) => ({
@@ -44,7 +47,16 @@ vi.mock("@/lib/server/rate-limit", () => ({
 vi.mock("@/lib/server/mail", () => ({
   mailTransportConfigured: () => true,
   sendMailboxCode: async (to: string, code: string) => {
+    if (state.mailError) throw state.mailError;
     state.mails.push({ to, code });
+  },
+}));
+vi.mock("@/lib/server/mail-failures", () => ({
+  countMailFailure: async (...args: unknown[]) => {
+    // The database only: no address, code or account reaches the count.
+    expect(args).toEqual([{}]);
+    if (state.countError) throw state.countError;
+    state.failuresCounted += 1;
   },
 }));
 
@@ -84,6 +96,9 @@ describe("POST /api/recovery/register", () => {
     state.buckets = [];
     state.pending = [];
     state.mails = [];
+    state.mailError = null;
+    state.failuresCounted = 0;
+    state.countError = null;
   });
 
   it("treats an address another account holds exactly like a new one, except for the mail", async () => {
@@ -108,6 +123,27 @@ describe("POST /api/recovery/register", () => {
     expect(takenWrites).toEqual(freshWrites);
     expect(freshWrites).toHaveLength(1);
     expect(state.mails).toEqual([{ to: "someone@example.test", code: state.pending[0].code }]);
+    expect(state.failuresCounted).toBe(0);
+  });
+
+  it("counts an email that could not be sent, and answers the same", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      state.action = "start-pending";
+      state.mailError = new Error("refused someone@example.test");
+      const answer = { status: 200, body: { pending: true } };
+      expect(await register("someone@example.test")).toEqual(answer);
+      await vi.waitFor(() => expect(state.failuresCounted).toBe(1));
+
+      // Before 0012 is applied the count fails too: logged, never thrown.
+      state.countError = Object.assign(new Error("someone@example.test"), { code: "42P01" });
+      expect(await register("someone@example.test")).toEqual(answer);
+      await vi.waitFor(() => expect(log).toHaveBeenCalledWith("MAIL_FAILURE_COUNT_FAILED Error 42P01"));
+      expect(state.failuresCounted).toBe(1);
+      expect(JSON.stringify(log.mock.calls)).not.toContain("someone@example.test");
+    } finally {
+      log.mockRestore();
+    }
   });
 
   it("refuses a body that is not JSON", async () => {
