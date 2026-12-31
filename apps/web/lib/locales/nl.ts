@@ -188,6 +188,16 @@ const locale: LocaleModule = {
     savePhraseInBrowserHint:
       "Typ een naam en druk op opslaan. De browser vraagt misschien of je de herstelzin wilt opslaan. Verschijnt er geen melding, druk dan nog een keer op opslaan.",
     passwordManagerAccount: "Naam in de wachtwoordmanager",
+    managerSave: "Opslaan in de wachtwoordbeheerder",
+    managerSaveHint:
+      "Optioneel. De wachtwoordbeheerder van je telefoon kan de zin naar je Google-account kopiëren. Wie in dat account komt, zou je dagboek kunnen openen.",
+    managerSavePasswordHint: "Die van je telefoon. Die kan het naar je Google-account kopiëren.",
+    managerSaved: "Opgeslagen in de wachtwoordbeheerder.",
+    managerNotSaved: "Niet opgeslagen in de wachtwoordbeheerder.",
+    managerNone:
+      "Er is geen wachtwoordbeheerder klaar op deze telefoon. Kijk in de instellingen of er een is gekozen en ingelogd.",
+    managerNothingSaved: "Je wachtwoordbeheerder heeft niets opgeslagen voor Ciclo.",
+    managerUse: "Uit de wachtwoordbeheerder halen",
     changePassword: "Wachtwoord wijzigen",
     changePasswordHint:
       "Het nieuwe wachtwoord beschermt dezelfde herstelzin. Het dagboek wordt niet opnieuw versleuteld. Resetten via e-mail kan nog steeds niet.",

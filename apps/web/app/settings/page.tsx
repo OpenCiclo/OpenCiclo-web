@@ -11,6 +11,7 @@ import { UpdateRequiredError } from "@/lib/client/http";
 import { saveErrorMessage } from "@/lib/client/save-error";
 import { lastEmail } from "@/lib/client/kit-store";
 import { storeBrowserPassword } from "@/lib/client/credentials";
+import { emailEntry, managerProblemText, usePasswordManager } from "@/lib/client/password-manager";
 import { NewerDiaryError, type Diary } from "@/lib/diary";
 import {
   diaryToCsv,
@@ -31,6 +32,7 @@ import { InstallPrompt } from "@/components/install-prompt";
 import { LanguageSelect } from "@/components/language-select";
 import { OfflineNotice } from "@/components/offline-notice";
 import { UpdateNotice } from "@/components/update-notice";
+import { SaveInManagerOption } from "@/components/password-manager";
 import { PhraseBackup } from "@/components/phrase-backup";
 import { SavePhraseForm } from "@/components/save-phrase-form";
 import { SettingsAbout } from "@/components/settings-about";
@@ -114,6 +116,8 @@ export default function SettingsPage() {
   const [nextPassword, setNextPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordBusy, setPasswordBusy] = useState(false);
+  const manager = usePasswordManager();
+  const [keepInManager, setKeepInManager] = useState(false);
   const [researchOk, setResearchOk] = useState(false);
   const [message, setMessage] = useState<{ area: MessageArea; text: string } | null>(null);
   const [showPhrase, setShowPhrase] = useState(false);
@@ -506,10 +510,12 @@ export default function SettingsPage() {
               void changePassword(email, currentPassword, nextPassword)
                 .then(async () => {
                   await storeBrowserPassword(email.trim().toLowerCase(), nextPassword);
+                  const problem = keepInManager && manager ? await manager.save(emailEntry(email, nextPassword)) : null;
+                  const notSaved = problem ? managerProblemText(problem, "save", t) : null;
                   setCurrentPassword("");
                   setNextPassword("");
                   setConfirmPassword("");
-                  say("password", t.changePasswordOk);
+                  say("password", notSaved ? `${t.changePasswordOk} ${notSaved}` : t.changePasswordOk);
                 })
                 .catch((cause) => {
                   say("password", cause instanceof InvalidCredentialsError ? t.invalidCredentials : errorText(cause));
@@ -563,6 +569,12 @@ export default function SettingsPage() {
               onChange={(event) => setConfirmPassword(event.target.value)}
               showLabel={t.showPassword}
               hideLabel={t.hidePassword}
+            />
+            <SaveInManagerOption
+              id="settings-manager"
+              checked={keepInManager}
+              onChange={setKeepInManager}
+              t={t}
             />
             <Button type="submit" disabled={passwordBusy || readOnly}>
               {t.changePassword}
@@ -706,7 +718,14 @@ export default function SettingsPage() {
           {showPhrase ? t.hideBackupPhrase : t.showBackupPhrase}
         </button>
         {/* Behind the button: the words open the diary, so they are not on screen until asked for. */}
-        {showPhrase ? <PhraseBackup mnemonic={wallet.mnemonic} t={t} onSave={saveFile} /> : null}
+        {showPhrase ? (
+          <PhraseBackup
+            wallet={wallet}
+            kind={onDevice ? t.deviceMode : diary.recoveryEmailSet ? t.phrase : t.superPrivateMode}
+            t={t}
+            onSave={saveFile}
+          />
+        ) : null}
         {notice("phrase")}
       </SettingsDisclosure>
       <SettingsDisclosure title={t.researchTitle}>

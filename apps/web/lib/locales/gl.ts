@@ -188,6 +188,16 @@ const locale: LocaleModule = {
     savePhraseInBrowserHint:
       "Escribe un nome e preme gardar. O navegador pode pedirche que gardes a frase. Se non aparece o aviso, preme outra vez.",
     passwordManagerAccount: "Nome no xestor de contrasinais",
+    managerSave: "Gardar no xestor de contrasinais",
+    managerSaveHint:
+      "Opcional. O xestor do teu móbil pode copiala á túa conta de Google. Quen entre nesa conta podería abrir o teu diario.",
+    managerSavePasswordHint: "O do teu móbil. Pode copialo á túa conta de Google.",
+    managerSaved: "Gardada no xestor de contrasinais.",
+    managerNotSaved: "Non se gardou no xestor de contrasinais.",
+    managerNone:
+      "Non hai un xestor de contrasinais listo neste móbil. Mira nos seus axustes que haxa un escollido e coa túa conta.",
+    managerNothingSaved: "O teu xestor de contrasinais non ten nada gardado de Ciclo.",
+    managerUse: "Usar o gardado no xestor",
     changePassword: "Cambiar contrasinal",
     changePasswordHint:
       "O novo contrasinal cifra a mesma frase. O diario non se volve cifrar. Segue sen haber restablecemento por correo.",

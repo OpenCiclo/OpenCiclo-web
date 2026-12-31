@@ -188,6 +188,16 @@ const locale: LocaleModule = {
     savePhraseInBrowserHint:
       "Gib einen Namen ein und wähle Speichern. Der Browser fragt vielleicht, ob er die Phrase speichern soll. Wenn kein Hinweis erscheint, wähle noch einmal Speichern.",
     passwordManagerAccount: "Name im Passwortmanager",
+    managerSave: "Im Passwortmanager speichern",
+    managerSaveHint:
+      "Optional. Der Passwortmanager deines Handys kann sie in dein Google-Konto kopieren. Wer in dieses Konto kommt, könnte dein Tagebuch öffnen.",
+    managerSavePasswordHint: "Der auf deinem Handy. Er kann es in dein Google-Konto kopieren.",
+    managerSaved: "Im Passwortmanager gespeichert.",
+    managerNotSaved: "Nicht im Passwortmanager gespeichert.",
+    managerNone:
+      "Auf diesem Handy ist kein Passwortmanager bereit. Prüfe in den Einstellungen, ob einer ausgewählt und angemeldet ist.",
+    managerNothingSaved: "Dein Passwortmanager hat nichts für Ciclo gespeichert.",
+    managerUse: "Aus dem Passwortmanager holen",
     changePassword: "Passwort ändern",
     changePasswordHint:
       "Das neue Passwort verschlüsselt dieselbe Phrase. Das Tagebuch wird nicht neu verschlüsselt. Ein Zurücksetzen per E-Mail gibt es weiterhin nicht.",

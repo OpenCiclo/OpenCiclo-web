@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { LockKeyhole } from "lucide-react";
+import { KeyRound, LockKeyhole } from "lucide-react";
 
 import { PHRASE_USERNAME, getBrowserPassword, storeBrowserPassword } from "@/lib/client/credentials";
+import { holdsPhrase, managerProblemText, usePasswordManager } from "@/lib/client/password-manager";
 import { HttpError } from "@/lib/client/api";
 import {
   AccountNotFoundError,
@@ -51,6 +52,8 @@ export default function UnlockPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [scanning, setScanning] = useState(false);
+  // The phone's own password manager (Android app).
+  const manager = usePasswordManager();
 
   useEffect(() => {
     if (deviceLocked) return;
@@ -79,13 +82,12 @@ export default function UnlockPage() {
     return t.signInUnreachable;
   }
 
-  async function submitEmail(event: React.FormEvent) {
-    event.preventDefault();
+  async function unlockFromEmail(address: string, secret: string) {
     try {
       setBusy(true);
       setError(null);
-      await unlockWithPassword(email, password, { persist: keepLoggedIn });
-      await storeBrowserPassword(email.trim().toLowerCase(), password);
+      await unlockWithPassword(address, secret, { persist: keepLoggedIn });
+      await storeBrowserPassword(address.trim().toLowerCase(), secret);
       returnTo(router, unlockDestination(new URLSearchParams(window.location.search).get("next")));
     } catch (cause) {
       // "Wrong email or password" only when the kit did not open. Anything else
@@ -127,10 +129,55 @@ export default function UnlockPage() {
     }
   }
 
+  async function submitEmail(event: React.FormEvent) {
+    event.preventDefault();
+    await unlockFromEmail(email, password);
+  }
+
   async function submitPhrase(event: React.FormEvent) {
     event.preventDefault();
     await unlockFromPhrase(phrase);
   }
+
+  // Asks the phone's password manager, then signs in with what the person
+  // picked, like the QR scanner does. The entry decides the tab, not the
+  // button: the manager lists everything saved for Ciclo.
+  async function signInFromManager() {
+    if (!manager) return;
+    setBusy(true);
+    setError(null);
+    const result = await manager.read();
+    setBusy(false);
+    if ("problem" in result) {
+      setError(managerProblemText(result.problem, "read", t));
+      return;
+    }
+    const { entry } = result;
+    if (holdsPhrase(entry) || deviceLocked) {
+      setTab("phrase");
+      setPhrase(entry.password);
+      await unlockFromPhrase(entry.password);
+    } else {
+      setTab("email");
+      setEmail(entry.id);
+      setPassword(entry.password);
+      await unlockFromEmail(entry.id, entry.password);
+    }
+  }
+
+  const fromManagerButton = manager ? (
+    <Button
+      type="button"
+      variant="outline"
+      size="lg"
+      className="gap-2"
+      disabled={busy}
+      onClick={() => void signInFromManager()}
+    >
+      <KeyRound className="size-5 shrink-0" strokeWidth={1.8} aria-hidden />
+      {t.managerUse}
+    </Button>
+  ) : null;
 
   const keepLoggedInField = (
     <label htmlFor="keep-logged-in" className="flex items-start gap-3 py-1 text-[0.9375rem] font-semibold">
@@ -190,6 +237,7 @@ export default function UnlockPage() {
             <Button type="submit" size="lg" disabled={busy}>
               {t.unlock}
             </Button>
+            {fromManagerButton}
           </form>
         </EntryPanel>
       ) : (
@@ -219,6 +267,7 @@ export default function UnlockPage() {
             <Button type="submit" size="lg" disabled={busy}>
               {t.unlock}
             </Button>
+            {fromManagerButton}
             <Button
               type="button"
               variant="outline"

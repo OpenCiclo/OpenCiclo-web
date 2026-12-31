@@ -187,6 +187,16 @@ const locale: LocaleModule = {
     savePhraseInBrowserHint:
       "Wpisz nazwę i naciśnij „Zapisz”. Przeglądarka może zaproponować zapisanie frazy. Jeśli komunikat się nie pojawi, naciśnij jeszcze raz.",
     passwordManagerAccount: "Nazwa w menedżerze haseł",
+    managerSave: "Zapisz w menedżerze haseł",
+    managerSaveHint:
+      "Opcjonalnie. Menedżer w telefonie może skopiować ją na twoje konto Google. Osoba, która dostanie się na to konto, mogłaby otworzyć twój dziennik.",
+    managerSavePasswordHint: "Tym w telefonie. Może skopiować je na twoje konto Google.",
+    managerSaved: "Zapisano w menedżerze haseł.",
+    managerNotSaved: "Nie zapisano w menedżerze haseł.",
+    managerNone:
+      "Na tym telefonie nie ma gotowego menedżera haseł. Sprawdź w ustawieniach, czy któryś jest wybrany i zalogowany.",
+    managerNothingSaved: "Twój menedżer haseł nie ma nic zapisanego dla Ciclo.",
+    managerUse: "Użyj zapisanej w menedżerze",
     changePassword: "Zmień hasło",
     changePasswordHint:
       "Nowe hasło szyfruje tę samą frazę. Dziennik nie jest szyfrowany ponownie. Nadal nie ma resetu przez e-mail.",

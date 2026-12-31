@@ -34,6 +34,7 @@ The `openciclo` package must remain importable and testable with no sockets, cre
 | `rate_limit_hits` | bucket, keyed HMAC of an IP, an account or an email lookup, time | By keyed hash only; kept about a day |
 | `research_contributions` | `pool_id`, SHA-256 of a random contributor key kept in the encrypted diary, integer cycle lengths, day of the first and last upload | **No** — never symptoms, mucus, or dates |
 | Device | “already contributed” flag, session keys, wrapped kit cache | Local only |
+| The phone's password manager (Android 14+, only when the person asks) | The 12-word phrase, or the email and password | **No** — outside Ciclo: it may sync to the person's own account (Google by default); we never receive it or delete it |
 
 Do not add `user_id` / `account_id` / `pubkey_hash` to `research_contributions`. A join table that maps account → pool_id is a de-anonymization bug.
 

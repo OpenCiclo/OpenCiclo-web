@@ -188,6 +188,16 @@ const locale: LocaleModule = {
     savePhraseInBrowserHint:
       "Scrivi un nome e premi salva. Il browser potrebbe chiederti di salvare la frase. Se l'avviso non compare, premi di nuovo.",
     passwordManagerAccount: "Nome nel gestore password",
+    managerSave: "Salva nel gestore di password",
+    managerSaveHint:
+      "Facoltativo. Il gestore del tuo telefono può copiarla nel tuo account Google. Chi entra in quell'account potrebbe aprire il tuo diario.",
+    managerSavePasswordHint: "Quello del tuo telefono. Può copiarla nel tuo account Google.",
+    managerSaved: "Salvata nel gestore di password.",
+    managerNotSaved: "Non è stata salvata nel gestore di password.",
+    managerNone:
+      "Nessun gestore di password è pronto su questo telefono. Controlla nelle impostazioni che ce ne sia uno scelto e collegato al tuo account.",
+    managerNothingSaved: "Il tuo gestore di password non ha nulla di salvato per Ciclo.",
+    managerUse: "Usa quella salvata nel gestore",
     changePassword: "Cambia password",
     changePasswordHint:
       "La nuova password protegge la stessa frase. Il diario non viene cifrato di nuovo. Resta impossibile reimpostarla via email.",

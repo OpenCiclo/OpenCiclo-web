@@ -5,30 +5,38 @@
 
 import { useState } from "react";
 
+import { SaveInManager } from "@/components/password-manager";
 import { PhraseQrCode } from "@/components/phrase-qr-code";
 import type { SaveOutcome } from "@/components/save-file-dialog";
 import { Button } from "@/components/ui/button";
+import { phraseEntry } from "@/lib/client/password-manager";
 import { copyPhrase } from "@/lib/client/phrase-clipboard";
+import type { Wallet } from "@/lib/crypto/wallet";
 import type { Messages } from "@/lib/i18n";
 
 /** The name of the phrase backup file, the same wherever it is saved from. */
 export const PHRASE_FILE = "ciclo-recovery-phrase.txt";
 
 /**
- * The 12-word phrase to keep: the words in order, its QR code, and two ways to
- * take it away (copy, save as a file). The sign-up shows it once; Settings
- * shows it again behind "Show the phrase". `onSave` is the screen's own
- * `useSaveFile`, so the Android app asks where the file should go.
+ * The 12-word phrase to keep: the words in order, its QR code, and the ways to
+ * take it away (copy, save as a file, and in the Android app the phone's
+ * password manager). The sign-up shows it once; Settings shows it again behind
+ * "Show the phrase". `kind` says what the phrase opens, for its name in the
+ * password manager. `onSave` is the screen's own `useSaveFile`, so the Android
+ * app asks where the file should go.
  */
 export function PhraseBackup({
-  mnemonic,
+  wallet,
+  kind,
   t,
   onSave,
 }: {
-  mnemonic: string;
+  wallet: Pick<Wallet, "mnemonic" | "pubkeyHash">;
+  kind: string;
   t: Messages;
   onSave: (filename: string, body: string, type: string) => Promise<SaveOutcome>;
 }) {
+  const { mnemonic } = wallet;
   // Per phrase: a new one starts as not copied.
   const [copiedPhrase, setCopiedPhrase] = useState<string | null>(null);
   const [saved, setSaved] = useState<"saved" | "failed" | null>(null);
@@ -90,6 +98,7 @@ export function PhraseBackup({
           {t.exportSaved}
         </p>
       ) : null}
+      <SaveInManager entry={phraseEntry(kind, wallet)} t={t} />
     </div>
   );
 }

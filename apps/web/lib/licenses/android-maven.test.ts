@@ -34,6 +34,7 @@ describe("Maven libraries listed on the Android /licenses page", () => {
       "org.jspecify:jspecify",
       "androidx.webkit:webkit",
       "androidx.biometric:biometric",
+      "androidx.credentials:credentials",
     ]) {
       expect(versionOf(coordinate), coordinate).toBeDefined();
     }
@@ -58,6 +59,7 @@ describe("Maven libraries listed on the Android /licenses page", () => {
     };
     const app = readFileSync(path.join(androidDir, "app/build.gradle"), "utf8");
     expected["androidx.biometric:biometric"] = app.match(/androidx\.biometric:biometric:([^"']+)/)?.[1];
+    expected["androidx.credentials:credentials"] = app.match(/androidx\.credentials:credentials:([^"']+)/)?.[1];
     for (const [coordinate, version] of Object.entries(expected)) {
       expect(version, `${coordinate} in the Gradle files`).toBeDefined();
       expect(versionOf(coordinate), coordinate).toBe(version);

@@ -12,8 +12,10 @@ import {
   useCiclo,
 } from "@/lib/client/ciclo-context";
 import { storeBrowserPassword } from "@/lib/client/credentials";
+import { emailEntry, managerProblemText, usePasswordManager } from "@/lib/client/password-manager";
 import { AccountMismatchError } from "@/lib/client/api";
 import { UpdateRequiredError } from "@/lib/client/http";
+import { SaveInManagerOption } from "@/components/password-manager";
 import { Button } from "@/components/ui/button";
 import { Input, PasswordInput } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,6 +31,8 @@ export function AddEmailSignIn({ disabled, onDone }: { disabled: boolean; onDone
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const manager = usePasswordManager();
+  const [keepInManager, setKeepInManager] = useState(false);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -56,10 +60,13 @@ export function AddEmailSignIn({ disabled, onDone }: { disabled: boolean; onDone
 
   async function finish(address: string) {
     await storeBrowserPassword(address, password);
+    // No password when the app was closed between the two steps: it is never kept.
+    const problem = keepInManager && manager && password ? await manager.save(emailEntry(address, password)) : null;
+    const notSaved = problem ? managerProblemText(problem, "save", t) : null;
     setPassword("");
     setConfirm("");
     setCode("");
-    onDone(t.addEmailDone);
+    onDone(notSaved ? `${t.addEmailDone} ${notSaved}` : t.addEmailDone);
   }
 
   if (pendingEmailSignIn) {
@@ -177,6 +184,7 @@ export function AddEmailSignIn({ disabled, onDone }: { disabled: boolean; onDone
         showLabel={t.showPassword}
         hideLabel={t.hidePassword}
       />
+      <SaveInManagerOption id="add-email-manager" checked={keepInManager} onChange={setKeepInManager} t={t} />
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
       <Button type="submit" disabled={busy || disabled}>
         {busy ? "…" : t.addEmailSubmit}

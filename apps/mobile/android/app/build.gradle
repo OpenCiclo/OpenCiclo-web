@@ -110,6 +110,9 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     // Fingerprint or screen-lock check for the optional app lock (DeviceVaultPlugin).
     implementation "androidx.biometric:biometric:1.1.0"
+    // Saves the phrase or the password in the phone's password manager (PasswordManagerPlugin).
+    // Without credentials-play-services-auth, which is not free software: Android 14+ needs no more than this.
+    implementation "androidx.credentials:credentials:1.6.0"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"

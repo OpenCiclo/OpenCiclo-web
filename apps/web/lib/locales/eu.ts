@@ -188,6 +188,16 @@ const locale: LocaleModule = {
     savePhraseInBrowserHint:
       "Idatzi izen bat eta sakatu gorde. Baliteke nabigatzaileak esaldia gordetzeko eskatzea. Abisua agertzen ez bada, sakatu berriro.",
     passwordManagerAccount: "Izena pasahitz-kudeatzailean",
+    managerSave: "Gorde pasahitz-kudeatzailean",
+    managerSaveHint:
+      "Aukerakoa. Mugikorreko kudeatzaileak zure Google kontura kopia dezake. Kontu horretan sartzen denak zure egunerokoa ireki lezake.",
+    managerSavePasswordHint: "Zure mugikorrekoa. Zure Google kontura kopia dezake.",
+    managerSaved: "Pasahitz-kudeatzailean gordeta.",
+    managerNotSaved: "Ez da pasahitz-kudeatzailean gorde.",
+    managerNone:
+      "Mugikor honetan ez dago pasahitz-kudeatzailerik prest. Begiratu ezarpenetan bat aukeratuta eta zure kontuarekin dagoela.",
+    managerNothingSaved: "Zure pasahitz-kudeatzaileak ez du Ciclorenik ezer gordeta.",
+    managerUse: "Erabili kudeatzailean gordetakoa",
     changePassword: "Aldatu pasahitza",
     changePasswordHint:
       "Pasahitz berriak esaldi bera biltzen du. Egunerokoa ez da berriro zifratzen. Oraindik ere ez dago e-posta bidez berrezartzerik.",
